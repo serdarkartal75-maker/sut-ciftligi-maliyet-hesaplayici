@@ -696,59 +696,121 @@
                             </div>
                         </div>
 
-                        <!-- D) 4 Ayrı Yan Gelir Kalemi (ARİ & AB Destek Dahil) -->
-                        <div class="pt-2 border-t border-slate-200/80 space-y-3">
-                            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Aylık Yan Gelir Dağılımı (4 Kalem)</div>
-
-                            <!-- 1. Gebe Düve Satış Geliri -->
-                            <div id="wrap_incPregHeifer" class="transition-opacity">
-                                <div class="flex items-center justify-between gap-2 mb-1">
-                                    <label for="num_pregnantHeiferIncome" class="text-xs font-semibold text-slate-700">1. Gebe Düve Satış Geliri</label>
-                                    <div class="flex items-center gap-1">
-                                        <input id="num_pregnantHeiferIncome" type="number" min="0" max="3000000" step="10000" value="160000" class="w-28 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500">
-                                        <span class="text-xs text-slate-500 w-11">₺/ay</span>
-                                    </div>
-                                </div>
-                                <input id="rng_pregnantHeiferIncome" type="range" min="0" max="1500000" step="10000" value="160000" class="purple-slider">
+                        <!-- D) 4 Ayrı Yan Gelir Kalemi (Sürüye Orantılı, Birim Fiyatlı & Elle Düzenlenebilir) -->
+                        <div class="pt-2 border-t border-slate-200/80 space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Aylık Yan Gelir Dağılımı (4 Kalem)</span>
+                                <span class="text-[10px] text-slate-400">Sürüye orantılı · Elle düzenlenebilir</span>
                             </div>
 
-                            <!-- 2. Erken Yaş Erkek Buzağı Satışı -->
-                            <div id="wrap_incMaleCalf" class="transition-opacity">
-                                <div class="flex items-center justify-between gap-2 mb-1">
-                                    <label for="num_maleCalfIncome" class="text-xs font-semibold text-slate-700">2. Erken Yaş Erkek Buzağı Satışı</label>
-                                    <div class="flex items-center gap-1">
-                                        <input id="num_maleCalfIncome" type="number" min="0" max="2000000" step="5000" value="120000" class="w-28 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500">
-                                        <span class="text-xs text-slate-500 w-11">₺/ay</span>
+                            <!-- 1. Gebe Düve Satışı (20 Aylık — Reforme İkame & Erkekler Hariç Kalanlar) -->
+                            <div id="wrap_incPregHeifer" class="rounded-xl border border-teal-200/90 bg-teal-50/40 p-2.5 space-y-1.5 transition-opacity">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="text-xs font-bold text-teal-950">1. Gebe Düve Satışı (20 Ay)</span>
+                                        <label class="inline-flex items-center gap-1 cursor-pointer select-none text-[10px] font-semibold text-teal-700 bg-white border border-teal-200 rounded px-1.5 py-0.5" title="Canlı buzağı - erkek - reforme ikame formülünden otomatik hesapla">
+                                            <input id="chk_autoPregHeifer" type="checkbox" checked class="w-3 h-3 rounded accent-teal-600">
+                                            <span>Oto</span>
+                                        </label>
+                                    </div>
+                                    <span id="lbl_pregHeiferMonthly" class="text-xs font-extrabold text-emerald-700">+11.675.417 ₺/ay</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-1.5 text-[10px]">
+                                    <div class="bg-white rounded-lg border border-teal-100 px-2 py-1 flex items-center justify-between gap-1">
+                                        <span class="text-slate-600">Adet/Yıl</span>
+                                        <div class="flex items-center gap-0.5">
+                                            <input id="num_pregHeiferQty" type="number" min="0" max="5000" step="0.5" value="400.3" class="w-16 text-right font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded px-1 py-0.5">
+                                            <span class="text-slate-400">Baş</span>
+                                        </div>
+                                    </div>
+                                    <div class="bg-white rounded-lg border border-teal-100 px-2 py-1 flex items-center justify-between gap-1">
+                                        <span class="text-slate-600">Birim</span>
+                                        <div class="flex items-center gap-0.5">
+                                            <input id="num_pregHeiferPrice" type="number" min="0" max="2000000" step="5000" value="350000" class="w-20 text-right font-bold text-teal-900 bg-teal-50/40 border border-teal-200 rounded px-1 py-0.5">
+                                            <span class="text-slate-400">₺</span>
+                                        </div>
                                     </div>
                                 </div>
-                                <input id="rng_maleCalfIncome" type="range" min="0" max="1000000" step="5000" value="120000" class="purple-slider">
+                                <div id="lbl_pregHeiferDetail" class="text-[10px] text-teal-900/85 leading-snug">490 canlı - 14,7 erkek - 75,0 reforme ikame = 400,3 baş/yıl (33,4/ay)</div>
                             </div>
 
-                            <!-- 3. Reforme İnek Satışı Geliri -->
-                            <div>
-                                <div class="flex items-center justify-between gap-2 mb-1">
-                                    <label for="num_cullCowIncome" class="text-xs font-semibold text-slate-700">3. Reforme İnek Satışı Geliri</label>
-                                    <div class="flex items-center gap-1">
-                                        <input id="num_cullCowIncome" type="number" min="0" max="2000000" step="10000" value="150000" class="w-28 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-purple-500/30 focus:border-purple-500">
-                                        <span class="text-xs text-slate-500 w-11">₺/ay</span>
+                            <!-- 2. Erkek Buzağı Satışı (3 Aylık — Canlı Buzağıların %3'ü) -->
+                            <div id="wrap_incMaleCalf" class="rounded-xl border border-sky-200/90 bg-sky-50/40 p-2.5 space-y-1.5 transition-opacity">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="text-xs font-bold text-sky-950">2. Erkek Buzağı (3 Aylık)</span>
+                                        <label class="inline-flex items-center gap-1 cursor-pointer select-none text-[10px] font-semibold text-sky-700 bg-white border border-sky-200 rounded px-1.5 py-0.5" title="Normal canlı buzağı oranından otomatik hesapla">
+                                            <input id="chk_autoMaleCalf" type="checkbox" checked class="w-3 h-3 rounded accent-sky-600">
+                                            <span>Oto</span>
+                                        </label>
+                                    </div>
+                                    <span id="lbl_maleCalfMonthly" class="text-xs font-extrabold text-emerald-700">+110.250 ₺/ay</span>
+                                </div>
+                                <div class="grid grid-cols-3 gap-1.5 text-[10px]">
+                                    <div class="bg-white rounded-lg border border-sky-100 px-1.5 py-1 flex items-center justify-between gap-0.5">
+                                        <span class="text-slate-600">Oran</span>
+                                        <div class="flex items-center gap-0.5">
+                                            <input id="num_maleCalfRate" type="number" min="0" max="100" step="0.5" value="3" class="w-11 text-right font-bold text-sky-900 bg-sky-50/40 border border-sky-200 rounded px-1 py-0.5">
+                                            <span class="text-slate-400">%</span>
+                                        </div>
+                                    </div>
+                                    <div class="bg-white rounded-lg border border-sky-100 px-1.5 py-1 flex items-center justify-between gap-0.5">
+                                        <span class="text-slate-600">Yıl</span>
+                                        <input id="num_maleCalfQty" type="number" min="0" max="5000" step="0.5" value="14.7" class="w-12 text-right font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded px-1 py-0.5">
+                                    </div>
+                                    <div class="bg-white rounded-lg border border-sky-100 px-1.5 py-1 flex items-center justify-between gap-0.5">
+                                        <span class="text-slate-600">₺</span>
+                                        <input id="num_maleCalfPrice" type="number" min="0" max="1000000" step="2500" value="90000" class="w-16 text-right font-bold text-sky-900 bg-sky-50/40 border border-sky-200 rounded px-1 py-0.5">
                                     </div>
                                 </div>
-                                <input id="rng_cullCowIncome" type="range" min="0" max="1000000" step="10000" value="150000" class="purple-slider">
+                                <div id="lbl_maleCalfDetail" class="text-[10px] text-sky-900/85 leading-snug">490 canlı buzağı × %3,0 = 14,7 baş/yıl × 90.000 ₺ (1,2/ay)</div>
+                            </div>
+
+                            <!-- 3. Reforme İnek Satışı (Yıllık Sürünün %15'i) -->
+                            <div class="rounded-xl border border-purple-200/90 bg-purple-50/40 p-2.5 space-y-1.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="text-xs font-bold text-purple-950">3. Reforme İnek Satışı</span>
+                                        <label class="inline-flex items-center gap-1 cursor-pointer select-none text-[10px] font-semibold text-purple-700 bg-white border border-purple-200 rounded px-1.5 py-0.5" title="Yıllık sağmal sürü oranından otomatik hesapla">
+                                            <input id="chk_autoCullCow" type="checkbox" checked class="w-3 h-3 rounded accent-purple-600">
+                                            <span>Oto</span>
+                                        </label>
+                                    </div>
+                                    <span id="lbl_cullCowMonthly" class="text-xs font-extrabold text-emerald-700">+656.250 ₺/ay</span>
+                                </div>
+                                <div class="grid grid-cols-3 gap-1.5 text-[10px]">
+                                    <div class="bg-white rounded-lg border border-purple-100 px-1.5 py-1 flex items-center justify-between gap-0.5">
+                                        <span class="text-slate-600">Oran</span>
+                                        <div class="flex items-center gap-0.5">
+                                            <input id="num_cullCowRate" type="number" min="0" max="100" step="1" value="15" class="w-11 text-right font-bold text-purple-900 bg-purple-50/40 border border-purple-200 rounded px-1 py-0.5">
+                                            <span class="text-slate-400">%</span>
+                                        </div>
+                                    </div>
+                                    <div class="bg-white rounded-lg border border-purple-100 px-1.5 py-1 flex items-center justify-between gap-0.5">
+                                        <span class="text-slate-600">Yıl</span>
+                                        <input id="num_cullCowQty" type="number" min="0" max="5000" step="0.5" value="75" class="w-12 text-right font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded px-1 py-0.5">
+                                    </div>
+                                    <div class="bg-white rounded-lg border border-purple-100 px-1.5 py-1 flex items-center justify-between gap-0.5">
+                                        <span class="text-slate-600">₺</span>
+                                        <input id="num_cullCowPrice" type="number" min="0" max="1000000" step="2500" value="105000" class="w-16 text-right font-bold text-purple-900 bg-purple-50/40 border border-purple-200 rounded px-1 py-0.5">
+                                    </div>
+                                </div>
+                                <div id="lbl_cullCowDetail" class="text-[10px] text-purple-900/85 leading-snug">500 sağmal × %15,0 = 75,0 baş/yıl × 105.000 ₺ (6,3/ay)</div>
                             </div>
 
                             <!-- 4. 2026 Buzağı Devlet Desteği (ARİ & AB Onaylı) -->
-                            <div id="wrap_incCalfSupport" class="rounded-xl border border-emerald-200/90 bg-emerald-50/50 p-3 space-y-2 transition-opacity">
+                            <div id="wrap_incCalfSupport" class="rounded-xl border border-emerald-200/90 bg-emerald-50/50 p-2.5 space-y-2 transition-opacity">
                                 <div class="flex items-center justify-between gap-2">
                                     <label class="inline-flex items-center gap-2 cursor-pointer select-none">
                                         <input id="chk_calfSupportEnabled" type="checkbox" checked class="w-4 h-4 rounded accent-emerald-600">
                                         <span class="text-xs font-bold text-emerald-950">4. Buzağı Desteği (ARİ + AB)</span>
                                     </label>
-                                    <span id="lbl_calfSupportMonthly" class="text-xs font-extrabold text-emerald-700">+269.500 ₺/ay</span>
+                                    <span id="lbl_calfSupportMonthly" class="text-xs font-extrabold text-emerald-700">+446.063 ₺/ay</span>
                                 </div>
                                 <div class="grid grid-cols-2 gap-1.5 text-[10px]">
                                     <div class="bg-white rounded-lg border border-emerald-100 px-2 py-1 flex items-center justify-between">
                                         <span class="text-slate-600">Dişi %</span>
-                                        <input id="num_supFemalePct" type="number" min="0" max="100" step="5" value="50" class="w-12 text-right font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded px-1 py-0.5">
+                                        <input id="num_supFemalePct" type="number" min="0" max="100" step="1" value="97" class="w-12 text-right font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded px-1 py-0.5">
                                     </div>
                                     <div class="bg-white rounded-lg border border-emerald-100 px-2 py-1 flex items-center justify-between">
                                         <span class="text-slate-600">Temel ₺</span>
@@ -763,7 +825,7 @@
                                         <input id="num_supEu" type="number" min="0" max="50000" step="200" value="1200" class="w-14 text-right font-bold text-emerald-800 bg-emerald-50/50 border border-emerald-200 rounded px-1 py-0.5">
                                     </div>
                                 </div>
-                                <div id="lbl_calfSupportDetail" class="text-[10px] text-emerald-900/85 leading-snug">490 canlı buzağı/yıl (245 dişi × 11.200 ₺ + 245 erkek × 2.000 ₺)</div>
+                                <div id="lbl_calfSupportDetail" class="text-[10px] text-emerald-900/85 leading-snug">490 canlı buzağı/yıl (475,3 dişi × 11.200 ₺ + 14,7 erkek × 2.000 ₺)</div>
                             </div>
                         </div>
 
@@ -1890,21 +1952,18 @@
             const HEIFER_KEYS = GROUP_KEYS.filter(k => GROUP_META[k].cat === 'heifer');
             const DRY_KEYS = GROUP_KEYS.filter(k => GROUP_META[k].cat === 'dry');
 
-            // Scale Presets (Sürü grupları baş sayıları ölçeğe göre orantılı güncellenir)
+            // Scale Presets (Sürü grupları & ek gelir sayıları ölçeğe göre orantılı güncellenir)
             const SCALE_PRESETS = {
                 starter: {
                     cows: 200, labor: 300000, energy: 130000, vet: 110000, other: 100000,
-                    pregnantHeiferIncome: 64000, maleCalfIncome: 48000, cullCowIncome: 60000,
                     herds: buildProportionalHerds(200)
                 },
                 growth: {
                     cows: 500, labor: 650000, energy: 280000, vet: 240000, other: 230000,
-                    pregnantHeiferIncome: 160000, maleCalfIncome: 120000, cullCowIncome: 150000,
                     herds: buildProportionalHerds(500)
                 },
                 enterprise: {
                     cows: 800, labor: 1020000, energy: 440000, vet: 380000, other: 360000,
-                    pregnantHeiferIncome: 256000, maleCalfIncome: 192000, cullCowIncome: 240000,
                     herds: buildProportionalHerds(800)
                 }
             };
@@ -2267,14 +2326,24 @@
                     includeDryGroup: true,
                     includeHeiferGroup: true,
                     includeCalfGroup: true,
-                    pregnantHeiferIncome: 160000,
-                    maleCalfIncome: 120000,
-                    cullCowIncome: 150000,
+                    sideRev: {
+                        autoMaleCalf: true,
+                        maleCalfRatePct: 3.0,
+                        maleCalfManualQty: 14.7,
+                        maleCalfPrice: 90000,
+                        autoCullCow: true,
+                        cullCowRatePct: 15.0,
+                        cullCowManualQty: 75.0,
+                        cullCowPrice: 105000,
+                        autoPregHeifer: true,
+                        pregHeiferManualQty: 400.3,
+                        pregHeiferPrice: 350000
+                    },
                     calfLossRatePct: 2.0,
                     calfLossUnitCost: 25000,
                     calfSupport: {
                         enabled: true,
-                        femaleRatioPct: 50,
+                        femaleRatioPct: 97,
                         basePerCalf: 2000,
                         ariFemaleBonus: 8000,
                         euFemaleBonus: 1200
@@ -2410,12 +2479,31 @@
                             }
                             return;
                         }
+                        if (k === 'sideRev') {
+                            if (parsed.sideRev && typeof parsed.sideRev === 'object') {
+                                const sr = parsed.sideRev;
+                                state.sideRev = {
+                                    autoMaleCalf:        sr.autoMaleCalf !== undefined ? !!sr.autoMaleCalf : true,
+                                    maleCalfRatePct:     Math.min(100, Math.max(0, Number(sr.maleCalfRatePct ?? 3.0))),
+                                    maleCalfManualQty:   Math.max(0, Number(sr.maleCalfManualQty ?? 14.7)),
+                                    maleCalfPrice:       Math.max(0, Number(sr.maleCalfPrice ?? 90000)),
+                                    autoCullCow:         sr.autoCullCow !== undefined ? !!sr.autoCullCow : true,
+                                    cullCowRatePct:      Math.min(100, Math.max(0, Number(sr.cullCowRatePct ?? 15.0))),
+                                    cullCowManualQty:    Math.max(0, Number(sr.cullCowManualQty ?? 75.0)),
+                                    cullCowPrice:        Math.max(0, Number(sr.cullCowPrice ?? 105000)),
+                                    autoPregHeifer:      sr.autoPregHeifer !== undefined ? !!sr.autoPregHeifer : true,
+                                    pregHeiferManualQty: Math.max(0, Number(sr.pregHeiferManualQty ?? 400.3)),
+                                    pregHeiferPrice:     Math.max(0, Number(sr.pregHeiferPrice ?? 350000))
+                                };
+                            }
+                            return;
+                        }
                         if (k === 'calfSupport') {
                             if (parsed.calfSupport && typeof parsed.calfSupport === 'object') {
                                 const cs = parsed.calfSupport;
                                 state.calfSupport = {
                                     enabled: cs.enabled !== undefined ? !!cs.enabled : true,
-                                    femaleRatioPct: Math.min(100, Math.max(0, Number(cs.femaleRatioPct ?? 50))),
+                                    femaleRatioPct: Math.min(100, Math.max(0, Number(cs.femaleRatioPct ?? 97))),
                                     basePerCalf: Math.max(0, Number(cs.basePerCalf ?? 2000)),
                                     ariFemaleBonus: Math.max(0, Number(cs.ariFemaleBonus ?? 8000)),
                                     euFemaleBonus: Math.max(0, Number(cs.euFemaleBonus ?? 1200))
@@ -2442,13 +2530,9 @@
                             state[k] = parsed[k];
                         }
                     });
-                    // v5 -> v6 geriye dönük uyumluluk göçleri
-                    if (parsed.pregnantHeiferIncome === undefined && typeof parsed.calfIncome === 'number' && Number.isFinite(parsed.calfIncome)) {
-                        state.pregnantHeiferIncome = Math.round(parsed.calfIncome * 0.6);
-                        state.maleCalfIncome = Math.max(0, Math.round(parsed.calfIncome) - state.pregnantHeiferIncome);
-                    }
-                    if (parsed.cullCowIncome === undefined && typeof parsed.otherIncome === 'number' && Number.isFinite(parsed.otherIncome)) {
-                        state.cullCowIncome = Math.max(0, Math.round(parsed.otherIncome));
+                    // v7 -> v8 geriye dönük uyumluluk: eski localStorage'da sideRev yoksa dişi destek oranını da %97'ye eşitle
+                    if (!parsed.sideRev && parsed.calfSupport && parsed.calfSupport.femaleRatioPct === 50) {
+                        state.calfSupport.femaleRatioPct = 97;
                     }
                     if (!parsed.calfReplacer && Array.isArray(state.groupRations.calf_0_2)) {
                         // Eski satır içi süt ikame maması varsa çift sayımı önle (özel protokole taşındı)
@@ -2480,10 +2564,7 @@
                 { key: 'labor',        num: 'num_labor',        rng: 'rng_labor' },
                 { key: 'energy',       num: 'num_energy',       rng: 'rng_energy' },
                 { key: 'vet',          num: 'num_vet',          rng: 'rng_vet' },
-                { key: 'other',                num: 'num_other',                rng: 'rng_other' },
-                { key: 'pregnantHeiferIncome', num: 'num_pregnantHeiferIncome', rng: 'rng_pregnantHeiferIncome' },
-                { key: 'maleCalfIncome',       num: 'num_maleCalfIncome',       rng: 'rng_maleCalfIncome' },
-                { key: 'cullCowIncome',        num: 'num_cullCowIncome',        rng: 'rng_cullCowIncome' }
+                { key: 'other',        num: 'num_other',        rng: 'rng_other' }
             ];
 
             function syncYieldBoundsAndValue() {
@@ -2536,6 +2617,17 @@
                 document.getElementById('num_repBagKg').value = state.calfReplacer.bagKg;
                 document.getElementById('num_repBagPrice').value = state.calfReplacer.bagPrice;
                 document.getElementById('num_repDays').value = state.calfReplacer.days;
+
+                // Sync side revenue controls
+                const sr = state.sideRev;
+                document.getElementById('chk_autoPregHeifer').checked = !!sr.autoPregHeifer;
+                document.getElementById('num_pregHeiferPrice').value = sr.pregHeiferPrice;
+                document.getElementById('chk_autoMaleCalf').checked = !!sr.autoMaleCalf;
+                document.getElementById('num_maleCalfRate').value = sr.maleCalfRatePct;
+                document.getElementById('num_maleCalfPrice').value = sr.maleCalfPrice;
+                document.getElementById('chk_autoCullCow').checked = !!sr.autoCullCow;
+                document.getElementById('num_cullCowRate').value = sr.cullCowRatePct;
+                document.getElementById('num_cullCowPrice').value = sr.cullCowPrice;
 
                 // Sync calf support & vet protocol inputs
                 document.getElementById('chk_calfSupportEnabled').checked = !!state.calfSupport.enabled;
@@ -2840,7 +2932,7 @@
 
                 // 4. Yan Gelir: 2026 Buzağı Devlet Desteği (ARİ + AB Onaylı, canlı doğan buzağılar üzerinden)
                 const annualLiveCalves = Math.max(0, s.cows - annualLostCalves);
-                const cs = s.calfSupport || { enabled: true, femaleRatioPct: 50, basePerCalf: 2000, ariFemaleBonus: 8000, euFemaleBonus: 1200 };
+                const cs = s.calfSupport || { enabled: true, femaleRatioPct: 97, basePerCalf: 2000, ariFemaleBonus: 8000, euFemaleBonus: 1200 };
                 const femRatio = Math.min(100, Math.max(0, Number(cs.femaleRatioPct) || 0)) / 100;
                 const annualFemaleCalves = annualLiveCalves * femRatio;
                 const annualMaleCalves = annualLiveCalves - annualFemaleCalves;
@@ -2849,15 +2941,35 @@
                 const rawCalfSupportAnnual = (annualFemaleCalves * femaleUnitSupport) + (annualMaleCalves * maleUnitSupport);
                 const rawCalfSupportMonthly = rawCalfSupportAnnual / 12;
 
-                // 4 Ayrı Yan Gelir Kalemi
-                const incPregHeifer  = (s.includeExtraModule && s.includeHeiferGroup) ? s.pregnantHeiferIncome : 0;
-                const incMaleCalf    = (s.includeExtraModule && s.includeCalfGroup)   ? s.maleCalfIncome : 0;
-                const incCullCow     = s.includeExtraModule ? s.cullCowIncome : 0;
+                // 1–3. Yan Gelirler: Sürüye Orantılı, Birim Fiyatlı & Elle Müdahale Edilebilir
+                const sr = s.sideRev || DEFAULT_STATE.sideRev;
+                const maleCalfQty = sr.autoMaleCalf
+                    ? (annualLiveCalves * (Math.min(100, Math.max(0, Number(sr.maleCalfRatePct) || 0)) / 100))
+                    : Math.max(0, Number(sr.maleCalfManualQty) || 0);
+                const cullCowQty = sr.autoCullCow
+                    ? (s.cows * (Math.min(100, Math.max(0, Number(sr.cullCowRatePct) || 0)) / 100))
+                    : Math.max(0, Number(sr.cullCowManualQty) || 0);
+                // Gebe düve satışı (20 aylık): canlı buzağılardan erkekler ve reforme yerine içeriye alınan ikame düşülür
+                const pregHeiferQty = sr.autoPregHeifer
+                    ? Math.max(0, annualLiveCalves - maleCalfQty - cullCowQty)
+                    : Math.max(0, Number(sr.pregHeiferManualQty) || 0);
+
+                const rawMaleCalfAnnual   = maleCalfQty * Math.max(0, Number(sr.maleCalfPrice) || 0);
+                const rawMaleCalfMonthly  = rawMaleCalfAnnual / 12;
+                const rawCullCowAnnual    = cullCowQty * Math.max(0, Number(sr.cullCowPrice) || 0);
+                const rawCullCowMonthly   = rawCullCowAnnual / 12;
+                const rawPregHeiferAnnual = pregHeiferQty * Math.max(0, Number(sr.pregHeiferPrice) || 0);
+                const rawPregHeiferMonthly = rawPregHeiferAnnual / 12;
+
+                // 4 Ayrı Yan Gelir Kalemi (Aktif Gruplara Bağlı)
+                const incPregHeifer  = (s.includeExtraModule && s.includeHeiferGroup) ? rawPregHeiferMonthly : 0;
+                const incMaleCalf    = (s.includeExtraModule && s.includeCalfGroup)   ? rawMaleCalfMonthly   : 0;
+                const incCullCow     = s.includeExtraModule ? rawCullCowMonthly : 0;
                 const incCalfSupport = (s.includeExtraModule && s.includeCalfGroup && cs.enabled) ? rawCalfSupportMonthly : 0;
                 const previewSideIncomeMonthly =
-                    (s.includeHeiferGroup ? s.pregnantHeiferIncome : 0) +
-                    (s.includeCalfGroup ? s.maleCalfIncome : 0) +
-                    s.cullCowIncome +
+                    (s.includeHeiferGroup ? rawPregHeiferMonthly : 0) +
+                    (s.includeCalfGroup ? rawMaleCalfMonthly : 0) +
+                    rawCullCowMonthly +
                     ((s.includeCalfGroup && cs.enabled) ? rawCalfSupportMonthly : 0);
 
                 const aylikKuruYem     = (s.includeExtraModule && s.includeDryGroup)    ? rawDryMonthly      : 0;
@@ -2969,6 +3081,7 @@
                     rawDryHead, rawDryMonthly, rawHeiferHead, rawHeiferMonthly, rawCalfHead, rawCalfMonthly,
                     annualLostCalves, rawCalfLossAnnual, rawCalfLossMonthly, previewSideIncomeMonthly,
                     annualLiveCalves, annualFemaleCalves, annualMaleCalves, femaleUnitSupport, maleUnitSupport, rawCalfSupportAnnual, rawCalfSupportMonthly,
+                    maleCalfQty, cullCowQty, pregHeiferQty, rawMaleCalfMonthly, rawCullCowMonthly, rawPregHeiferMonthly,
                     incPregHeifer, incMaleCalf, incCullCow, incCalfSupport,
                     aylikSagmalYem, aylikKuruYem, aylikDuveYem, aylikBuzagiYem, aylikBuzagiKaybi, aylikNonLactYem, aylikToplamYem, aylikYanGelir,
                     gunlukSut_L, gunlukSut_kg, ecmKatsayi, gunlukECM,
@@ -3685,6 +3798,31 @@
                 document.getElementById('lbl_calfLossMonthly').textContent = formatTL(-c.rawCalfLossMonthly) + '/ay';
                 document.getElementById('lbl_calfLossDetail').textContent = `${fmtInt.format(state.cows)} baş/yıl × %${fmt1.format(state.calfLossRatePct)} = ${fmt1.format(c.annualLostCalves)} kayıp/yıl (${formatTL(-c.rawCalfLossAnnual)}/yıl)`;
 
+                // 3 Satış Yan Geliri Canlı Gösterimi & Otomatik Adet Eşitlemesi
+                const sr = state.sideRev;
+                const setQtyIfNotFocused = (id, val) => {
+                    const el = document.getElementById(id);
+                    if (el && document.activeElement !== el) el.value = Math.round(val * 10) / 10;
+                };
+                setQtyIfNotFocused('num_pregHeiferQty', c.pregHeiferQty);
+                setQtyIfNotFocused('num_maleCalfQty', c.maleCalfQty);
+                setQtyIfNotFocused('num_cullCowQty', c.cullCowQty);
+
+                document.getElementById('lbl_pregHeiferMonthly').textContent = formatTL(c.rawPregHeiferMonthly, true) + '/ay';
+                document.getElementById('lbl_pregHeiferDetail').textContent = sr.autoPregHeifer
+                    ? `${fmt1.format(c.annualLiveCalves)} canlı - ${fmt1.format(c.maleCalfQty)} erkek - ${fmt1.format(c.cullCowQty)} reforme = ${fmt1.format(c.pregHeiferQty)} baş/yıl (20. ay · ${fmt1.format(c.pregHeiferQty / 12)}/ay)`
+                    : `Manuel: ${fmt1.format(c.pregHeiferQty)} baş/yıl × ${fmtInt.format(sr.pregHeiferPrice)} ₺ (20. ay · ${fmt1.format(c.pregHeiferQty / 12)}/ay)`;
+
+                document.getElementById('lbl_maleCalfMonthly').textContent = formatTL(c.rawMaleCalfMonthly, true) + '/ay';
+                document.getElementById('lbl_maleCalfDetail').textContent = sr.autoMaleCalf
+                    ? `${fmt1.format(c.annualLiveCalves)} canlı × %${fmt1.format(sr.maleCalfRatePct)} = ${fmt1.format(c.maleCalfQty)} baş/yıl × ${fmtInt.format(sr.maleCalfPrice)} ₺ (${fmt1.format(c.maleCalfQty / 12)}/ay)`
+                    : `Manuel: ${fmt1.format(c.maleCalfQty)} baş/yıl × ${fmtInt.format(sr.maleCalfPrice)} ₺ (3 aylık · ${fmt1.format(c.maleCalfQty / 12)}/ay)`;
+
+                document.getElementById('lbl_cullCowMonthly').textContent = formatTL(c.rawCullCowMonthly, true) + '/ay';
+                document.getElementById('lbl_cullCowDetail').textContent = sr.autoCullCow
+                    ? `${fmtInt.format(state.cows)} sağmal × %${fmt1.format(sr.cullCowRatePct)} = ${fmt1.format(c.cullCowQty)} baş/yıl × ${fmtInt.format(sr.cullCowPrice)} ₺ (${fmt1.format(c.cullCowQty / 12)}/ay)`
+                    : `Manuel: ${fmt1.format(c.cullCowQty)} baş/yıl × ${fmtInt.format(sr.cullCowPrice)} ₺ (${fmt1.format(c.cullCowQty / 12)}/ay)`;
+
                 document.getElementById('lbl_calfSupportMonthly').textContent = formatTL(c.rawCalfSupportMonthly, true) + '/ay';
                 document.getElementById('lbl_calfSupportDetail').textContent = `${fmt1.format(c.annualLiveCalves)} canlı buzağı/yıl (${fmt1.format(c.annualFemaleCalves)} dişi × ${fmtInt.format(c.femaleUnitSupport)} ₺ + ${fmt1.format(c.annualMaleCalves)} erkek × ${fmtInt.format(c.maleUnitSupport)} ₺)`;
 
@@ -4026,11 +4164,11 @@
                     ['Diğer Giderler', Math.round(state.other), fmt1.format((state.other / (c.aylikToplamMaliyet || 1)) * 100), '', ''],
                     ['TOPLAM AYLIK MALİYET', Math.round(c.aylikToplamMaliyet), '100,0', '', ''],
                     [],
-                    ['3B. AYLIK YAN GELİR DAĞILIMI (4 KALEM — ARİ & AB DESTEK DAHİL)', 'Tutar (₺/ay)', 'Durum', '', ''],
-                    ['1. Gebe Düve Satış Geliri', Math.round(c.incPregHeifer), (state.includeExtraModule && state.includeHeiferGroup) ? 'Dahil' : 'Pasif', '', ''],
-                    ['2. Erken Yaş Erkek Buzağı Satışı', Math.round(c.incMaleCalf), (state.includeExtraModule && state.includeCalfGroup) ? 'Dahil' : 'Pasif', '', ''],
-                    ['3. Reforme İnek Satışı Geliri', Math.round(c.incCullCow), state.includeExtraModule ? 'Dahil' : 'Pasif', '', ''],
-                    ['4. 2026 Buzağı Devlet Desteği (ARİ + AB Onaylı)', Math.round(c.incCalfSupport), (state.includeExtraModule && state.includeCalfGroup && state.calfSupport.enabled) ? 'Dahil' : 'Pasif', `${fmt1.format(c.annualLiveCalves)} canlı buzağı/yıl`, ''],
+                    ['3B. AYLIK YAN GELİR DAĞILIMI (4 KALEM — SÜRÜYE ORANTILI & BİRİM FİYATLI)', 'Tutar (₺/ay)', 'Durum', 'Adet & Birim Fiyat', ''],
+                    ['1. Gebe Düve Satışı (20 Aylık)', Math.round(c.incPregHeifer), (state.includeExtraModule && state.includeHeiferGroup) ? 'Dahil' : 'Pasif', `${fmt1.format(c.pregHeiferQty)} baş/yıl × ${fmtInt.format(state.sideRev.pregHeiferPrice)} ₺`, ''],
+                    ['2. Erkek Buzağı Satışı (3 Aylık)', Math.round(c.incMaleCalf), (state.includeExtraModule && state.includeCalfGroup) ? 'Dahil' : 'Pasif', `${fmt1.format(c.maleCalfQty)} baş/yıl × ${fmtInt.format(state.sideRev.maleCalfPrice)} ₺`, ''],
+                    ['3. Reforme İnek Satışı', Math.round(c.incCullCow), state.includeExtraModule ? 'Dahil' : 'Pasif', `${fmt1.format(c.cullCowQty)} baş/yıl × ${fmtInt.format(state.sideRev.cullCowPrice)} ₺`, ''],
+                    ['4. 2026 Buzağı Devlet Desteği (ARİ + AB Onaylı)', Math.round(c.incCalfSupport), (state.includeExtraModule && state.includeCalfGroup && state.calfSupport.enabled) ? 'Dahil' : 'Pasif', `${fmt1.format(c.annualLiveCalves)} canlı buzağı/yıl (%${fmt1.format(state.calfSupport.femaleRatioPct)} dişi)`, ''],
                     ['TOPLAM AYLIK YAN GELİR', Math.round(c.aylikYanGelir), '', '', ''],
                     [],
                     ['4. TÜM SÜRÜ GRUPLARI RASYON ÖZETİ', 'Baş', 'KMT (kg/gün)', 'Günlük (₺/baş)', 'Aylık Yem (₺)'],
@@ -4141,6 +4279,84 @@
                     const v = parseFloat(e.target.value);
                     if (Number.isNaN(v)) return;
                     state.calfLossUnitCost = Math.max(0, v);
+                    updateUI();
+                });
+
+                // Sürüye Orantılı & Elle Müdahale Edilebilir 3 Satış Yan Geliri Kontrolleri
+                document.getElementById('chk_autoPregHeifer').addEventListener('change', e => {
+                    state.sideRev.autoPregHeifer = e.target.checked;
+                    updateUI();
+                });
+                document.getElementById('num_pregHeiferQty').addEventListener('input', e => {
+                    const v = parseFloat(e.target.value);
+                    if (Number.isNaN(v)) return;
+                    state.sideRev.autoPregHeifer = false;
+                    state.sideRev.pregHeiferManualQty = Math.max(0, v);
+                    document.getElementById('chk_autoPregHeifer').checked = false;
+                    updateUI();
+                });
+                document.getElementById('num_pregHeiferPrice').addEventListener('input', e => {
+                    const v = parseFloat(e.target.value);
+                    if (Number.isNaN(v)) return;
+                    state.sideRev.pregHeiferPrice = Math.max(0, v);
+                    updateUI();
+                });
+
+                document.getElementById('chk_autoMaleCalf').addEventListener('change', e => {
+                    state.sideRev.autoMaleCalf = e.target.checked;
+                    updateUI();
+                });
+                document.getElementById('num_maleCalfRate').addEventListener('input', e => {
+                    const v = parseFloat(e.target.value);
+                    if (Number.isNaN(v)) return;
+                    const clamped = Math.min(100, Math.max(0, v));
+                    state.sideRev.maleCalfRatePct = clamped;
+                    state.sideRev.autoMaleCalf = true;
+                    document.getElementById('chk_autoMaleCalf').checked = true;
+                    // Dişi buzağı destek oranını da erkek oranına uyumlu güncelle (kullanıcı dilerse yine elle değiştirebilir)
+                    state.calfSupport.femaleRatioPct = Math.round((100 - clamped) * 10) / 10;
+                    document.getElementById('num_supFemalePct').value = state.calfSupport.femaleRatioPct;
+                    updateUI();
+                });
+                document.getElementById('num_maleCalfQty').addEventListener('input', e => {
+                    const v = parseFloat(e.target.value);
+                    if (Number.isNaN(v)) return;
+                    state.sideRev.autoMaleCalf = false;
+                    state.sideRev.maleCalfManualQty = Math.max(0, v);
+                    document.getElementById('chk_autoMaleCalf').checked = false;
+                    updateUI();
+                });
+                document.getElementById('num_maleCalfPrice').addEventListener('input', e => {
+                    const v = parseFloat(e.target.value);
+                    if (Number.isNaN(v)) return;
+                    state.sideRev.maleCalfPrice = Math.max(0, v);
+                    updateUI();
+                });
+
+                document.getElementById('chk_autoCullCow').addEventListener('change', e => {
+                    state.sideRev.autoCullCow = e.target.checked;
+                    updateUI();
+                });
+                document.getElementById('num_cullCowRate').addEventListener('input', e => {
+                    const v = parseFloat(e.target.value);
+                    if (Number.isNaN(v)) return;
+                    state.sideRev.cullCowRatePct = Math.min(100, Math.max(0, v));
+                    state.sideRev.autoCullCow = true;
+                    document.getElementById('chk_autoCullCow').checked = true;
+                    updateUI();
+                });
+                document.getElementById('num_cullCowQty').addEventListener('input', e => {
+                    const v = parseFloat(e.target.value);
+                    if (Number.isNaN(v)) return;
+                    state.sideRev.autoCullCow = false;
+                    state.sideRev.cullCowManualQty = Math.max(0, v);
+                    document.getElementById('chk_autoCullCow').checked = false;
+                    updateUI();
+                });
+                document.getElementById('num_cullCowPrice').addEventListener('input', e => {
+                    const v = parseFloat(e.target.value);
+                    if (Number.isNaN(v)) return;
+                    state.sideRev.cullCowPrice = Math.max(0, v);
                     updateUI();
                 });
 
@@ -4262,15 +4478,15 @@
                         if (!p) return;
                         state.cows = p.cows; state.labor = p.labor; state.energy = p.energy;
                         state.vet = p.vet; state.other = p.other;
-                        state.pregnantHeiferIncome = p.pregnantHeiferIncome;
-                        state.maleCalfIncome = p.maleCalfIncome;
-                        state.cullCowIncome = p.cullCowIncome;
                         state.autoScaleHerds = true;
                         state.groupHerds = buildProportionalHerds(p.cows);
+                        state.sideRev.autoMaleCalf = true;
+                        state.sideRev.autoCullCow = true;
+                        state.sideRev.autoPregHeifer = true;
                         state.activeScale = btn.dataset.scale;
                         syncInputsFromState();
                         updateUI();
-                        showToast('İşletme ölçeği ve tüm sürü grupları otomatik güncellendi.');
+                        showToast('İşletme ölçeği, sürü grupları ve ek gelir adetleri otomatik güncellendi.');
                     });
                 });
 
@@ -4555,7 +4771,7 @@
                             `- Buzağı 0–2 Ay (${c.rawCalfHead} Baş, Başlangıç+Mama): ${formatTL(c.aylikBuzagiYem)}/ay`,
                             `- Yıllık %${fmt1.format(state.calfLossRatePct)} Buzağı Kaybı (${fmt1.format(c.annualLostCalves)} baş/yıl): ${formatTL(c.aylikBuzagiKaybi)}/ay`,
                             `- Veteriner & Koruyucu Hekimlik: ${formatTL(c.effectiveVet)}/ay (${state.useVetProtocol ? (state.vetProgram === 'extended' ? 'Genişletilmiş Protokol' : 'Temel Protokol') : 'Manuel'})`,
-                            `- Aylık Yan Gelirler (4 Kalem): Gebe Düve ${formatTL(c.incPregHeifer)} + Erkek Buzağı ${formatTL(c.incMaleCalf)} + Reforme İnek ${formatTL(c.incCullCow)} + ARİ/AB Buzağı Desteği ${formatTL(c.incCalfSupport)} = ${formatTL(c.aylikYanGelir, true)}`
+                            `- Aylık Yan Gelirler (4 Kalem): Gebe Düve (${fmt1.format(c.pregHeiferQty)}/yıl × ${fmtInt.format(state.sideRev.pregHeiferPrice)} ₺ = ${formatTL(c.incPregHeifer)}) + Erkek Buzağı (${fmt1.format(c.maleCalfQty)}/yıl × ${fmtInt.format(state.sideRev.maleCalfPrice)} ₺ = ${formatTL(c.incMaleCalf)}) + Reforme İnek (${fmt1.format(c.cullCowQty)}/yıl × ${fmtInt.format(state.sideRev.cullCowPrice)} ₺ = ${formatTL(c.incCullCow)}) + ARİ/AB Desteği ${formatTL(c.incCalfSupport)} = ${formatTL(c.aylikYanGelir, true)}`
                         );
                     }
                     lines.push(
