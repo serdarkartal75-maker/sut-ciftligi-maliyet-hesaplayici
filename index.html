@@ -1,0 +1,2003 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Süt Çiftliği Maliyet, ECM & Fiyat Senaryosu Hesaplayıcı</title>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Range Slider Styles */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 9999px;
+            outline: none;
+            transition: background 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 17px;
+            height: 17px;
+            border-radius: 50%;
+            background: #059669;
+            border: 2px solid #ffffff;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+            cursor: pointer;
+            transition: transform 0.12s ease, background-color 0.12s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+            background: #047857;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 17px;
+            height: 17px;
+            border-radius: 50%;
+            background: #059669;
+            border: 2px solid #ffffff;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+            cursor: pointer;
+        }
+
+        input[type="range"].indigo-slider::-webkit-slider-thumb { background: #4f46e5; }
+        input[type="range"].indigo-slider::-webkit-slider-thumb:hover { background: #4338ca; }
+        input[type="range"].indigo-slider::-moz-range-thumb { background: #4f46e5; }
+
+        input[type="range"].teal-slider::-webkit-slider-thumb { background: #0d9488; }
+        input[type="range"].teal-slider::-webkit-slider-thumb:hover { background: #0f766e; }
+        input[type="range"].teal-slider::-moz-range-thumb { background: #0d9488; }
+
+        input[type="range"].amber-slider::-webkit-slider-thumb { background: #d97706; }
+        input[type="range"].amber-slider::-webkit-slider-thumb:hover { background: #b45309; }
+        input[type="range"].amber-slider::-moz-range-thumb { background: #d97706; }
+
+        input[type="range"].purple-slider::-webkit-slider-thumb { background: #7c3aed; }
+        input[type="range"].purple-slider::-webkit-slider-thumb:hover { background: #6d28d9; }
+        input[type="range"].purple-slider::-moz-range-thumb { background: #7c3aed; }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            opacity: 0.6;
+        }
+
+        .toast-enter { transform: translateY(0); opacity: 1; }
+        .toast-exit { transform: translateY(16px); opacity: 0; pointer-events: none; }
+
+        .print-only { display: none; }
+
+        /* Print / PDF Report Styling */
+        @media print {
+            @page { size: A4 landscape; margin: 10mm; }
+            body {
+                background: #ffffff !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            header {
+                position: static !important;
+                box-shadow: none !important;
+                border-bottom: 2px solid #cbd5e1 !important;
+            }
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            .print-full {
+                grid-column: span 12 / span 12 !important;
+                width: 100% !important;
+            }
+            section, .avoid-break {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                box-shadow: none !important;
+            }
+            main { padding-top: 12px !important; padding-bottom: 0 !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- TOP HEADER & PRESETS -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3">
+            <!-- Row 1: Title & Action Buttons -->
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <div class="flex items-start sm:items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center shrink-0 shadow-sm">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h1 class="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                                Süt Çiftliği Maliyet, ECM & Fiyat Senaryosu Hesaplayıcı
+                            </h1>
+                            <span id="badge_autoSave" class="no-print hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                Otomatik Kayıt
+                            </span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                            USK Referans Fiyatı (%3,6 Yağ / %3,2 Protein) vs. Güncel Primli Satış Senaryosu Karşılaştırma Modeli
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Scale Presets & Export/Action Buttons -->
+                <div class="no-print flex flex-wrap items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/80">
+                        <button type="button" data-scale="starter" class="scale-btn px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900">
+                            Başlangıç (200)
+                        </button>
+                        <button type="button" data-scale="growth" class="scale-btn px-3 py-1.5 text-xs font-semibold rounded-lg transition-all bg-white text-emerald-700 shadow-sm border border-slate-200/70">
+                            Büyüme (500)
+                        </button>
+                        <button type="button" data-scale="enterprise" class="scale-btn px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900">
+                            Büyük Ölçek (800)
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-1.5 ml-auto sm:ml-0">
+                        <button id="btnCopy" type="button" title="Metin raporunu panoya kopyala" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-emerald-600 rounded-xl hover:bg-emerald-700 active:scale-[0.98] shadow-sm transition-all">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+                            </svg>
+                            Özeti Kopyala
+                        </button>
+
+                        <button id="btnCsv" type="button" title="Excel uyumlu CSV raporu indir" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 hover:border-emerald-300 active:scale-[0.98] shadow-sm transition-all">
+                            <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                            </svg>
+                            Excel (CSV)
+                        </button>
+
+                        <button id="btnPrint" type="button" title="PDF olarak kaydet veya yazdır" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 hover:border-indigo-300 active:scale-[0.98] shadow-sm transition-all">
+                            <svg class="w-3.5 h-3.5 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
+                            </svg>
+                            PDF / Yazdır
+                        </button>
+
+                        <button id="btnReset" type="button" title="Tüm değerleri varsayılana sıfırla" class="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-semibold text-slate-500 bg-slate-100 rounded-xl hover:bg-rose-50 hover:text-rose-700 active:scale-[0.98] transition-all">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+                            </svg>
+                            Sıfırla
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row 2: Quick Breed Profiles -->
+            <div class="no-print flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-1">Hızlı Irk Profili:</span>
+                <button type="button" data-breed="holstein" class="breed-btn px-3 py-1.5 text-xs font-medium rounded-lg border border-indigo-300 bg-indigo-50/70 text-slate-800 ring-2 ring-indigo-500 transition-all">
+                    Holstein <span class="text-slate-500">(38 L | %3,8 Y / %3,2 P | 24,5 kg KMT)</span>
+                </button>
+                <button type="button" data-breed="brown" class="breed-btn px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/50 transition-all">
+                    Esmer / Kırmızı Danimarka <span class="text-slate-400">(34 L | %4,3 Y / %3,6 P | 23,5 kg KMT)</span>
+                </button>
+                <button type="button" data-breed="jersey" class="breed-btn px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/50 transition-all">
+                    Jersey <span class="text-slate-400">(26 L | %5,2 Y / %4,0 P | 19,5 kg KMT)</span>
+                </button>
+                <button type="button" data-breed="usk" class="breed-btn px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/50 transition-all">
+                    USK Referans <span class="text-slate-400">(35 L | %3,6 Y / %3,2 P | 23,0 kg KMT)</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="max-w-[1520px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1">
+        <!-- PRINT-ONLY PARAMETER SUMMARY BANNER -->
+        <section id="printSummary" class="print-only mb-4 rounded-xl border border-slate-300 bg-slate-50 p-3.5 text-xs">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-2">
+                <strong class="text-slate-900 uppercase tracking-wide">Aktif Senaryo Parametre Özeti</strong>
+                <span id="print_date" class="text-slate-500"></span>
+            </div>
+            <div id="print_paramsGrid" class="grid grid-cols-4 gap-2 text-[11px] text-slate-700"></div>
+        </section>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+            <!-- LEFT PANEL: INPUT PARAMETERS -->
+            <aside class="no-print xl:col-span-4 space-y-5">
+
+                <!-- 1. Sürü & Verim -->
+                <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5">
+                    <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                            <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider">1. Sürü & Verim</h2>
+                        </div>
+                        <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Üretim Kapasitesi</span>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- Sağmal İnek Sayısı -->
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <label for="num_cows" class="text-xs font-semibold text-slate-700">Sağmal İnek Sayısı</label>
+                                <div class="flex items-center gap-1">
+                                    <input id="num_cows" type="number" min="20" max="3000" step="10" value="500" class="w-24 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                                    <span class="text-xs text-slate-500 w-11">Baş</span>
+                                </div>
+                            </div>
+                            <input id="rng_cows" type="range" min="20" max="2000" step="10" value="500">
+                        </div>
+
+                        <!-- İnek Başı Günlük Süt Verimi + Litre / kg Anahtarı -->
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <label for="num_yield" class="text-xs font-semibold text-slate-700">Günlük Süt Verimi</label>
+                                <!-- Segmented Toggle: Litre (L) / Kilogram (kg) -->
+                                <div class="inline-flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200" role="group" aria-label="Süt Verimi Birimi">
+                                    <button type="button" id="unit_L" data-unit="L" class="unit-btn px-2.5 py-0.5 text-[11px] font-bold rounded-md bg-white text-emerald-700 shadow-sm transition-all">
+                                        Litre (L)
+                                    </button>
+                                    <button type="button" id="unit_kg" data-unit="kg" class="unit-btn px-2.5 py-0.5 text-[11px] font-semibold rounded-md text-slate-500 hover:text-slate-800 transition-all">
+                                        Kilogram (kg)
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="text-[11px] text-slate-400">İnek başı günlük sağım</span>
+                                <div class="flex items-center gap-1">
+                                    <input id="num_yield" type="number" min="15" max="55" step="0.5" value="38" class="w-24 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                                    <span id="lbl_yieldUnit" class="text-xs font-semibold text-slate-500 w-11">L/gün</span>
+                                </div>
+                            </div>
+                            <input id="rng_yield" type="range" min="15" max="55" step="0.5" value="38">
+                            <!-- Canlı Dönüşüm Bilgisi -->
+                            <div id="lbl_yieldConversion" class="mt-1.5 text-[11px] font-medium text-emerald-800 bg-emerald-50/80 border border-emerald-200/70 rounded-lg px-2.5 py-1 flex items-center justify-between">
+                                <span><strong>38,0 L</strong> = <strong>39,14 kg</strong> süt</span>
+                                <span class="text-[10px] text-emerald-700/80">Özgül ağırlık: 1,03 kg/L</span>
+                            </div>
+                        </div>
+
+                        <!-- Günlük Kuru Madde Tüketimi (KMT) -->
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <label for="num_kmt" class="text-xs font-semibold text-slate-700">Kuru Madde Tüketimi (KMT)</label>
+                                <div class="flex items-center gap-1">
+                                    <input id="num_kmt" type="number" min="14.0" max="32.0" step="0.5" value="24.5" class="w-24 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                                    <span class="text-xs text-slate-500 w-11">kg/inek</span>
+                                </div>
+                            </div>
+                            <input id="rng_kmt" type="range" min="14.0" max="32.0" step="0.5" value="24.5">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. Süt Kalitesi & USK Fiyatlandırma -->
+                <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5">
+                    <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+                            <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider">2. Süt Kalitesi & USK Baz</h2>
+                        </div>
+                        <span class="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full">%3,6 Y / %3,2 P</span>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- USK Baz Çiğ Süt Fiyatı -->
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <label for="num_basePrice" class="text-xs font-semibold text-slate-700">USK Baz Çiğ Süt Fiyatı</label>
+                                <div class="flex items-center gap-1">
+                                    <input id="num_basePrice" type="number" min="12" max="40" step="0.10" value="19.60" class="w-24 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">
+                                    <span class="text-xs text-slate-500 w-11">₺/L</span>
+                                </div>
+                            </div>
+                            <input id="rng_basePrice" type="range" min="12" max="40" step="0.10" value="19.60" class="indigo-slider">
+                        </div>
+
+                        <!-- Ortalama Süt Yağı (%) -->
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <label for="num_fat" class="text-xs font-semibold text-slate-700">Ortalama Süt Yağı</label>
+                                <div class="flex items-center gap-1">
+                                    <input id="num_fat" type="number" min="3.00" max="6.00" step="0.05" value="3.80" class="w-24 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">
+                                    <span class="text-xs text-slate-500 w-11">%</span>
+                                </div>
+                            </div>
+                            <input id="rng_fat" type="range" min="3.00" max="6.00" step="0.05" value="3.80" class="indigo-slider">
+                        </div>
+
+                        <!-- Ortalama Süt Proteini (%) -->
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <label for="num_protein" class="text-xs font-semibold text-slate-700">Ortalama Süt Proteini</label>
+                                <div class="flex items-center gap-1">
+                                    <input id="num_protein" type="number" min="2.80" max="4.50" step="0.05" value="3.20" class="w-24 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">
+                                    <span class="text-xs text-slate-500 w-11">%</span>
+                                </div>
+                            </div>
+                            <input id="rng_protein" type="range" min="2.80" max="4.50" step="0.05" value="3.20" class="indigo-slider">
+                        </div>
+
+                        <!-- USK Dizyem Farkı -->
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <div>
+                                    <label for="num_dizyem" class="text-xs font-semibold text-slate-700 block">USK Dizyem Farkı</label>
+                                    <span class="text-[10px] text-slate-400">Her ±0,1 yağ veya protein puanı</span>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <input id="num_dizyem" type="number" min="0" max="1.50" step="0.01" value="0.36" class="w-24 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">
+                                    <span class="text-xs text-slate-500 w-11">₺/0,1</span>
+                                </div>
+                            </div>
+                            <input id="rng_dizyem" type="range" min="0" max="1.50" step="0.01" value="0.36" class="indigo-slider">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. Güncel Senaryo / Ek Satış Primi (Özel Vurgulu Kart) -->
+                <section class="bg-gradient-to-br from-emerald-50/90 via-white to-teal-50/60 rounded-2xl border-2 border-emerald-400/70 shadow-sm p-5">
+                    <div class="flex items-center justify-between mb-4 pb-3 border-b border-emerald-200/70">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-teal-600 animate-pulse"></span>
+                            <h2 class="text-xs font-extrabold text-emerald-950 uppercase tracking-wider">3. Güncel Senaryo / Ek Prim</h2>
+                        </div>
+                        <span class="text-[11px] font-bold text-white bg-emerald-600 px-2.5 py-0.5 rounded-full shadow-sm">Piyasa Avantajı</span>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- Ek Satış Primi / Sözleşme Farkı -->
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <div>
+                                    <label for="num_extraPremium" class="text-xs font-bold text-emerald-950 block">Ek Satış Primi / Sözleşme Farkı</label>
+                                    <span class="text-[10px] text-emerald-800/75">Mandıra, hijyen, soğuk zincir, tonaj veya bölge primi</span>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <input id="num_extraPremium" type="number" min="0" max="15" step="0.10" value="2.50" class="w-24 text-right text-sm font-extrabold text-emerald-900 bg-white border border-emerald-300 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500">
+                                    <span class="text-xs font-semibold text-emerald-800 w-11">₺/L</span>
+                                </div>
+                            </div>
+                            <input id="rng_extraPremium" type="range" min="0" max="15" step="0.10" value="2.50" class="teal-slider">
+                        </div>
+
+                        <!-- Devlet Çiğ Süt Desteği -->
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <div>
+                                    <label for="num_govSupport" class="text-xs font-semibold text-emerald-950 block">Devlet Çiğ Süt Desteği (Opsiyonel)</label>
+                                    <span class="text-[10px] text-emerald-800/75">Bakanlık çiğ süt destekleme primi</span>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <input id="num_govSupport" type="number" min="0" max="5" step="0.05" value="0.50" class="w-24 text-right text-sm font-bold text-emerald-900 bg-white border border-emerald-300 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500">
+                                    <span class="text-xs font-semibold text-emerald-800 w-11">₺/L</span>
+                                </div>
+                            </div>
+                            <input id="rng_govSupport" type="range" min="0" max="5" step="0.05" value="0.50" class="teal-slider">
+                        </div>
+
+                        <!-- Canlı Fiyat Şelalesi (Mini Özet) -->
+                        <div class="rounded-xl bg-white/95 border border-emerald-200 p-3.5 shadow-sm space-y-2">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Canlı Fiyat Şelalesi (₺ / Litre)</div>
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-slate-600">USK Baz Fiyat (%3,6 / %3,2)</span>
+                                <span id="wf_base" class="font-semibold text-slate-800">19,60 ₺</span>
+                            </div>
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-slate-600">+ Yağ/Protein Dizyem Farkı</span>
+                                <span id="wf_dizyem" class="font-bold text-indigo-700">+0,72 ₺</span>
+                            </div>
+                            <div class="flex items-center justify-between text-xs py-1.5 px-2 rounded-lg bg-indigo-50/80 border border-indigo-100">
+                                <span class="font-bold text-indigo-950">= Normal Senaryo (USK)</span>
+                                <span id="wf_normal" class="font-extrabold text-indigo-700">20,32 ₺/L</span>
+                            </div>
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-slate-600">+ Ek Satış Primi</span>
+                                <span id="wf_extraOnly" class="font-bold text-emerald-700">+2,50 ₺</span>
+                            </div>
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-slate-600">+ Devlet Çiğ Süt Desteği</span>
+                                <span id="wf_govOnly" class="font-bold text-teal-700">+0,50 ₺</span>
+                            </div>
+                            <div class="flex items-center justify-between text-xs py-2 px-2.5 rounded-lg bg-emerald-600 text-white shadow-sm">
+                                <span class="font-bold">= Güncel Efektif Satış Fiyatı</span>
+                                <span id="wf_current" class="text-sm font-extrabold">23,32 ₺/L</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. Maliyet Parametreleri -->
+                <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5">
+                    <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                            <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider">4. İşletme Maliyetleri</h2>
+                        </div>
+                        <span class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">Gider Kalemleri</span>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- Günlük İnek Başı Yem Maliyeti -->
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <label for="num_feed" class="text-xs font-semibold text-slate-700">Günlük Yem Maliyeti / İnek</label>
+                                <div class="flex items-center gap-1">
+                                    <input id="num_feed" type="number" min="150" max="800" step="5" value="310" class="w-24 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500">
+                                    <span class="text-xs text-slate-500 w-11">₺/gün</span>
+                                </div>
+                            </div>
+                            <input id="rng_feed" type="range" min="150" max="800" step="5" value="310" class="amber-slider">
+                            <div class="flex items-center justify-between text-[11px] mt-1">
+                                <span class="text-slate-400">Rasyon birim maliyeti</span>
+                                <span id="lbl_kmtCost" class="font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md">1 kg KMT: 12,65 ₺</span>
+                            </div>
+                        </div>
+
+                        <!-- Aylık İşçilik Maliyeti -->
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <label for="num_labor" class="text-xs font-semibold text-slate-700">Aylık İşçilik Maliyeti</label>
+                                <div class="flex items-center gap-1">
+                                    <input id="num_labor" type="number" min="50000" max="3000000" step="10000" value="650000" class="w-28 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500">
+                                    <span class="text-xs text-slate-500 w-11">₺/ay</span>
+                                </div>
+                            </div>
+                            <input id="rng_labor" type="range" min="50000" max="3000000" step="10000" value="650000" class="amber-slider">
+                        </div>
+
+                        <!-- Aylık Enerji & Su Maliyeti -->
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <label for="num_energy" class="text-xs font-semibold text-slate-700">Aylık Enerji & Su</label>
+                                <div class="flex items-center gap-1">
+                                    <input id="num_energy" type="number" min="20000" max="1500000" step="10000" value="280000" class="w-28 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500">
+                                    <span class="text-xs text-slate-500 w-11">₺/ay</span>
+                                </div>
+                            </div>
+                            <input id="rng_energy" type="range" min="20000" max="1500000" step="10000" value="280000" class="amber-slider">
+                        </div>
+
+                        <!-- Aylık Veteriner & Sağlık -->
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <label for="num_vet" class="text-xs font-semibold text-slate-700">Veteriner, Sağlık & Tohumlama</label>
+                                <div class="flex items-center gap-1">
+                                    <input id="num_vet" type="number" min="20000" max="1500000" step="10000" value="240000" class="w-28 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500">
+                                    <span class="text-xs text-slate-500 w-11">₺/ay</span>
+                                </div>
+                            </div>
+                            <input id="rng_vet" type="range" min="20000" max="1500000" step="10000" value="240000" class="amber-slider">
+                        </div>
+
+                        <!-- Aylık Diğer Sabit/Değişken Giderler -->
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <label for="num_other" class="text-xs font-semibold text-slate-700">Diğer Sabit/Değişken Giderler</label>
+                                <div class="flex items-center gap-1">
+                                    <input id="num_other" type="number" min="20000" max="1500000" step="10000" value="230000" class="w-28 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500">
+                                    <span class="text-xs text-slate-500 w-11">₺/ay</span>
+                                </div>
+                            </div>
+                            <input id="rng_other" type="range" min="20000" max="1500000" step="10000" value="230000" class="amber-slider">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. Kuru Dönem İnek & Yan Gelirler (Opsiyonel Modül) -->
+                <section class="bg-white rounded-2xl border border-purple-200/90 shadow-sm p-5">
+                    <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span>
+                            <div>
+                                <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider">5. Kuru İnek & Yan Gelirler</h2>
+                                <span class="text-[10px] text-slate-400">Kuru dönem yem, buzağı, reforme & gübre</span>
+                            </div>
+                        </div>
+                        <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                            <span id="lbl_extraModuleState" class="text-[11px] font-bold text-slate-500">Pasif</span>
+                            <input id="chk_extraModule" type="checkbox" class="sr-only peer">
+                            <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:bg-purple-600 relative transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4 shadow-inner"></div>
+                        </label>
+                    </div>
+
+                    <div id="extraModuleBody" class="mt-4 space-y-4 opacity-50 pointer-events-none transition-opacity">
+                        <!-- Kuru İnek Sayısı -->
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <label for="num_dryCows" class="text-xs font-semibold text-slate-700">Kuru İnek Sayısı</label>
+                                <div class="flex items-center gap-1">
+                                    <input id="num_dryCows" type="number" min="0" max="600" step="5" value="75" class="w-24 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-purple-500/30 focus:border-purple-500">
+                                    <span class="text-xs text-slate-500 w-11">Baş</span>
+                                </div>
+                            </div>
+                            <input id="rng_dryCows" type="range" min="0" max="400" step="5" value="75" class="purple-slider">
+                        </div>
+
+                        <!-- Günlük Kuru İnek Yem Maliyeti -->
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <label for="num_dryFeed" class="text-xs font-semibold text-slate-700">Kuru İnek Yem Maliyeti</label>
+                                <div class="flex items-center gap-1">
+                                    <input id="num_dryFeed" type="number" min="50" max="400" step="5" value="135" class="w-24 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-purple-500/30 focus:border-purple-500">
+                                    <span class="text-xs text-slate-500 w-11">₺/gün</span>
+                                </div>
+                            </div>
+                            <input id="rng_dryFeed" type="range" min="50" max="400" step="5" value="135" class="purple-slider">
+                        </div>
+
+                        <!-- Aylık Buzağı & Düve Geliri -->
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <label for="num_calfIncome" class="text-xs font-semibold text-slate-700">Aylık Buzağı & Düve Geliri</label>
+                                <div class="flex items-center gap-1">
+                                    <input id="num_calfIncome" type="number" min="0" max="2000000" step="10000" value="250000" class="w-28 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-purple-500/30 focus:border-purple-500">
+                                    <span class="text-xs text-slate-500 w-11">₺/ay</span>
+                                </div>
+                            </div>
+                            <input id="rng_calfIncome" type="range" min="0" max="1500000" step="10000" value="250000" class="purple-slider">
+                        </div>
+
+                        <!-- Aylık Reforme İnek & Gübre Geliri -->
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <label for="num_otherIncome" class="text-xs font-semibold text-slate-700">Reforme İnek & Gübre Geliri</label>
+                                <div class="flex items-center gap-1">
+                                    <input id="num_otherIncome" type="number" min="0" max="1500000" step="10000" value="150000" class="w-28 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-purple-500/30 focus:border-purple-500">
+                                    <span class="text-xs text-slate-500 w-11">₺/ay</span>
+                                </div>
+                            </div>
+                            <input id="rng_otherIncome" type="range" min="0" max="1000000" step="10000" value="150000" class="purple-slider">
+                        </div>
+
+                        <!-- Modül Net Etki Özeti -->
+                        <div class="rounded-xl bg-purple-50/70 border border-purple-200/70 p-3 text-xs space-y-1">
+                            <div class="flex items-center justify-between">
+                                <span class="text-purple-900">Aylık Kuru İnek Yem Gideri:</span>
+                                <span id="lbl_dryFeedMonthly" class="font-bold text-rose-700">-303.750 ₺</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-purple-900">Aylık Toplam Yan Gelir:</span>
+                                <span id="lbl_sideIncomeMonthly" class="font-bold text-emerald-700">+400.000 ₺</span>
+                            </div>
+                            <div class="flex items-center justify-between pt-1 border-t border-purple-200/70">
+                                <span class="font-bold text-purple-950">Net Kâra Katkı:</span>
+                                <span id="lbl_extraModuleNet" class="font-extrabold text-purple-800">+96.250 ₺</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </aside>
+
+            <!-- RIGHT PANEL: DASHBOARD, COMPARISON & CHARTS -->
+            <div class="print-full xl:col-span-8 space-y-6">
+
+                <!-- 1. TOP KPI CARDS (6 Cards - Güncel Senaryo Bazlı) -->
+                <section aria-label="Ana KPI Kartları" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- KPI 1: Aylık Üretim -->
+                    <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm flex flex-col justify-between">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Aylık Süt Üretimi</span>
+                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">30 Gün</span>
+                        </div>
+                        <div class="mt-2.5">
+                            <div id="kpi_monthlyLiters" class="text-xl font-extrabold text-slate-900 tracking-tight">570.000 L</div>
+                            <div class="text-[11px] text-slate-500 mt-1">
+                                Kütle: <span id="kpi_monthlyTonKg" class="font-semibold text-slate-700">587,1 Ton (587.100 kg)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KPI 2: Aylık Brüt Gelir (Güncel) -->
+                    <div class="bg-white rounded-2xl border border-emerald-200/80 p-4 shadow-sm flex flex-col justify-between">
+                        <div class="flex items-center justify-between gap-1">
+                            <span id="lbl_grossRevTitle" class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Aylık Brüt Gelir (Güncel)</span>
+                            <span id="badge_extraPrice" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">+3,00 ₺ Prim</span>
+                        </div>
+                        <div class="mt-2.5">
+                            <div id="kpi_grossRev" class="text-xl font-extrabold text-emerald-700 tracking-tight">13.292.400 ₺</div>
+                            <div class="text-[11px] text-slate-500 mt-1">
+                                Güncel: <span id="kpi_currentPrice" class="font-bold text-emerald-700">23,32 ₺/L</span> · USK: <span id="kpi_normalPriceSub" class="font-semibold text-indigo-700">20,32 ₺/L</span>
+                            </div>
+                            <div id="kpi_sideRevSub" class="hidden text-[10px] font-semibold text-purple-700 mt-0.5"></div>
+                        </div>
+                    </div>
+
+                    <!-- KPI 3: Aylık Toplam Maliyet -->
+                    <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm flex flex-col justify-between">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Aylık Toplam Maliyet</span>
+                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">Tüm Giderler</span>
+                        </div>
+                        <div class="mt-2.5">
+                            <div id="kpi_totalCost" class="text-xl font-extrabold text-slate-900 tracking-tight">6.050.000 ₺</div>
+                            <div class="text-[11px] text-slate-500 mt-1">
+                                Sağmal başı aylık: <span id="kpi_costPerCow" class="font-semibold text-slate-700">12.100 ₺</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KPI 4: Aylık Net İşletme Kârı (Güncel) -->
+                    <div id="card_netProfit" class="bg-white rounded-2xl border border-emerald-200 p-4 shadow-sm flex flex-col justify-between transition-colors">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Aylık Net Kâr (Güncel)</span>
+                            <span id="badge_margin" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">%54,5</span>
+                        </div>
+                        <div class="mt-2.5">
+                            <div id="kpi_netProfit" class="text-xl font-extrabold text-emerald-600 tracking-tight">+7.242.400 ₺</div>
+                            <div class="mt-1">
+                                <span id="kpi_extraProfitBadge" class="inline-block text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 rounded-md">
+                                    USK'ya göre +1.710.000 ₺ ek kâr
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KPI 5: 1 L Ham Süt & 1 kg ECM Maliyeti -->
+                    <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm flex flex-col justify-between">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Birim Üretim Maliyeti</span>
+                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">L / ECM</span>
+                        </div>
+                        <div class="mt-2.5 space-y-1">
+                            <div class="flex items-baseline justify-between">
+                                <span class="text-xs text-slate-500">1 Litre Süt:</span>
+                                <span id="kpi_rawCost" class="text-base font-extrabold text-slate-900">10,61 ₺</span>
+                            </div>
+                            <div class="flex items-baseline justify-between">
+                                <span class="text-xs text-slate-500">1 kg ECM:</span>
+                                <span id="kpi_ecmCost" class="text-base font-extrabold text-emerald-700">10,74 ₺</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KPI 6: Yem / Gelir Oranı (%) -->
+                    <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm flex flex-col justify-between">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Yem / Gelir Oranı</span>
+                            <span id="badge_feedRatio" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Sağlıklı</span>
+                        </div>
+                        <div class="mt-2.5">
+                            <div id="kpi_feedRatio" class="text-xl font-extrabold text-slate-900 tracking-tight">%35,0</div>
+                            <div class="text-[11px] text-slate-500 mt-1">
+                                Aylık Yem: <span id="kpi_monthlyFeed" class="font-semibold text-amber-700">4.650.000 ₺</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 1B. ECM & KURU MADDE VERİMLİLİK BANDI + SJAUNJA (1990) DOĞRULAMA KARTI -->
+                <section class="bg-white rounded-2xl border border-indigo-200/80 p-5 shadow-sm space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                        <div>
+                            <h2 class="text-sm font-extrabold text-slate-900">ECM & Kuru Madde (KMT) Verimlilik Bandı</h2>
+                            <p class="text-xs text-slate-500">Sjaunja (1990) enerji düzeltmeli süt ve rasyon dönüşüm göstergeleri (kg bazlı)</p>
+                        </div>
+                        <span id="badge_feStatus" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 self-start sm:self-auto">
+                            İdeal (1,50 – 1,70)
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div class="rounded-xl bg-indigo-50/60 border border-indigo-100 p-3">
+                            <div class="text-[11px] font-semibold text-indigo-800">Günlük ECM / İnek</div>
+                            <div id="kpi_dailyEcm" class="text-lg font-extrabold text-indigo-950 mt-0.5">37,56 kg</div>
+                            <div class="text-[11px] text-indigo-700/80 mt-0.5">Katsayı: <strong id="kpi_ecmCoeff">0,9596</strong></div>
+                        </div>
+                        <div class="rounded-xl bg-emerald-50/60 border border-emerald-100 p-3">
+                            <div class="text-[11px] font-semibold text-emerald-800">1 kg ECM Maliyeti</div>
+                            <div id="band_ecmCost" class="text-lg font-extrabold text-emerald-900 mt-0.5">10,74 ₺</div>
+                            <div class="text-[11px] text-emerald-700/80 mt-0.5">Aylık: <span id="band_monthlyEcmTon">563,4 Ton</span></div>
+                        </div>
+                        <div class="rounded-xl bg-amber-50/60 border border-amber-100 p-3">
+                            <div class="text-[11px] font-semibold text-amber-800">1 kg KMT Maliyeti</div>
+                            <div id="kpi_kmtCost" class="text-lg font-extrabold text-amber-900 mt-0.5">12,65 ₺</div>
+                            <div class="text-[11px] text-amber-700/80 mt-0.5">Tüketim: <span id="band_kmtVal">24,5 kg/gün</span></div>
+                        </div>
+                        <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3">
+                            <div class="text-[11px] font-semibold text-slate-600">Yem Verimliliği (ECM/KMT)</div>
+                            <div id="kpi_fe" class="text-lg font-extrabold text-slate-900 mt-0.5">1,53</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">Hedef: 1,50 – 1,70</div>
+                        </div>
+                    </div>
+
+                    <!-- Sjaunja (1990) Canlı Formül Doğrulama Kutusu -->
+                    <div class="rounded-xl bg-slate-900 text-slate-100 p-3.5 sm:p-4 border border-slate-800">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
+                                Sjaunja (1990) ECM Formül & Katsayı Doğrulama
+                            </span>
+                            <span class="text-[11px] font-semibold text-slate-300 bg-slate-800 px-2.5 py-0.5 rounded-md">
+                                ECM Katsayısı = <strong id="verif_coeff" class="text-emerald-300">0,9596</strong>
+                            </span>
+                        </div>
+                        <div id="verif_formula" class="font-mono text-xs sm:text-[13px] text-slate-200 leading-relaxed overflow-x-auto">
+                            ((383 × 3,80 + 242 × 3,20 + 783,2) / 3140) × 39,14 kg = <strong class="text-emerald-400">37,56 kg ECM</strong>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. GÖRSEL FİYAT KIRILIM ÇUBUĞU (Stacked Horizontal Bar) -->
+                <section class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+                        <div>
+                            <h2 class="text-sm font-bold text-slate-900">Birim Satış Fiyatı Kırılımı (₺ / Litre)</h2>
+                            <p class="text-xs text-slate-500">Güncel satış fiyatının USK Baz, Yağ/Protein Dizyemi ve Ek Prim bileşenleri</p>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs text-slate-500">Toplam Güncel Fiyat:</span>
+                            <span id="bar_totalPrice" class="ml-1.5 text-base font-extrabold text-emerald-700">23,32 ₺/L</span>
+                        </div>
+                    </div>
+
+                    <!-- Stacked Bar -->
+                    <div class="w-full h-9 rounded-xl bg-slate-100 overflow-hidden flex shadow-inner border border-slate-200/80">
+                        <div id="bar_segBase" class="bg-slate-600 h-full flex items-center justify-center text-[11px] font-bold text-white transition-all duration-300 overflow-hidden whitespace-nowrap px-1" style="width: 84%">
+                            USK Baz
+                        </div>
+                        <div id="bar_segDizyem" class="bg-indigo-500 h-full flex items-center justify-center text-[11px] font-bold text-white transition-all duration-300 overflow-hidden whitespace-nowrap px-1" style="width: 3%">
+                        </div>
+                        <div id="bar_segExtra" class="bg-emerald-500 h-full flex items-center justify-center text-[11px] font-bold text-white transition-all duration-300 overflow-hidden whitespace-nowrap px-1" style="width: 13%">
+                            Ek Prim
+                        </div>
+                    </div>
+
+                    <!-- Bar Legend -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3.5 text-xs">
+                        <div class="flex items-center justify-between bg-slate-50 rounded-xl px-3 py-2 border border-slate-200/70">
+                            <span class="flex items-center gap-2 text-slate-600 font-medium">
+                                <span class="w-3 h-3 rounded-sm bg-slate-600 shrink-0"></span>
+                                USK Baz Fiyat
+                            </span>
+                            <span id="bar_legBase" class="font-bold text-slate-900">19,60 ₺ (%84,0)</span>
+                        </div>
+                        <div class="flex items-center justify-between bg-indigo-50/60 rounded-xl px-3 py-2 border border-indigo-100">
+                            <span class="flex items-center gap-2 text-indigo-900 font-medium">
+                                <span id="bar_dotDizyem" class="w-3 h-3 rounded-sm bg-indigo-500 shrink-0"></span>
+                                Yağ/Protein Dizyemi
+                            </span>
+                            <span id="bar_legDizyem" class="font-bold text-indigo-800">+0,72 ₺ (%3,1)</span>
+                        </div>
+                        <div class="flex items-center justify-between bg-emerald-50/70 rounded-xl px-3 py-2 border border-emerald-200/70">
+                            <span class="flex items-center gap-2 text-emerald-950 font-medium">
+                                <span class="w-3 h-3 rounded-sm bg-emerald-500 shrink-0"></span>
+                                Ek Prim & Destek
+                            </span>
+                            <span id="bar_legExtra" class="font-bold text-emerald-800">+3,00 ₺ (%12,9)</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. SENARYO KARŞILAŞTIRMA TABLOSU: Normalde (USK) vs. Güncel Senaryo (Primli) -->
+                <section class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                        <div>
+                            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">
+                                Senaryo Karşılaştırma Tablosu: Normalde (USK) vs. Güncel Senaryo (Primli)
+                            </h2>
+                            <p class="text-xs text-slate-500 mt-0.5">
+                                Aynı sürü ve maliyet yapısında, ek satış priminin işletme kârlılığına ve başabaş noktasına net etkisi
+                            </p>
+                        </div>
+                        <span id="badge_monthlyVolume" class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1 rounded-lg self-start sm:self-auto">
+                            Aylık Üretim: 570.000 L / 563,4 Ton ECM
+                        </span>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl border border-slate-200">
+                        <table class="w-full text-left border-collapse min-w-[680px]">
+                            <thead>
+                                <tr class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider border-b border-slate-200">
+                                    <th class="py-3 px-4 text-slate-600">Finansal / Teknik Gösterge</th>
+                                    <th class="py-3 px-4 text-right text-slate-600">USK Baz<br><span class="text-[10px] font-normal normal-case text-slate-400">(%3,6 Y / %3,2 P)</span></th>
+                                    <th class="py-3 px-4 text-right text-indigo-700 bg-indigo-50/40">Normal Senaryo<br><span class="text-[10px] font-normal normal-case text-indigo-500">(USK + Yağ/Protein)</span></th>
+                                    <th class="py-3 px-4 text-right text-emerald-800 bg-emerald-50/60">Güncel Senaryo<br><span class="text-[10px] font-normal normal-case text-emerald-600">(Ek Prim & Destek Dahil)</span></th>
+                                    <th class="py-3 px-4 text-right text-teal-800 bg-teal-50/70">Ek Primin Net Etkisi<br><span class="text-[10px] font-normal normal-case text-teal-600">(Güncel − Normal)</span></th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
+                                <tr class="hover:bg-slate-50/60">
+                                    <td class="py-3 px-4 font-semibold text-slate-800">Efektif Birim Fiyat (₺/L)</td>
+                                    <td id="cmp_price_base" class="py-3 px-4 text-right font-medium text-slate-600">-</td>
+                                    <td id="cmp_price_norm" class="py-3 px-4 text-right font-semibold text-indigo-800 bg-indigo-50/20">-</td>
+                                    <td id="cmp_price_curr" class="py-3 px-4 text-right font-extrabold text-emerald-800 bg-emerald-50/40">-</td>
+                                    <td id="cmp_price_diff" class="py-3 px-4 text-right font-bold text-teal-700 bg-teal-50/30">-</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50/60">
+                                    <td class="py-3 px-4 font-semibold text-slate-800">Aylık Brüt Gelir (₺)</td>
+                                    <td id="cmp_rev_base" class="py-3 px-4 text-right font-medium text-slate-600">-</td>
+                                    <td id="cmp_rev_norm" class="py-3 px-4 text-right font-semibold text-indigo-800 bg-indigo-50/20">-</td>
+                                    <td id="cmp_rev_curr" class="py-3 px-4 text-right font-extrabold text-emerald-800 bg-emerald-50/40">-</td>
+                                    <td id="cmp_rev_diff" class="py-3 px-4 text-right font-bold text-teal-700 bg-teal-50/30">-</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50/60 bg-slate-50/40">
+                                    <td class="py-3 px-4 font-bold text-slate-900">Aylık Net Kâr (₺)</td>
+                                    <td id="cmp_net_base" class="py-3 px-4 text-right font-semibold text-slate-700">-</td>
+                                    <td id="cmp_net_norm" class="py-3 px-4 text-right font-bold text-indigo-900 bg-indigo-50/30">-</td>
+                                    <td id="cmp_net_curr" class="py-3 px-4 text-right font-extrabold text-emerald-700 bg-emerald-50/60">-</td>
+                                    <td id="cmp_net_diff" class="py-3 px-4 text-right font-extrabold text-teal-700 bg-teal-50/50">-</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50/60">
+                                    <td class="py-3 px-4 font-bold text-slate-900">12 Aylık Kümülatif Net Kâr (₺)</td>
+                                    <td id="cmp_ann_base" class="py-3 px-4 text-right font-semibold text-slate-700">-</td>
+                                    <td id="cmp_ann_norm" class="py-3 px-4 text-right font-bold text-indigo-900 bg-indigo-50/20">-</td>
+                                    <td id="cmp_ann_curr" class="py-3 px-4 text-right font-extrabold text-emerald-700 bg-emerald-50/40">-</td>
+                                    <td id="cmp_ann_diff" class="py-3 px-4 text-right font-extrabold text-teal-700 bg-teal-50/40">-</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50/60">
+                                    <td class="py-3 px-4 font-semibold text-slate-800">Net Kâr Marjı (%)</td>
+                                    <td id="cmp_mrg_base" class="py-3 px-4 text-right font-medium text-slate-600">-</td>
+                                    <td id="cmp_mrg_norm" class="py-3 px-4 text-right font-semibold text-indigo-800 bg-indigo-50/20">-</td>
+                                    <td id="cmp_mrg_curr" class="py-3 px-4 text-right font-extrabold text-emerald-800 bg-emerald-50/40">-</td>
+                                    <td id="cmp_mrg_diff" class="py-3 px-4 text-right font-bold text-teal-700 bg-teal-50/30">-</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50/60">
+                                    <td class="py-3 px-4 font-semibold text-slate-800">Yem / Gelir Oranı (%)</td>
+                                    <td id="cmp_fdr_base" class="py-3 px-4 text-right font-medium text-slate-600">-</td>
+                                    <td id="cmp_fdr_norm" class="py-3 px-4 text-right font-semibold text-indigo-800 bg-indigo-50/20">-</td>
+                                    <td id="cmp_fdr_curr" class="py-3 px-4 text-right font-extrabold text-emerald-800 bg-emerald-50/40">-</td>
+                                    <td id="cmp_fdr_diff" class="py-3 px-4 text-right font-bold text-teal-700 bg-teal-50/30">-</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50/60">
+                                    <td class="py-3 px-4 font-semibold text-slate-800">Başabaş Günlük Verim (L/inek)</td>
+                                    <td id="cmp_bey_base" class="py-3 px-4 text-right font-medium text-slate-600">-</td>
+                                    <td id="cmp_bey_norm" class="py-3 px-4 text-right font-semibold text-indigo-800 bg-indigo-50/20">-</td>
+                                    <td id="cmp_bey_curr" class="py-3 px-4 text-right font-extrabold text-emerald-800 bg-emerald-50/40">-</td>
+                                    <td id="cmp_bey_diff" class="py-3 px-4 text-right font-bold text-teal-700 bg-teal-50/30">-</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- 4. CHARTS (Line Chart + Doughnut Chart) -->
+                <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- 12-Month Cumulative Profit Comparison (3 Series) -->
+                    <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-col">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-900">12 Aylık Kümülatif Net Kâr Karşılaştırması</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">USK Baz vs. Normal Senaryo vs. Güncel Primli Senaryo</p>
+                            </div>
+                            <span id="badge_annualExtraGain" class="text-xs font-extrabold px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 self-start sm:self-auto">
+                                12 Aylık Ek Prim Farkı: +20.520.000 ₺
+                            </span>
+                        </div>
+                        <div class="relative h-72 w-full flex-1">
+                            <canvas id="profitLineChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Monthly Cost Distribution (Doughnut) -->
+                    <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-col">
+                        <div class="mb-3">
+                            <h3 class="text-sm font-bold text-slate-900">Aylık Maliyet Dağılımı</h3>
+                            <p id="lbl_totalMonthlyCost" class="text-xs text-slate-500 mt-0.5">Toplam Aylık Maliyet: 6.050.000 ₺</p>
+                        </div>
+                        <div class="relative h-52 w-full flex items-center justify-center">
+                            <canvas id="costDonutChart"></canvas>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 space-y-1.5 text-xs">
+                            <div class="flex items-center justify-between">
+                                <span class="flex items-center gap-2 text-slate-600"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Sağmal Yem Gideri</span>
+                                <span id="leg_feed" class="font-bold text-slate-900">-</span>
+                            </div>
+                            <div id="row_legDryFeed" class="hidden flex items-center justify-between">
+                                <span class="flex items-center gap-2 text-purple-700"><span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span>Kuru İnek Yem Gideri</span>
+                                <span id="leg_dryFeed" class="font-bold text-purple-900">-</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="flex items-center gap-2 text-slate-600"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>İşçilik</span>
+                                <span id="leg_labor" class="font-bold text-slate-900">-</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="flex items-center gap-2 text-slate-600"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>Enerji & Su</span>
+                                <span id="leg_energy" class="font-bold text-slate-900">-</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="flex items-center gap-2 text-slate-600"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Veteriner & Sağlık</span>
+                                <span id="leg_vet" class="font-bold text-slate-900">-</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="flex items-center gap-2 text-slate-600"><span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>Diğer Giderler</span>
+                                <span id="leg_other" class="font-bold text-slate-900">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. STRESS TEST & BREAK-EVEN COMPARISON -->
+                <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Break-Even Comparison (Normal vs Güncel) -->
+                    <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-900">Başabaş Noktası Analizi</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Zarar etmemek için gereken minimum eşikler (Normal vs. Güncel)</p>
+
+                            <div class="mt-4 space-y-3">
+                                <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-semibold text-slate-700">Minimum Satış Fiyatı (Başabaş)</span>
+                                        <span id="be_price" class="text-base font-extrabold text-slate-900">10,61 ₺/L</span>
+                                    </div>
+                                    <div class="flex items-center justify-between text-[11px] mt-1.5 pt-1.5 border-t border-slate-200/70">
+                                        <span class="text-indigo-700">Normal Güvenlik Marjı: <strong id="be_marginNorm">%47,8</strong></span>
+                                        <span class="text-emerald-700">Güncel Güvenlik Marjı: <strong id="be_marginCurr">%54,5</strong></span>
+                                    </div>
+                                </div>
+
+                                <div class="rounded-xl bg-indigo-50/50 border border-indigo-100 p-3.5 flex items-center justify-between">
+                                    <div>
+                                        <div class="text-xs font-bold text-indigo-950">Normal Senaryoda Başabaş Verim</div>
+                                        <div class="text-[11px] text-indigo-700/80">USK + Yağ/Protein fiyatı ile</div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div id="be_yieldNorm" class="text-base font-extrabold text-indigo-900">19,9 L/gün</div>
+                                        <div id="be_yieldNormPct" class="text-[11px] font-semibold text-indigo-600">Mevcut verimin %52,2'si</div>
+                                    </div>
+                                </div>
+
+                                <div class="rounded-xl bg-emerald-50/70 border border-emerald-200/80 p-3.5 flex items-center justify-between">
+                                    <div>
+                                        <div class="text-xs font-bold text-emerald-950">Güncel Senaryoda Başabaş Verim</div>
+                                        <div class="text-[11px] text-emerald-700/80">Ek prim ve destek dahil</div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div id="be_yieldCurr" class="text-base font-extrabold text-emerald-800">17,3 L/gün</div>
+                                        <div id="be_yieldCurrPct" class="text-[11px] font-semibold text-emerald-700">Mevcut verimin %45,5'i</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Market Stress Test (±10% on Current Scenario) -->
+                    <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+                        <div class="mb-4">
+                            <h3 class="text-sm font-bold text-slate-900">Stres Testi & Duyarlılık Analizi (±%10 Şoklar)</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Güncel senaryo üzerinden yem maliyeti ve süt satış fiyatı değişimlerinin aylık net kâra etkisi</p>
+                        </div>
+
+                        <div class="overflow-x-auto rounded-xl border border-slate-200/80">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">
+                                        <th class="py-2.5 px-3.5">Piyasa Senaryosu (Güncel Bazlı)</th>
+                                        <th class="py-2.5 px-3.5 text-right">Yeni Aylık Net Kâr</th>
+                                        <th class="py-2.5 px-3.5 text-right">Fark (₺)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
+                                    <tr class="hover:bg-slate-50/70">
+                                        <td class="py-3 px-3.5 font-semibold text-slate-800 flex items-center gap-2">
+                                            <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                                            Satış Fiyatı +%10 Artarsa
+                                        </td>
+                                        <td id="st_priceUp_val" class="py-3 px-3.5 text-right font-bold text-slate-900">-</td>
+                                        <td id="st_priceUp_diff" class="py-3 px-3.5 text-right font-semibold text-emerald-600">-</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70">
+                                        <td class="py-3 px-3.5 font-semibold text-slate-800 flex items-center gap-2">
+                                            <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
+                                            Satış Fiyatı -%10 Düşerse
+                                        </td>
+                                        <td id="st_priceDown_val" class="py-3 px-3.5 text-right font-bold text-slate-900">-</td>
+                                        <td id="st_priceDown_diff" class="py-3 px-3.5 text-right font-semibold text-rose-600">-</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70">
+                                        <td class="py-3 px-3.5 font-semibold text-slate-800 flex items-center gap-2">
+                                            <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
+                                            Yem Maliyeti +%10 Artarsa
+                                        </td>
+                                        <td id="st_feedUp_val" class="py-3 px-3.5 text-right font-bold text-slate-900">-</td>
+                                        <td id="st_feedUp_diff" class="py-3 px-3.5 text-right font-semibold text-rose-600">-</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70">
+                                        <td class="py-3 px-3.5 font-semibold text-slate-800 flex items-center gap-2">
+                                            <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                                            Yem Maliyeti -%10 Düşerse
+                                        </td>
+                                        <td id="st_feedDown_val" class="py-3 px-3.5 text-right font-bold text-slate-900">-</td>
+                                        <td id="st_feedDown_diff" class="py-3 px-3.5 text-right font-semibold text-emerald-600">-</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="no-print fixed bottom-5 right-5 z-50 flex items-center gap-2.5 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg transition-all duration-300 toast-exit">
+        <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+        </svg>
+        <span id="toastMsg">Özet panoya kopyalandı!</span>
+    </div>
+
+    <!-- APPLICATION LOGIC -->
+    <script>
+        (function () {
+            'use strict';
+
+            const DAYS = 30;
+            const MILK_DENSITY = 1.03; // Çiğ süt özgül ağırlığı (kg/L)
+            const USK_BASE_FAT = 3.6;
+            const USK_BASE_PROT = 3.2;
+            const STORAGE_KEY = 'sut_ciftligi_maliyet_v2';
+
+            const YIELD_BOUNDS = {
+                L:  { min: 15, max: 55, step: 0.5 },
+                kg: { min: 15, max: 60, step: 0.5 }
+            };
+
+            // Scale Presets
+            const SCALE_PRESETS = {
+                starter:    { cows: 200, labor: 300000, energy: 130000, vet: 110000, other: 100000, dryCows: 30, calfIncome: 100000, otherIncome: 60000 },
+                growth:     { cows: 500, labor: 650000, energy: 280000, vet: 240000, other: 230000, dryCows: 75, calfIncome: 250000, otherIncome: 150000 },
+                enterprise: { cows: 800, labor: 1020000, energy: 440000, vet: 380000, other: 360000, dryCows: 120, calfIncome: 400000, otherIncome: 240000 }
+            };
+
+            // Breed Profiles (Verim Litre cinsinden tanımlıdır)
+            const BREED_PRESETS = {
+                holstein: { yieldLiters: 38.0, fat: 3.80, protein: 3.20, kmt: 24.5, feed: 310 },
+                brown:    { yieldLiters: 34.0, fat: 4.30, protein: 3.60, kmt: 23.5, feed: 300 },
+                jersey:   { yieldLiters: 26.0, fat: 5.20, protein: 4.00, kmt: 19.5, feed: 265 },
+                usk:      { yieldLiters: 35.0, fat: 3.60, protein: 3.20, kmt: 23.0, feed: 295 }
+            };
+
+            const DEFAULT_STATE = {
+                cows: 500,
+                yieldLiters: 38.0, // Dahili kesin değer (L) — birim geçişinde yuvarlama kaymasını önler
+                yieldUnit: 'L',    // 'L' veya 'kg'
+                kmt: 24.5,
+                basePrice: 19.60,
+                fat: 3.80,
+                protein: 3.20,
+                dizyem: 0.36,
+                extraPremium: 2.50,
+                govSupport: 0.50,
+                feed: 310,
+                labor: 650000,
+                energy: 280000,
+                vet: 240000,
+                other: 230000,
+                includeExtraModule: false,
+                dryCows: 75,
+                dryFeed: 135,
+                calfIncome: 250000,
+                otherIncome: 150000,
+                activeScale: 'growth',
+                activeBreed: 'holstein'
+            };
+
+            let state = { ...DEFAULT_STATE };
+            let lastCalc = {};
+            let donutChart = null;
+            let profitLineChart = null;
+            let toastTimer = null;
+
+            // Turkish Formatters
+            const fmtInt = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 });
+            const fmt1 = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+            const fmt2 = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const fmt4 = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+
+            function formatTL(val, showSign = false) {
+                const absStr = fmtInt.format(Math.round(Math.abs(val))) + ' ₺';
+                if (val < 0) return '-' + absStr;
+                if (showSign && val > 0) return '+' + absStr;
+                return absStr;
+            }
+
+            function formatDecSign(val, suffix = ' ₺') {
+                const sign = val > 0 ? '+' : (val < 0 ? '-' : '');
+                return sign + fmt2.format(Math.abs(val)) + suffix;
+            }
+
+            function getDisplayedYield(s) {
+                if (s.yieldUnit === 'kg') {
+                    return Math.round(s.yieldLiters * MILK_DENSITY * 100) / 100;
+                }
+                return Math.round(s.yieldLiters * 100) / 100;
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (_) {
+                    // Depolama devre dışıysa sessizce devam et
+                }
+            }
+
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return;
+                    const parsed = JSON.parse(raw);
+                    if (!parsed || typeof parsed !== 'object') return;
+                    Object.keys(DEFAULT_STATE).forEach(k => {
+                        if (typeof parsed[k] === typeof DEFAULT_STATE[k]) {
+                            if (typeof parsed[k] === 'number' && !Number.isFinite(parsed[k])) return;
+                            state[k] = parsed[k];
+                        }
+                    });
+                    if (state.yieldUnit !== 'L' && state.yieldUnit !== 'kg') {
+                        state.yieldUnit = 'L';
+                    }
+                } catch (_) {
+                    state = { ...DEFAULT_STATE };
+                }
+            }
+
+            const fieldMap = [
+                { key: 'cows',         num: 'num_cows',         rng: 'rng_cows' },
+                { key: 'kmt',          num: 'num_kmt',          rng: 'rng_kmt' },
+                { key: 'basePrice',    num: 'num_basePrice',    rng: 'rng_basePrice' },
+                { key: 'fat',          num: 'num_fat',          rng: 'rng_fat' },
+                { key: 'protein',      num: 'num_protein',      rng: 'rng_protein' },
+                { key: 'dizyem',       num: 'num_dizyem',       rng: 'rng_dizyem' },
+                { key: 'extraPremium', num: 'num_extraPremium', rng: 'rng_extraPremium' },
+                { key: 'govSupport',   num: 'num_govSupport',   rng: 'rng_govSupport' },
+                { key: 'feed',         num: 'num_feed',         rng: 'rng_feed' },
+                { key: 'labor',        num: 'num_labor',        rng: 'rng_labor' },
+                { key: 'energy',       num: 'num_energy',       rng: 'rng_energy' },
+                { key: 'vet',          num: 'num_vet',          rng: 'rng_vet' },
+                { key: 'other',        num: 'num_other',        rng: 'rng_other' },
+                { key: 'dryCows',      num: 'num_dryCows',      rng: 'rng_dryCows' },
+                { key: 'dryFeed',      num: 'num_dryFeed',      rng: 'rng_dryFeed' },
+                { key: 'calfIncome',   num: 'num_calfIncome',   rng: 'rng_calfIncome' },
+                { key: 'otherIncome',  num: 'num_otherIncome',  rng: 'rng_otherIncome' }
+            ];
+
+            function syncYieldBoundsAndValue() {
+                const bounds = YIELD_BOUNDS[state.yieldUnit];
+                const numEl = document.getElementById('num_yield');
+                const rngEl = document.getElementById('rng_yield');
+                numEl.min = bounds.min;
+                numEl.max = bounds.max;
+                numEl.step = bounds.step;
+                rngEl.min = bounds.min;
+                rngEl.max = bounds.max;
+                rngEl.step = bounds.step;
+
+                const dispVal = getDisplayedYield(state);
+                numEl.value = dispVal;
+                rngEl.value = Math.min(bounds.max, Math.max(bounds.min, dispVal));
+
+                document.querySelectorAll('.unit-btn').forEach(b => {
+                    b.className = b.dataset.unit === state.yieldUnit
+                        ? 'unit-btn px-2.5 py-0.5 text-[11px] font-bold rounded-md bg-white text-emerald-700 shadow-sm transition-all'
+                        : 'unit-btn px-2.5 py-0.5 text-[11px] font-semibold rounded-md text-slate-500 hover:text-slate-800 transition-all';
+                });
+            }
+
+            function syncPresetHighlights() {
+                document.querySelectorAll('.scale-btn').forEach(el => {
+                    el.className = el.dataset.scale === state.activeScale
+                        ? 'scale-btn px-3 py-1.5 text-xs font-semibold rounded-lg transition-all bg-white text-emerald-700 shadow-sm border border-slate-200/70'
+                        : 'scale-btn px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900';
+                });
+                document.querySelectorAll('.breed-btn').forEach(el => {
+                    el.className = el.dataset.breed === state.activeBreed
+                        ? 'breed-btn px-3 py-1.5 text-xs font-medium rounded-lg border border-indigo-300 bg-indigo-50/70 text-slate-800 ring-2 ring-indigo-500 transition-all'
+                        : 'breed-btn px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/50 transition-all';
+                });
+            }
+
+            function syncExtraModuleUI() {
+                const chk = document.getElementById('chk_extraModule');
+                const body = document.getElementById('extraModuleBody');
+                const lbl = document.getElementById('lbl_extraModuleState');
+                chk.checked = !!state.includeExtraModule;
+                if (state.includeExtraModule) {
+                    body.classList.remove('opacity-50', 'pointer-events-none');
+                    lbl.textContent = 'Aktif';
+                    lbl.className = 'text-[11px] font-bold text-purple-700';
+                } else {
+                    body.classList.add('opacity-50', 'pointer-events-none');
+                    lbl.textContent = 'Pasif';
+                    lbl.className = 'text-[11px] font-bold text-slate-500';
+                }
+            }
+
+            function syncInputsFromState() {
+                fieldMap.forEach(f => {
+                    const numEl = document.getElementById(f.num);
+                    const rngEl = document.getElementById(f.rng);
+                    numEl.value = state[f.key];
+                    const min = parseFloat(rngEl.min);
+                    const max = parseFloat(rngEl.max);
+                    rngEl.value = Math.min(max, Math.max(min, state[f.key]));
+                });
+                syncYieldBoundsAndValue();
+                syncPresetHighlights();
+                syncExtraModuleUI();
+            }
+
+            function showToast(msg) {
+                const toast = document.getElementById('toast');
+                document.getElementById('toastMsg').textContent = msg;
+                toast.classList.remove('toast-exit');
+                toast.classList.add('toast-enter');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toast.classList.remove('toast-enter');
+                    toast.classList.add('toast-exit');
+                }, 2600);
+            }
+
+            // Core Scientific & Financial Engine
+            function calculate(s) {
+                // 0. Litre <-> Kilogram Dönüşümü (Özgül Ağırlık = 1,03 kg/L)
+                const gunlukSut_L  = s.yieldLiters;
+                const gunlukSut_kg = s.yieldLiters * MILK_DENSITY;
+
+                // 1. Kesin Yuvarlamasız Sjaunja (1990) ECM Formülü
+                const ecmKatsayi = (383 * s.fat + 242 * s.protein + 783.2) / 3140;
+                const gunlukECM = ecmKatsayi * gunlukSut_kg;
+
+                // 2. Pricing Tiers (Satış gelirleri daima Litre üzerinden)
+                const dizyemFarki = (((s.fat - USK_BASE_FAT) * 10) + ((s.protein - USK_BASE_PROT) * 10)) * s.dizyem;
+                const basePrice = s.basePrice;
+                const normalPrice = Math.max(0, basePrice + dizyemFarki);
+                const extraTotal = s.extraPremium + s.govSupport;
+                const currentPrice = Math.max(0, normalPrice + extraTotal);
+
+                // 3. Feed Efficiency & Unit KMT Cost (daima kg üzerinden)
+                const fe = s.kmt > 0 ? gunlukECM / s.kmt : 0;
+                const kmtCost = s.kmt > 0 ? s.feed / s.kmt : 0;
+
+                // 4. Monthly Volumes & Costs (30 days)
+                const aylikHamSut_L = s.cows * gunlukSut_L * DAYS;
+                const aylikHamSut_kg = s.cows * gunlukSut_kg * DAYS;
+                const aylikECM = s.cows * gunlukECM * DAYS;
+                const aylikTonKg = aylikHamSut_kg / 1000;
+                const aylikTonECM = aylikECM / 1000;
+
+                const aylikSagmalYem = s.cows * s.feed * DAYS;
+                const rawDryFeedMonthly = s.dryCows * s.dryFeed * DAYS;
+                const rawSideIncomeMonthly = s.calfIncome + s.otherIncome;
+
+                const aylikKuruYem = s.includeExtraModule ? rawDryFeedMonthly : 0;
+                const aylikYanGelir = s.includeExtraModule ? rawSideIncomeMonthly : 0;
+                const aylikToplamYem = aylikSagmalYem + aylikKuruYem;
+                const aylikToplamMaliyet = aylikToplamYem + s.labor + s.energy + s.vet + s.other;
+
+                const rawCost = aylikHamSut_L > 0 ? aylikToplamMaliyet / aylikHamSut_L : 0;
+                const ecmCost = aylikECM > 0 ? aylikToplamMaliyet / aylikECM : 0;
+                const netMilkCostNeeded = Math.max(0, aylikToplamMaliyet - aylikYanGelir);
+                const bePrice = aylikHamSut_L > 0 ? netMilkCostNeeded / aylikHamSut_L : 0;
+
+                // Helper to compute scenario financials for a given unit price (₺/L)
+                const buildScenario = (price) => {
+                    const milkRev = aylikHamSut_L * price;
+                    const rev = milkRev + aylikYanGelir;
+                    const net = rev - aylikToplamMaliyet;
+                    const annNet = net * 12;
+                    const margin = rev > 0 ? (net / rev) * 100 : 0;
+                    const feedRatio = rev > 0 ? (aylikToplamYem / rev) * 100 : 0;
+                    const beYield = (s.cows > 0 && price > 0) ? netMilkCostNeeded / (s.cows * DAYS * price) : 0;
+                    const safetyMargin = price > 0 ? ((price - bePrice) / price) * 100 : 0;
+                    return { price, milkRev, rev, net, annNet, margin, feedRatio, beYield, safetyMargin };
+                };
+
+                const scBase = buildScenario(basePrice);
+                const scNorm = buildScenario(normalPrice);
+                const scCurr = buildScenario(currentPrice);
+
+                // 5. Stress Tests (±10% on Current Scenario)
+                const stPriceUp = (aylikHamSut_L * (currentPrice * 1.10) + aylikYanGelir) - aylikToplamMaliyet;
+                const stPriceDown = (aylikHamSut_L * (currentPrice * 0.90) + aylikYanGelir) - aylikToplamMaliyet;
+                const stFeedUp = scCurr.rev - ((aylikToplamYem * 1.10) + s.labor + s.energy + s.vet + s.other);
+                const stFeedDown = scCurr.rev - ((aylikToplamYem * 0.90) + s.labor + s.energy + s.vet + s.other);
+
+                return {
+                    gunlukSut_L, gunlukSut_kg, ecmKatsayi, gunlukECM,
+                    dizyemFarki, extraTotal, fe, kmtCost,
+                    aylikHamSut_L, aylikHamSut_kg, aylikECM, aylikTonKg, aylikTonECM,
+                    aylikSagmalYem, aylikKuruYem, aylikToplamYem, aylikYanGelir,
+                    rawDryFeedMonthly, rawSideIncomeMonthly,
+                    aylikToplamMaliyet, rawCost, ecmCost, bePrice,
+                    scBase, scNorm, scCurr,
+                    stress: {
+                        priceUp:   { val: stPriceUp,   diff: stPriceUp - scCurr.net },
+                        priceDown: { val: stPriceDown, diff: stPriceDown - scCurr.net },
+                        feedUp:    { val: stFeedUp,    diff: stFeedUp - scCurr.net },
+                        feedDown:  { val: stFeedDown,  diff: stFeedDown - scCurr.net }
+                    }
+                };
+            }
+
+            // Initialize Charts
+            function initCharts() {
+                Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+                Chart.defaults.color = '#64748b';
+
+                // 1. 3-Series 12-Month Cumulative Net Profit Line Chart
+                const months = Array.from({ length: 12 }, (_, i) => `${i + 1}. Ay`);
+                profitLineChart = new Chart(document.getElementById('profitLineChart').getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: months,
+                        datasets: [
+                            {
+                                label: 'Güncel Senaryo (Ek Primli)',
+                                data: [],
+                                borderColor: '#059669',
+                                backgroundColor: 'rgba(5, 150, 105, 0.12)',
+                                borderWidth: 3.5,
+                                fill: true,
+                                tension: 0.25,
+                                pointRadius: 3.5,
+                                pointHoverRadius: 6,
+                                pointBackgroundColor: '#059669'
+                            },
+                            {
+                                label: 'Normal Senaryo (USK + Kalite)',
+                                data: [],
+                                borderColor: '#3b82f6',
+                                backgroundColor: 'transparent',
+                                borderWidth: 2.5,
+                                fill: false,
+                                tension: 0.25,
+                                pointRadius: 2.5,
+                                pointHoverRadius: 5,
+                                pointBackgroundColor: '#3b82f6'
+                            },
+                            {
+                                label: 'USK Baz Fiyatı (%3,6 / %3,2)',
+                                data: [],
+                                borderColor: '#94a3b8',
+                                backgroundColor: 'transparent',
+                                borderWidth: 2,
+                                borderDash: [6, 4],
+                                fill: false,
+                                tension: 0.25,
+                                pointRadius: 2,
+                                pointHoverRadius: 4,
+                                pointBackgroundColor: '#94a3b8'
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                align: 'end',
+                                labels: { boxWidth: 10, usePointStyle: true, pointStyle: 'circle', font: { size: 11, weight: '600' } }
+                            },
+                            tooltip: {
+                                backgroundColor: '#0f172a',
+                                padding: 11,
+                                cornerRadius: 8,
+                                callbacks: {
+                                    label: ctx => ` ${ctx.dataset.label}: ${formatTL(ctx.raw, true)}`
+                                }
+                            }
+                        },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+                            y: {
+                                grid: { color: '#f1f5f9' },
+                                ticks: {
+                                    font: { size: 10 },
+                                    callback: val => (val / 1000000).toFixed(1).replace('.', ',') + 'M ₺'
+                                }
+                            }
+                        }
+                    }
+                });
+
+                // 2. Doughnut Chart
+                donutChart = new Chart(document.getElementById('costDonutChart').getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Sağmal Yem', 'Kuru İnek Yem', 'İşçilik', 'Enerji & Su', 'Veteriner & Sağlık', 'Diğer Giderler'],
+                        datasets: [{
+                            data: [1, 0, 1, 1, 1, 1],
+                            backgroundColor: ['#f59e0b', '#7c3aed', '#6366f1', '#0ea5e9', '#10b981', '#64748b'],
+                            borderColor: '#ffffff',
+                            borderWidth: 3,
+                            hoverOffset: 5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '66%',
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: '#0f172a',
+                                padding: 10,
+                                cornerRadius: 8,
+                                callbacks: {
+                                    label: ctx => {
+                                        const total = ctx.dataset.data.reduce((a, b) => a + b, 0) || 1;
+                                        const pct = fmt1.format((ctx.raw / total) * 100);
+                                        return ` ${ctx.label}: ${formatTL(ctx.raw)} (%${pct})`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Update Print Summary Banner
+            function updatePrintSummary(c) {
+                const now = new Date();
+                document.getElementById('print_date').textContent =
+                    `Rapor Tarihi: ${now.toLocaleDateString('tr-TR')} ${now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}`;
+                const items = [
+                    `<strong>Sağmal Sürü:</strong> ${fmtInt.format(state.cows)} Baş`,
+                    `<strong>Günlük Verim:</strong> ${fmt1.format(c.gunlukSut_L)} L (${fmt2.format(c.gunlukSut_kg)} kg)`,
+                    `<strong>Süt Kalitesi:</strong> %${fmt2.format(state.fat)} Y / %${fmt2.format(state.protein)} P`,
+                    `<strong>KMT:</strong> ${fmt1.format(state.kmt)} kg/gün`,
+                    `<strong>USK Baz / Dizyem:</strong> ${fmt2.format(state.basePrice)} ₺ / ${fmt2.format(state.dizyem)} ₺`,
+                    `<strong>Ek Prim + Destek:</strong> +${fmt2.format(state.extraPremium)} ₺ + ${fmt2.format(state.govSupport)} ₺`,
+                    `<strong>Sağmal Yem:</strong> ${fmtInt.format(state.feed)} ₺/gün`,
+                    state.includeExtraModule
+                        ? `<strong>Kuru İnek / Yan Gelir:</strong> ${fmtInt.format(state.dryCows)} Baş (${formatTL(c.aylikKuruYem)}) / +${formatTL(c.aylikYanGelir)}`
+                        : `<strong>Kuru İnek & Yan Gelir:</strong> Pasif (Sadece Sağmal)`
+                ];
+                document.getElementById('print_paramsGrid').innerHTML = items.map(i => `<div>${i}</div>`).join('');
+            }
+
+            // Update Dashboard UI
+            function updateUI() {
+                const c = calculate(state);
+                lastCalc = c;
+                saveState();
+
+                // 0. Yield Unit & Live Conversion Info
+                document.getElementById('lbl_yieldUnit').textContent = state.yieldUnit === 'L' ? 'L/gün' : 'kg/gün';
+                document.getElementById('lbl_yieldConversion').innerHTML =
+                    `<span><strong>${fmt1.format(c.gunlukSut_L)} L</strong> = <strong>${fmt2.format(c.gunlukSut_kg)} kg</strong> süt</span>` +
+                    `<span class="text-[10px] text-emerald-700/80">Özgül ağırlık: 1,03 kg/L</span>`;
+
+                // 1. Left Panel Live Waterfall, KMT Cost & Extra Module Summary
+                document.getElementById('wf_base').textContent = fmt2.format(c.scBase.price) + ' ₺';
+                const wfDiz = document.getElementById('wf_dizyem');
+                wfDiz.textContent = formatDecSign(c.dizyemFarki, ' ₺');
+                wfDiz.className = c.dizyemFarki >= 0 ? 'font-bold text-indigo-700' : 'font-bold text-rose-600';
+                document.getElementById('wf_normal').textContent = fmt2.format(c.scNorm.price) + ' ₺/L';
+                document.getElementById('wf_extraOnly').textContent = formatDecSign(state.extraPremium, ' ₺');
+                document.getElementById('wf_govOnly').textContent = formatDecSign(state.govSupport, ' ₺');
+                document.getElementById('wf_current').textContent = fmt2.format(c.scCurr.price) + ' ₺/L';
+                document.getElementById('lbl_kmtCost').textContent = `1 kg KMT: ${fmt2.format(c.kmtCost)} ₺`;
+
+                document.getElementById('lbl_dryFeedMonthly').textContent = formatTL(-c.rawDryFeedMonthly);
+                document.getElementById('lbl_sideIncomeMonthly').textContent = formatTL(c.rawSideIncomeMonthly, true);
+                const extraNet = c.rawSideIncomeMonthly - c.rawDryFeedMonthly;
+                const extraNetEl = document.getElementById('lbl_extraModuleNet');
+                extraNetEl.textContent = formatTL(extraNet, true);
+                extraNetEl.className = extraNet >= 0 ? 'font-extrabold text-emerald-700' : 'font-extrabold text-rose-600';
+
+                // 2. Top KPI Cards (6 Cards)
+                document.getElementById('kpi_monthlyLiters').textContent = fmtInt.format(Math.round(c.aylikHamSut_L)) + ' L';
+                document.getElementById('kpi_monthlyTonKg').textContent = `${fmt1.format(c.aylikTonKg)} Ton (${fmtInt.format(Math.round(c.aylikHamSut_kg))} kg)`;
+
+                document.getElementById('lbl_grossRevTitle').textContent = state.includeExtraModule
+                    ? 'Aylık Toplam Gelir (Süt + Yan)'
+                    : 'Aylık Brüt Gelir (Güncel)';
+                document.getElementById('kpi_grossRev').textContent = formatTL(c.scCurr.rev);
+                document.getElementById('kpi_currentPrice').textContent = fmt2.format(c.scCurr.price) + ' ₺/L';
+                document.getElementById('kpi_normalPriceSub').textContent = fmt2.format(c.scNorm.price) + ' ₺/L';
+                document.getElementById('badge_extraPrice').textContent = `+${fmt2.format(c.extraTotal)} ₺ Prim`;
+
+                const sideRevSub = document.getElementById('kpi_sideRevSub');
+                if (state.includeExtraModule && c.aylikYanGelir > 0) {
+                    sideRevSub.classList.remove('hidden');
+                    sideRevSub.textContent = `Süt: ${formatTL(c.scCurr.milkRev)} + Yan Gelir: ${formatTL(c.aylikYanGelir)}`;
+                } else {
+                    sideRevSub.classList.add('hidden');
+                }
+
+                document.getElementById('kpi_totalCost').textContent = formatTL(c.aylikToplamMaliyet);
+                document.getElementById('kpi_costPerCow').textContent = formatTL(state.cows > 0 ? c.aylikToplamMaliyet / state.cows : 0);
+
+                // Net Profit Card
+                const isProfit = c.scCurr.net >= 0;
+                const cardProfit = document.getElementById('card_netProfit');
+                const kpiProfit = document.getElementById('kpi_netProfit');
+                const badgeMargin = document.getElementById('badge_margin');
+                kpiProfit.textContent = formatTL(c.scCurr.net, true);
+                badgeMargin.textContent = `%${fmt1.format(c.scCurr.margin)}`;
+
+                const extraMonthlyProfit = c.scCurr.net - c.scNorm.net;
+                document.getElementById('kpi_extraProfitBadge').textContent = `USK'ya göre ${formatTL(extraMonthlyProfit, true)} ek kâr`;
+
+                if (isProfit) {
+                    cardProfit.className = 'bg-white rounded-2xl border border-emerald-200 p-4 shadow-sm flex flex-col justify-between transition-colors';
+                    kpiProfit.className = 'text-xl font-extrabold text-emerald-600 tracking-tight';
+                    badgeMargin.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+                } else {
+                    cardProfit.className = 'bg-white rounded-2xl border border-rose-200 p-4 shadow-sm flex flex-col justify-between transition-colors';
+                    kpiProfit.className = 'text-xl font-extrabold text-rose-600 tracking-tight';
+                    badgeMargin.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700';
+                }
+
+                // Unit Costs
+                document.getElementById('kpi_rawCost').textContent = fmt2.format(c.rawCost) + ' ₺';
+                document.getElementById('kpi_ecmCost').textContent = fmt2.format(c.ecmCost) + ' ₺';
+
+                // Feed / Revenue Ratio
+                document.getElementById('kpi_feedRatio').textContent = '%' + fmt1.format(c.scCurr.feedRatio);
+                document.getElementById('kpi_monthlyFeed').textContent = formatTL(c.aylikToplamYem);
+                const badgeFeedRatio = document.getElementById('badge_feedRatio');
+                if (c.scCurr.feedRatio <= 45) {
+                    badgeFeedRatio.textContent = 'Sağlıklı';
+                    badgeFeedRatio.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+                } else if (c.scCurr.feedRatio <= 55) {
+                    badgeFeedRatio.textContent = 'Dikkat';
+                    badgeFeedRatio.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700';
+                } else {
+                    badgeFeedRatio.textContent = 'Yüksek Risk';
+                    badgeFeedRatio.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700';
+                }
+
+                // 2B. ECM & KMT Verimlilik Bandı + Sjaunja (1990) Doğrulama Kartı
+                document.getElementById('kpi_dailyEcm').textContent = fmt2.format(c.gunlukECM) + ' kg';
+                document.getElementById('kpi_ecmCoeff').textContent = fmt4.format(c.ecmKatsayi);
+                document.getElementById('band_ecmCost').textContent = fmt2.format(c.ecmCost) + ' ₺';
+                document.getElementById('band_monthlyEcmTon').textContent = fmt1.format(c.aylikTonECM) + ' Ton';
+                document.getElementById('kpi_kmtCost').textContent = fmt2.format(c.kmtCost) + ' ₺';
+                document.getElementById('band_kmtVal').textContent = fmt1.format(state.kmt) + ' kg/gün';
+                document.getElementById('kpi_fe').textContent = fmt2.format(c.fe);
+
+                const badgeFe = document.getElementById('badge_feStatus');
+                if (c.fe < 1.35) {
+                    badgeFe.textContent = 'Düşük (<1,35)';
+                    badgeFe.className = 'text-xs font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-700 self-start sm:self-auto';
+                } else if (c.fe < 1.50) {
+                    badgeFe.textContent = 'Geliştirilebilir (1,35 – 1,49)';
+                    badgeFe.className = 'text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-700 self-start sm:self-auto';
+                } else if (c.fe <= 1.70) {
+                    badgeFe.textContent = 'İdeal (1,50 – 1,70)';
+                    badgeFe.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 self-start sm:self-auto';
+                } else {
+                    badgeFe.textContent = 'Yüksek Verim / Kondisyon Takibi (>1,70)';
+                    badgeFe.className = 'text-xs font-bold px-3 py-1 rounded-full bg-teal-100 text-teal-800 self-start sm:self-auto';
+                }
+
+                // Sjaunja Live Formula Verification
+                document.getElementById('verif_coeff').textContent = fmt4.format(c.ecmKatsayi);
+                document.getElementById('verif_formula').innerHTML =
+                    `((383 × ${fmt2.format(state.fat)} + 242 × ${fmt2.format(state.protein)} + 783,2) / 3140) × ${fmt2.format(c.gunlukSut_kg)} kg = ` +
+                    `<strong class="text-emerald-400">${fmt2.format(c.gunlukECM)} kg ECM</strong>`;
+
+                // 3. Stacked Horizontal Price Breakdown Bar
+                document.getElementById('bar_totalPrice').textContent = fmt2.format(c.scCurr.price) + ' ₺/L';
+                const absBase = Math.max(0, c.scBase.price);
+                const absDiz = Math.abs(c.dizyemFarki);
+                const absExt = Math.max(0, c.extraTotal);
+                const sumForBar = (absBase + absDiz + absExt) || 1;
+
+                const pctBase = (absBase / sumForBar) * 100;
+                const pctDiz = (absDiz / sumForBar) * 100;
+                const pctExt = (absExt / sumForBar) * 100;
+
+                const segBase = document.getElementById('bar_segBase');
+                const segDiz = document.getElementById('bar_segDizyem');
+                const segExt = document.getElementById('bar_segExtra');
+
+                segBase.style.width = pctBase + '%';
+                segBase.textContent = pctBase > 16 ? `USK Baz (%${fmt1.format(pctBase)})` : '';
+
+                segDiz.style.width = pctDiz + '%';
+                segDiz.className = (c.dizyemFarki >= 0 ? 'bg-indigo-500' : 'bg-rose-500') + ' h-full flex items-center justify-center text-[11px] font-bold text-white transition-all duration-300 overflow-hidden whitespace-nowrap px-1';
+                segDiz.textContent = pctDiz > 12 ? `Dizyem` : '';
+                document.getElementById('bar_dotDizyem').className = (c.dizyemFarki >= 0 ? 'bg-indigo-500' : 'bg-rose-500') + ' w-3 h-3 rounded-sm shrink-0';
+
+                segExt.style.width = pctExt + '%';
+                segExt.textContent = pctExt > 12 ? `Ek Prim (%${fmt1.format(pctExt)})` : '';
+
+                const denomPrice = c.scCurr.price || 1;
+                document.getElementById('bar_legBase').textContent = `${fmt2.format(c.scBase.price)} ₺ (%${fmt1.format((c.scBase.price / denomPrice) * 100)})`;
+                document.getElementById('bar_legDizyem').textContent = `${formatDecSign(c.dizyemFarki, ' ₺')} (%${fmt1.format((c.dizyemFarki / denomPrice) * 100)})`;
+                document.getElementById('bar_legExtra').textContent = `${formatDecSign(c.extraTotal, ' ₺')} (%${fmt1.format((c.extraTotal / denomPrice) * 100)})`;
+
+                // 4. 4-Column Scenario Comparison Table
+                document.getElementById('badge_monthlyVolume').textContent = `Aylık Üretim: ${fmtInt.format(Math.round(c.aylikHamSut_L))} L / ${fmt1.format(c.aylikTonECM)} Ton ECM`;
+
+                const priceDiffPct = c.scNorm.price > 0 ? ((c.scCurr.price - c.scNorm.price) / c.scNorm.price) * 100 : 0;
+                document.getElementById('cmp_price_base').textContent = fmt2.format(c.scBase.price) + ' ₺';
+                document.getElementById('cmp_price_norm').textContent = fmt2.format(c.scNorm.price) + ' ₺';
+                document.getElementById('cmp_price_curr').textContent = fmt2.format(c.scCurr.price) + ' ₺';
+                document.getElementById('cmp_price_diff').textContent = `${formatDecSign(c.extraTotal, ' ₺')} (+%${fmt1.format(priceDiffPct)})`;
+
+                const revDiff = c.scCurr.rev - c.scNorm.rev;
+                document.getElementById('cmp_rev_base').textContent = formatTL(c.scBase.rev);
+                document.getElementById('cmp_rev_norm').textContent = formatTL(c.scNorm.rev);
+                document.getElementById('cmp_rev_curr').textContent = formatTL(c.scCurr.rev);
+                document.getElementById('cmp_rev_diff').textContent = formatTL(revDiff, true);
+
+                const netDiff = c.scCurr.net - c.scNorm.net;
+                document.getElementById('cmp_net_base').textContent = formatTL(c.scBase.net, true);
+                document.getElementById('cmp_net_norm').textContent = formatTL(c.scNorm.net, true);
+                document.getElementById('cmp_net_curr').textContent = formatTL(c.scCurr.net, true);
+                document.getElementById('cmp_net_diff').textContent = formatTL(netDiff, true);
+
+                const annDiff = c.scCurr.annNet - c.scNorm.annNet;
+                document.getElementById('cmp_ann_base').textContent = formatTL(c.scBase.annNet, true);
+                document.getElementById('cmp_ann_norm').textContent = formatTL(c.scNorm.annNet, true);
+                document.getElementById('cmp_ann_curr').textContent = formatTL(c.scCurr.annNet, true);
+                document.getElementById('cmp_ann_diff').textContent = formatTL(annDiff, true);
+
+                const mrgDiff = c.scCurr.margin - c.scNorm.margin;
+                document.getElementById('cmp_mrg_base').textContent = '%' + fmt1.format(c.scBase.margin);
+                document.getElementById('cmp_mrg_norm').textContent = '%' + fmt1.format(c.scNorm.margin);
+                document.getElementById('cmp_mrg_curr').textContent = '%' + fmt1.format(c.scCurr.margin);
+                document.getElementById('cmp_mrg_diff').textContent = (mrgDiff >= 0 ? '+' : '-') + fmt1.format(Math.abs(mrgDiff)) + ' puan';
+
+                const fdrDiff = c.scCurr.feedRatio - c.scNorm.feedRatio;
+                document.getElementById('cmp_fdr_base').textContent = '%' + fmt1.format(c.scBase.feedRatio);
+                document.getElementById('cmp_fdr_norm').textContent = '%' + fmt1.format(c.scNorm.feedRatio);
+                document.getElementById('cmp_fdr_curr').textContent = '%' + fmt1.format(c.scCurr.feedRatio);
+                document.getElementById('cmp_fdr_diff').textContent = (fdrDiff >= 0 ? '+' : '-') + fmt1.format(Math.abs(fdrDiff)) + ' puan';
+
+                const beyDiff = c.scCurr.beYield - c.scNorm.beYield;
+                document.getElementById('cmp_bey_base').textContent = fmt1.format(c.scBase.beYield) + ' L';
+                document.getElementById('cmp_bey_norm').textContent = fmt1.format(c.scNorm.beYield) + ' L';
+                document.getElementById('cmp_bey_curr').textContent = fmt1.format(c.scCurr.beYield) + ' L';
+                document.getElementById('cmp_bey_diff').textContent = (beyDiff > 0 ? '+' : (beyDiff < 0 ? '-' : '')) + fmt1.format(Math.abs(beyDiff)) + ' L';
+
+                document.getElementById('badge_annualExtraGain').textContent = `12 Aylık Ek Prim Farkı: ${formatTL(annDiff, true)}`;
+                if (profitLineChart) {
+                    profitLineChart.data.datasets[0].data = Array.from({ length: 12 }, (_, i) => c.scCurr.net * (i + 1));
+                    profitLineChart.data.datasets[1].data = Array.from({ length: 12 }, (_, i) => c.scNorm.net * (i + 1));
+                    profitLineChart.data.datasets[2].data = Array.from({ length: 12 }, (_, i) => c.scBase.net * (i + 1));
+                    profitLineChart.update('none');
+                }
+
+                document.getElementById('lbl_totalMonthlyCost').textContent = `Toplam Aylık Maliyet: ${formatTL(c.aylikToplamMaliyet)}`;
+                const totCost = c.aylikToplamMaliyet || 1;
+                const setLeg = (id, val) => {
+                    document.getElementById(id).textContent = `${formatTL(val)} (%${fmt1.format((val / totCost) * 100)})`;
+                };
+                setLeg('leg_feed', c.aylikSagmalYem);
+                const rowDryLeg = document.getElementById('row_legDryFeed');
+                if (state.includeExtraModule && c.aylikKuruYem > 0) {
+                    rowDryLeg.classList.remove('hidden');
+                    setLeg('leg_dryFeed', c.aylikKuruYem);
+                } else {
+                    rowDryLeg.classList.add('hidden');
+                }
+                setLeg('leg_labor', state.labor);
+                setLeg('leg_energy', state.energy);
+                setLeg('leg_vet', state.vet);
+                setLeg('leg_other', state.other);
+
+                if (donutChart) {
+                    donutChart.data.datasets[0].data = [c.aylikSagmalYem, c.aylikKuruYem, state.labor, state.energy, state.vet, state.other];
+                    donutChart.update('none');
+                }
+
+                // 6. Break-Even Comparison
+                document.getElementById('be_price').textContent = fmt2.format(c.bePrice) + ' ₺/L';
+                document.getElementById('be_marginNorm').textContent = '%' + fmt1.format(c.scNorm.safetyMargin);
+                document.getElementById('be_marginCurr').textContent = '%' + fmt1.format(c.scCurr.safetyMargin);
+
+                const normBePct = c.gunlukSut_L > 0 ? (c.scNorm.beYield / c.gunlukSut_L) * 100 : 0;
+                const currBePct = c.gunlukSut_L > 0 ? (c.scCurr.beYield / c.gunlukSut_L) * 100 : 0;
+                document.getElementById('be_yieldNorm').textContent = fmt1.format(c.scNorm.beYield) + ' L/gün';
+                document.getElementById('be_yieldNormPct').textContent = `Mevcut verimin %${fmt1.format(normBePct)}'i`;
+                document.getElementById('be_yieldCurr').textContent = fmt1.format(c.scCurr.beYield) + ' L/gün';
+                document.getElementById('be_yieldCurrPct').textContent = `Mevcut verimin %${fmt1.format(currBePct)}'i`;
+
+                // 7. Stress Test Table
+                const setStress = (prefix, obj) => {
+                    const valEl = document.getElementById(`st_${prefix}_val`);
+                    const diffEl = document.getElementById(`st_${prefix}_diff`);
+                    valEl.textContent = formatTL(obj.val, true);
+                    valEl.className = obj.val >= 0 ? 'py-3 px-3.5 text-right font-bold text-slate-900' : 'py-3 px-3.5 text-right font-bold text-rose-600';
+                    diffEl.textContent = formatTL(obj.diff, true);
+                    diffEl.className = obj.diff >= 0 ? 'py-3 px-3.5 text-right font-semibold text-emerald-600' : 'py-3 px-3.5 text-right font-semibold text-rose-600';
+                };
+                setStress('priceUp', c.stress.priceUp);
+                setStress('priceDown', c.stress.priceDown);
+                setStress('feedUp', c.stress.feedUp);
+                setStress('feedDown', c.stress.feedDown);
+
+                // 8. Print Summary
+                updatePrintSummary(c);
+            }
+
+            // Modern Clipboard Helper with Fallback
+            async function copyText(text) {
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                    try {
+                        await navigator.clipboard.writeText(text);
+                        return true;
+                    } catch (_) {
+                        // Fallback below
+                    }
+                }
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                let ok = false;
+                try {
+                    ok = document.execCommand('copy');
+                } catch (_) {
+                    ok = false;
+                }
+                document.body.removeChild(ta);
+                return ok;
+            }
+
+            // Excel-Friendly CSV Export (UTF-8 BOM + Semicolon Delimiter)
+            function exportCSV() {
+                const c = lastCalc;
+                const esc = (v) => `"${String(v).replace(/"/g, '""')}"`;
+                const rows = [
+                    ['SÜT ÇİFTLİĞİ MALİYET, ECM & FİYAT SENARYOSU RAPORU', '', '', '', ''],
+                    ['Rapor Tarihi', new Date().toLocaleString('tr-TR'), '', '', ''],
+                    [],
+                    ['1. SÜRÜ & TEKNİK PARAMETRELER', 'Değer', 'Birim', '', ''],
+                    ['Sağmal İnek Sayısı', state.cows, 'Baş', '', ''],
+                    ['Günlük Süt Verimi (Litre)', fmt2.format(c.gunlukSut_L), 'L/inek', '', ''],
+                    ['Günlük Süt Verimi (Kilogram)', fmt2.format(c.gunlukSut_kg), 'kg/inek', '', ''],
+                    ['Ortalama Süt Yağı', fmt2.format(state.fat), '%', '', ''],
+                    ['Ortalama Süt Proteini', fmt2.format(state.protein), '%', '', ''],
+                    ['Sjaunja (1990) ECM Katsayısı', fmt4.format(c.ecmKatsayi), '-', '', ''],
+                    ['Günlük ECM / İnek', fmt2.format(c.gunlukECM), 'kg/inek', '', ''],
+                    ['Kuru Madde Tüketimi (KMT)', fmt1.format(state.kmt), 'kg/gün', '', ''],
+                    ['1 kg KMT Maliyeti', fmt2.format(c.kmtCost), '₺/kg', '', ''],
+                    ['Yem Verimliliği (ECM / KMT)', fmt2.format(c.fe), '-', '', ''],
+                    ['Aylık Ham Süt Üretimi', Math.round(c.aylikHamSut_L), 'L/ay', '', ''],
+                    ['Aylık ECM Üretimi', fmt1.format(c.aylikTonECM), 'Ton/ay', '', ''],
+                    ['1 L Ham Süt Maliyeti', fmt2.format(c.rawCost), '₺/L', '', ''],
+                    ['1 kg ECM Maliyeti', fmt2.format(c.ecmCost), '₺/kg', '', ''],
+                    [],
+                    ['2. FİYAT ŞELALESİ (₺/L)', 'Tutar (₺/L)', '', '', ''],
+                    ['USK Baz Fiyat (%3,6 Y / %3,2 P)', fmt2.format(c.scBase.price), '', '', ''],
+                    ['Yağ / Protein Dizyem Farkı', fmt2.format(c.dizyemFarki), '', '', ''],
+                    ['Normal Senaryo (USK + Kalite)', fmt2.format(c.scNorm.price), '', '', ''],
+                    ['Ek Satış Primi', fmt2.format(state.extraPremium), '', '', ''],
+                    ['Devlet Çiğ Süt Desteği', fmt2.format(state.govSupport), '', '', ''],
+                    ['Güncel Efektif Satış Fiyatı', fmt2.format(c.scCurr.price), '', '', ''],
+                    [],
+                    ['3. SENARYO KARŞILAŞTIRMASI', 'USK Baz', 'Normal (USK+Kalite)', 'Güncel (Primli)', 'Ek Prim Etkisi'],
+                    ['Efektif Birim Fiyat (₺/L)', fmt2.format(c.scBase.price), fmt2.format(c.scNorm.price), fmt2.format(c.scCurr.price), fmt2.format(c.extraTotal)],
+                    ['Aylık Brüt Gelir (₺)', Math.round(c.scBase.rev), Math.round(c.scNorm.rev), Math.round(c.scCurr.rev), Math.round(c.scCurr.rev - c.scNorm.rev)],
+                    ['Aylık Net Kâr (₺)', Math.round(c.scBase.net), Math.round(c.scNorm.net), Math.round(c.scCurr.net), Math.round(c.scCurr.net - c.scNorm.net)],
+                    ['12 Aylık Kümülatif Net Kâr (₺)', Math.round(c.scBase.annNet), Math.round(c.scNorm.annNet), Math.round(c.scCurr.annNet), Math.round(c.scCurr.annNet - c.scNorm.annNet)],
+                    ['Net Kâr Marjı (%)', fmt1.format(c.scBase.margin), fmt1.format(c.scNorm.margin), fmt1.format(c.scCurr.margin), fmt1.format(c.scCurr.margin - c.scNorm.margin)],
+                    ['Yem / Gelir Oranı (%)', fmt1.format(c.scBase.feedRatio), fmt1.format(c.scNorm.feedRatio), fmt1.format(c.scCurr.feedRatio), fmt1.format(c.scCurr.feedRatio - c.scNorm.feedRatio)],
+                    ['Başabaş Günlük Verim (L/inek)', fmt1.format(c.scBase.beYield), fmt1.format(c.scNorm.beYield), fmt1.format(c.scCurr.beYield), fmt1.format(c.scCurr.beYield - c.scNorm.beYield)],
+                    [],
+                    ['4. AYLIK MALİYET DAĞILIMI', 'Tutar (₺)', 'Pay (%)', '', ''],
+                    ['Sağmal Yem Gideri', Math.round(c.aylikSagmalYem), fmt1.format((c.aylikSagmalYem / (c.aylikToplamMaliyet || 1)) * 100), '', ''],
+                    ['Kuru İnek Yem Gideri', Math.round(c.aylikKuruYem), fmt1.format((c.aylikKuruYem / (c.aylikToplamMaliyet || 1)) * 100), '', ''],
+                    ['İşçilik', Math.round(state.labor), fmt1.format((state.labor / (c.aylikToplamMaliyet || 1)) * 100), '', ''],
+                    ['Enerji & Su', Math.round(state.energy), fmt1.format((state.energy / (c.aylikToplamMaliyet || 1)) * 100), '', ''],
+                    ['Veteriner, Sağlık & Tohumlama', Math.round(state.vet), fmt1.format((state.vet / (c.aylikToplamMaliyet || 1)) * 100), '', ''],
+                    ['Diğer Giderler', Math.round(state.other), fmt1.format((state.other / (c.aylikToplamMaliyet || 1)) * 100), '', ''],
+                    ['TOPLAM AYLIK MALİYET', Math.round(c.aylikToplamMaliyet), '100,0', '', ''],
+                    ['Aylık Yan Gelirler (Buzağı/Reforme/Gübre)', Math.round(c.aylikYanGelir), state.includeExtraModule ? 'Aktif' : 'Pasif', '', ''],
+                    [],
+                    ['5. STRES TESTİ (±%10)', 'Yeni Aylık Net Kâr (₺)', 'Fark (₺)', '', ''],
+                    ['Satış Fiyatı +%10 Artarsa', Math.round(c.stress.priceUp.val), Math.round(c.stress.priceUp.diff), '', ''],
+                    ['Satış Fiyatı -%10 Düşerse', Math.round(c.stress.priceDown.val), Math.round(c.stress.priceDown.diff), '', ''],
+                    ['Yem Maliyeti +%10 Artarsa', Math.round(c.stress.feedUp.val), Math.round(c.stress.feedUp.diff), '', ''],
+                    ['Yem Maliyeti -%10 Düşerse', Math.round(c.stress.feedDown.val), Math.round(c.stress.feedDown.diff), '', '']
+                ];
+
+                const csvContent = '\uFEFF' + rows.map(r => r.map(esc).join(';')).join('\r\n');
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                const dateStamp = new Date().toISOString().slice(0, 10);
+                a.href = url;
+                a.download = `sut-ciftligi-maliyet-raporu-${dateStamp}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('Excel uyumlu CSV raporu indirildi!');
+            }
+
+            // Bind Events
+            function bindEvents() {
+                // Standard numeric + slider fields
+                fieldMap.forEach(f => {
+                    const numEl = document.getElementById(f.num);
+                    const rngEl = document.getElementById(f.rng);
+
+                    rngEl.addEventListener('input', () => {
+                        const v = parseFloat(rngEl.value);
+                        numEl.value = v;
+                        state[f.key] = v;
+                        updateUI();
+                    });
+
+                    numEl.addEventListener('input', () => {
+                        const v = parseFloat(numEl.value);
+                        if (Number.isNaN(v)) return;
+                        state[f.key] = Math.max(0, v);
+                        const min = parseFloat(rngEl.min);
+                        const max = parseFloat(rngEl.max);
+                        rngEl.value = Math.min(max, Math.max(min, state[f.key]));
+                        updateUI();
+                    });
+                });
+
+                // Yield field (converts cleanly to internal exact yieldLiters)
+                const numYield = document.getElementById('num_yield');
+                const rngYield = document.getElementById('rng_yield');
+
+                rngYield.addEventListener('input', () => {
+                    const v = parseFloat(rngYield.value);
+                    numYield.value = v;
+                    state.yieldLiters = state.yieldUnit === 'L' ? v : (v / MILK_DENSITY);
+                    updateUI();
+                });
+
+                numYield.addEventListener('input', () => {
+                    const v = parseFloat(numYield.value);
+                    if (Number.isNaN(v)) return;
+                    const clamped = Math.max(0, v);
+                    state.yieldLiters = state.yieldUnit === 'L' ? clamped : (clamped / MILK_DENSITY);
+                    const bounds = YIELD_BOUNDS[state.yieldUnit];
+                    rngYield.value = Math.min(bounds.max, Math.max(bounds.min, clamped));
+                    updateUI();
+                });
+
+                // Optional Dry Cow & Side Revenue Module Toggle
+                document.getElementById('chk_extraModule').addEventListener('change', (e) => {
+                    state.includeExtraModule = e.target.checked;
+                    syncExtraModuleUI();
+                    updateUI();
+                    showToast(state.includeExtraModule
+                        ? 'Kuru inek & yan gelir modülü aktif edildi.'
+                        : 'Kuru inek & yan gelir modülü pasif yapıldı.');
+                });
+
+                // Scale Preset Buttons
+                document.querySelectorAll('.scale-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const p = SCALE_PRESETS[btn.dataset.scale];
+                        if (!p) return;
+                        Object.assign(state, p);
+                        state.activeScale = btn.dataset.scale;
+                        syncInputsFromState();
+                        updateUI();
+                        showToast('İşletme ölçeği güncellendi.');
+                    });
+                });
+
+                // Unit Toggle Buttons (Litre / Kilogram — zero drift)
+                document.querySelectorAll('.unit-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const targetUnit = btn.dataset.unit;
+                        if (targetUnit === state.yieldUnit) return;
+                        state.yieldUnit = targetUnit;
+                        syncYieldBoundsAndValue();
+                        updateUI();
+                    });
+                });
+
+                // Breed Profile Buttons
+                document.querySelectorAll('.breed-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const b = BREED_PRESETS[btn.dataset.breed];
+                        if (!b) return;
+                        Object.assign(state, b);
+                        state.activeBreed = btn.dataset.breed;
+                        syncInputsFromState();
+                        updateUI();
+                        showToast('Irk & süt kalite profili uygulandı.');
+                    });
+                });
+
+                // Reset Button
+                document.getElementById('btnReset').addEventListener('click', () => {
+                    state = { ...DEFAULT_STATE };
+                    try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+                    syncInputsFromState();
+                    updateUI();
+                    showToast('Tüm parametreler varsayılana sıfırlandı.');
+                });
+
+                // CSV Export Button
+                document.getElementById('btnCsv').addEventListener('click', exportCSV);
+
+                // Print / PDF Button
+                document.getElementById('btnPrint').addEventListener('click', () => {
+                    updatePrintSummary(lastCalc);
+                    window.print();
+                });
+
+                // Copy Summary Report
+                document.getElementById('btnCopy').addEventListener('click', async () => {
+                    const c = lastCalc;
+                    const lines = [
+                        `SÜT ÇİFTLİĞİ MALİYET, ECM & FİYAT SENARYOSU RAPORU`,
+                        `======================================================`,
+                        `SÜRÜ & TEKNİK VERİMLİLİK (SJAUNJA 1990)`,
+                        `- Sağmal Sürü: ${fmtInt.format(state.cows)} Baş | Seçili Birim: ${state.yieldUnit === 'L' ? 'Litre (L)' : 'Kilogram (kg)'}`,
+                        `- Günlük Verim: ${fmt1.format(c.gunlukSut_L)} L = ${fmt2.format(c.gunlukSut_kg)} kg (Özgül ağırlık: 1,03 kg/L)`,
+                        `- Süt Kalitesi: %${fmt2.format(state.fat)} Yağ / %${fmt2.format(state.protein)} Protein`,
+                        `- ECM Katsayısı: ${fmt4.format(c.ecmKatsayi)} | Günlük ECM: ${fmt2.format(c.gunlukECM)} kg/inek`,
+                        `- Kuru Madde Tüketimi (KMT): ${fmt1.format(state.kmt)} kg/gün (1 kg KMT: ${fmt2.format(c.kmtCost)} ₺)`,
+                        `- Yem Verimliliği (ECM / KMT): ${fmt2.format(c.fe)}`,
+                        `- Birim Üretim Maliyeti: 1 L Ham = ${fmt2.format(c.rawCost)} ₺ | 1 kg ECM = ${fmt2.format(c.ecmCost)} ₺`
+                    ];
+
+                    if (state.includeExtraModule) {
+                        lines.push(
+                            `- Kuru Dönem İnek: ${fmtInt.format(state.dryCows)} Baş (Aylık Yem: ${formatTL(c.aylikKuruYem)})`,
+                            `- Aylık Yan Gelirler (Buzağı/Reforme/Gübre): ${formatTL(c.aylikYanGelir, true)}`
+                        );
+                    }
+
+                    lines.push(
+                        `------------------------------------------------------`,
+                        `FİYAT ŞELALESİ (₺ / LİTRE)`,
+                        `- USK Baz Fiyat (%3,6 Y / %3,2 P): ${fmt2.format(c.scBase.price)} ₺/L`,
+                        `- Yağ/Protein Dizyem Farkı: ${formatDecSign(c.dizyemFarki, ' ₺/L')}`,
+                        `- Normal Senaryo (USK + Kalite): ${fmt2.format(c.scNorm.price)} ₺/L`,
+                        `- Ek Satış Primi: ${formatDecSign(state.extraPremium, ' ₺/L')} | Devlet Desteği: ${formatDecSign(state.govSupport, ' ₺/L')}`,
+                        `- GÜNCEL EFEKTİF SATIŞ FİYATI: ${fmt2.format(c.scCurr.price)} ₺/L`,
+                        `------------------------------------------------------`,
+                        `NORMALDE (USK) vs. GÜNCEL SENARYO (PRİMLİ) KIYASLAMASI`,
+                        `- Aylık Net Kâr (Normal USK): ${formatTL(c.scNorm.net, true)} (Marj: %${fmt1.format(c.scNorm.margin)})`,
+                        `- Aylık Net Kâr (Güncel Primli): ${formatTL(c.scCurr.net, true)} (Marj: %${fmt1.format(c.scCurr.margin)})`,
+                        `- Ek Primin Aylık Net Etkisi: ${formatTL(c.scCurr.net - c.scNorm.net, true)}`,
+                        `- Ek Primin 12 Aylık Kümülatif Etkisi: ${formatTL(c.scCurr.annNet - c.scNorm.annNet, true)}`,
+                        `- Başabaş Verim: Normalde ${fmt1.format(c.scNorm.beYield)} L/gün -> Güncelde ${fmt1.format(c.scCurr.beYield)} L/gün`
+                    );
+
+                    const ok = await copyText(lines.join('\n'));
+                    showToast(ok ? 'USK vs. Güncel Senaryo raporu panoya kopyalandı!' : 'Kopyalama başarısız oldu.');
+                });
+            }
+
+            // Bootstrap
+            document.addEventListener('DOMContentLoaded', () => {
+                loadState();
+                initCharts();
+                bindEvents();
+                syncInputsFromState();
+                updateUI();
+            });
+        })();
+    </script>
+</body>
+</html>
