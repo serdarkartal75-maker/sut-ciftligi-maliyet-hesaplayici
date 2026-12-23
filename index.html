@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>Süt Çiftliği Maliyet, ECM & Fiyat Senaryosu Hesaplayıcı</title>
 
     <!-- Google Fonts: Inter -->
@@ -92,6 +93,8 @@
         .print-only { display: none; }
 
         /* Print / PDF Report Styling */
+        .nutr-hidden .nutr-col { display: none; }
+
         @media print {
             @page { size: A4 landscape; margin: 10mm; }
             body {
@@ -1074,10 +1077,10 @@
             </div>
         </div>
 
-        <!-- TAB 2: RASYON & HAMMADDE PLANLAMA MODÜLÜ -->
+        <!-- TAB 2: RASYON & HAMMADDE PLANLAMA MODÜLÜ (v4.0 PMR + Robot) -->
         <div id="view_ration" class="hidden space-y-6">
             <!-- Master Sync Banner & Presets -->
-            <section class="bg-gradient-to-r from-emerald-50 via-white to-amber-50/70 rounded-2xl border border-emerald-200/90 p-5 shadow-sm">
+            <section class="bg-gradient-to-r from-emerald-50 via-white to-amber-50/70 rounded-2xl border border-emerald-200/90 p-5 shadow-sm space-y-3.5">
                 <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                     <div class="flex items-start sm:items-center gap-3.5">
                         <label class="inline-flex items-center gap-2.5 cursor-pointer select-none bg-white border border-emerald-300 rounded-xl px-3.5 py-2.5 shadow-sm shrink-0">
@@ -1089,17 +1092,23 @@
                             </div>
                         </label>
                         <div>
-                            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Sağmal Sürü TMR Rasyon & Hammadde Planlayıcı</h2>
+                            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">PMR + Robot Besleme, Besin Hedefleri & Hammadde Planlayıcı</h2>
                             <p class="text-xs text-slate-600 mt-0.5">
-                                Hammadde miktarı (yaş kg), kuru madde (%) ve birim fiyatını (₺/kg) girin; günlük KMT, kaba/kesif dengesi ve sürü aylık/yıllık tonaj ihtiyacı anlık hesaplansın.
+                                Yemlik (PMR) ve Sağım Robotu beslemelerini birlikte yönetin; KMT, HP, NDF, Nişasta, Yağ hedeflerini ve aylık/yıllık stok tonajını anlık izleyin.
                             </p>
                         </div>
                     </div>
 
                     <div class="no-print flex flex-wrap items-center gap-1.5">
-                        <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-1">Hazır Rasyon:</span>
+                        <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-1">Hazır Şablon:</span>
+                        <button type="button" data-ration-preset="pmr40" class="ration-preset-btn px-2.5 py-1.5 text-xs font-bold rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition-all">
+                            PMR + Robot (40 L)
+                        </button>
+                        <button type="button" data-ration-preset="pmr45" class="ration-preset-btn px-2.5 py-1.5 text-xs font-bold rounded-lg border border-teal-300 bg-teal-50 text-teal-800 hover:bg-teal-100 transition-all">
+                            PMR + Robot (45 L)
+                        </button>
                         <button type="button" data-ration-preset="holstein" class="ration-preset-btn px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:border-emerald-400 hover:bg-emerald-50 transition-all">
-                            Holstein (38 L)
+                            TMR Holstein (38 L)
                         </button>
                         <button type="button" data-ration-preset="balanced" class="ration-preset-btn px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:border-emerald-400 hover:bg-emerald-50 transition-all">
                             Dengeli (34 L)
@@ -1109,14 +1118,38 @@
                         </button>
                     </div>
                 </div>
+
+                <!-- PMR vs Robot Split Bar Summary -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-emerald-200/60 text-xs">
+                    <div class="rounded-xl bg-white/90 border border-slate-200/80 px-3.5 py-2.5 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 shrink-0"></span>
+                            <div>
+                                <div class="font-bold text-slate-800">PMR (Yemlik Karışımı)</div>
+                                <div id="rat_pmrDetail" class="text-[11px] text-slate-500">43,0 kg Yaş · 24,48 kg KM</div>
+                            </div>
+                        </div>
+                        <span id="rat_pmrCost" class="text-sm font-extrabold text-emerald-800">328,25 ₺/gün</span>
+                    </div>
+                    <div class="rounded-xl bg-white/90 border border-indigo-200/80 px-3.5 py-2.5 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-indigo-600 shrink-0"></span>
+                            <div>
+                                <div class="font-bold text-indigo-950">Robot Besleme (Sağım İstasyonu)</div>
+                                <div id="rat_robotDetail" class="text-[11px] text-indigo-700/80">0,0 kg Yaş · 0,00 kg KM</div>
+                            </div>
+                        </div>
+                        <span id="rat_robotCost" class="text-sm font-extrabold text-indigo-800">0,00 ₺/gün</span>
+                    </div>
+                </div>
             </section>
 
             <!-- 4 Ration KPI Cards -->
             <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm">
                     <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Günlük Yaş Rasyon (TMR)</span>
-                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">İnek Başı</span>
+                        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Günlük Yaş Rasyon</span>
+                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">PMR + Robot</span>
                     </div>
                     <div id="rat_totalFresh" class="text-xl font-extrabold text-slate-900 mt-2">43,0 kg</div>
                     <div id="rat_avgDm" class="text-[11px] text-slate-500 mt-1">Ortalama Rasyon KM: %56,9</div>
@@ -1134,7 +1167,7 @@
                 <div class="bg-white rounded-2xl border border-amber-200/90 p-4 shadow-sm">
                     <div class="flex items-center justify-between">
                         <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Günlük Yem Maliyeti / İnek</span>
-                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">Rasyon</span>
+                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">Toplam</span>
                     </div>
                     <div id="rat_dailyCost" class="text-xl font-extrabold text-amber-800 mt-2">328,25 ₺</div>
                     <div id="rat_costPerFresh" class="text-[11px] text-slate-500 mt-1">1 kg Yaş Rasyon: 7,63 ₺</div>
@@ -1150,12 +1183,92 @@
                 </div>
             </section>
 
+            <!-- Besin Değeri Hedef Kontrol Paneli (KM Bazlı: KMT, HP, NDF, Nişasta, Yağ, Soya) -->
+            <section class="bg-white rounded-2xl border border-indigo-200/90 p-5 shadow-sm space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-slate-900">Toplam Rasyon Besin Değeri Hedef Paneli (KM Bazlı)</h3>
+                        <p class="text-xs text-slate-500">Yüksek verimli süt sığırı (40–45 L) hedeflerine göre ağırlıklı rasyon analizi ve soya kullanım takibi</p>
+                    </div>
+                    <span id="nutr_overallBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 self-start sm:self-auto">
+                        Hedefler Kontrol Ediliyor
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+                    <!-- KMT Target -->
+                    <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[11px] font-bold text-slate-600">KMT</span>
+                            <span id="nutr_kmtBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">-</span>
+                        </div>
+                        <div id="nutr_kmtVal" class="text-base font-extrabold text-slate-900 mt-1">24,5 kg</div>
+                        <div id="nutr_kmtTarget" class="text-[10px] text-slate-500 mt-0.5">Hedef: 26 – 28 kg</div>
+                    </div>
+
+                    <!-- Ham Protein (HP) -->
+                    <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[11px] font-bold text-slate-600">Ham Protein</span>
+                            <span id="nutr_cpBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">-</span>
+                        </div>
+                        <div id="nutr_cpVal" class="text-base font-extrabold text-slate-900 mt-1">%16,8</div>
+                        <div class="text-[10px] text-slate-500 mt-0.5">Hedef: %16,5 – %17,5</div>
+                    </div>
+
+                    <!-- NDF -->
+                    <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[11px] font-bold text-slate-600">NDF</span>
+                            <span id="nutr_ndfBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">-</span>
+                        </div>
+                        <div id="nutr_ndfVal" class="text-base font-extrabold text-slate-900 mt-1">%32,1</div>
+                        <div class="text-[10px] text-slate-500 mt-0.5">Hedef: %30,0 – %34,0</div>
+                    </div>
+
+                    <!-- Nişasta -->
+                    <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[11px] font-bold text-slate-600">Nişasta</span>
+                            <span id="nutr_starchBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">-</span>
+                        </div>
+                        <div id="nutr_starchVal" class="text-base font-extrabold text-slate-900 mt-1">%24,6</div>
+                        <div class="text-[10px] text-slate-500 mt-0.5">Hedef: %23,0 – %27,0</div>
+                    </div>
+
+                    <!-- Toplam Yağ -->
+                    <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[11px] font-bold text-slate-600">Toplam Yağ</span>
+                            <span id="nutr_fatBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">-</span>
+                        </div>
+                        <div id="nutr_fatVal" class="text-base font-extrabold text-slate-900 mt-1">%5,3</div>
+                        <div class="text-[10px] text-slate-500 mt-0.5">Hedef: %5,0 – %6,0</div>
+                    </div>
+
+                    <!-- Soya Sınırı -->
+                    <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[11px] font-bold text-slate-600">Soya Payı</span>
+                            <span id="nutr_soyBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">-</span>
+                        </div>
+                        <div id="nutr_soyVal" class="text-base font-extrabold text-slate-900 mt-1">%2,6</div>
+                        <div id="nutr_soyKg" class="text-[10px] text-slate-500 mt-0.5">0,8 kg/gün (Hedef ≤%5)</div>
+                    </div>
+                </div>
+
+                <div class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200/70 rounded-xl px-3 py-2 flex items-start gap-2">
+                    <span class="text-indigo-600 font-bold shrink-0">ℹ</span>
+                    <span>Varsayılan HP, NDF, Nişasta ve Yağ değerleri literatür ortalamasıdır; kesin rasyon formülasyonu kaba yem laboratuvar analizleri ve besleme uzmanı onayı sonrasında tablodaki analiz sütunları güncellenerek doğrulanmalıdır.</span>
+                </div>
+            </section>
+
             <!-- Kaba / Kesif Visual Ratio Bar -->
             <section class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2.5">
                     <div>
                         <h3 class="text-sm font-bold text-slate-900">Rasyon Kaba / Kesif Kuru Madde Dengesi</h3>
-                        <p class="text-xs text-slate-500">Rumen sağlığı ve süt yağı için Kuru Madde (KM) bazlı kaba yem ve kesif yem dağılımı</p>
+                        <p class="text-xs text-slate-500">Rumen pH sağlığı ve süt yağı için Kuru Madde (KM) bazlı kaba yem ve konsantre dağılımı</p>
                     </div>
                     <span id="rat_balanceAdvice" class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-lg self-start sm:self-auto">
                         Rumen pH ve süt yağı açısından dengeli rasyon.
@@ -1175,56 +1288,74 @@
                         <span id="rat_legForage" class="font-bold text-emerald-900">12,54 kg (%52,3)</span>
                     </div>
                     <div class="flex items-center justify-between bg-amber-50/70 rounded-xl px-3 py-2 border border-amber-200/70">
-                        <span class="flex items-center gap-2 text-amber-950 font-medium"><span class="w-3 h-3 rounded-sm bg-amber-500"></span>Kesif Yemler (KM)</span>
+                        <span class="flex items-center gap-2 text-amber-950 font-medium"><span class="w-3 h-3 rounded-sm bg-amber-500"></span>Kesif & Robot (KM)</span>
                         <span id="rat_legConc" class="font-bold text-amber-900">11,46 kg (%47,7)</span>
                     </div>
                     <div class="flex items-center justify-between bg-slate-50 rounded-xl px-3 py-2 border border-slate-200/70">
-                        <span class="flex items-center gap-2 text-slate-700 font-medium"><span class="w-3 h-3 rounded-sm bg-indigo-500"></span>Mineral & Katkı (KM)</span>
+                        <span class="flex items-center gap-2 text-slate-700 font-medium"><span class="w-3 h-3 rounded-sm bg-indigo-500"></span>Premiks & Katkı (KM)</span>
                         <span id="rat_legAdd" class="font-bold text-slate-900">0,48 kg (17,50 ₺)</span>
                     </div>
                 </div>
             </section>
 
-            <!-- Editable Daily Ration Table -->
+            <!-- Editable Daily Ration Table + Ingredient Library Picker -->
             <section class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 mb-4">
                     <div>
-                        <h3 class="text-sm sm:text-base font-extrabold text-slate-900">1. İnek Başı Günlük Rasyon Tablosu</h3>
-                        <p class="text-xs text-slate-500">Tüm hammadde adlarını, miktarlarını, KM oranlarını ve birim fiyatlarını doğrudan düzenleyebilirsiniz.</p>
+                        <h3 class="text-sm sm:text-base font-extrabold text-slate-900">1. İnek Başı Günlük Rasyon Tablosu (PMR + Robot)</h3>
+                        <p class="text-xs text-slate-500">Kütüphaneden hazır hammadde/katkı ekleyin; miktar, lab analiz değerleri (KM, HP, NDF, Nişasta, Yağ) ve fiyatları anlık düzenleyin.</p>
                     </div>
-                    <button id="btn_addRationItem" type="button" class="no-print inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-emerald-600 rounded-xl hover:bg-emerald-700 active:scale-[0.98] shadow-sm transition-all self-start sm:self-auto">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                        </svg>
-                        Yeni Hammadde Ekle
-                    </button>
+                    <div class="no-print flex flex-wrap items-center gap-2">
+                        <select id="sel_ingredientLibrary" aria-label="Hammadde Kütüphanesi" class="text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 max-w-[270px] focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"></select>
+                        <button id="btn_addFromLibrary" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-white bg-emerald-600 rounded-xl hover:bg-emerald-700 active:scale-[0.98] shadow-sm transition-all">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                            </svg>
+                            Kütüphaneden Ekle
+                        </button>
+                        <button id="btn_addRationItem" type="button" class="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 hover:border-emerald-300 transition-all">
+                            + Özel Satır
+                        </button>
+                        <button id="btn_toggleNutrCols" type="button" class="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-xl hover:bg-indigo-100 transition-all">
+                            Lab Analiz Sütunları: Açık
+                        </button>
+                    </div>
                 </div>
 
-                <div class="overflow-x-auto rounded-xl border border-slate-200">
-                    <table class="w-full text-left border-collapse min-w-[820px]">
+                <div id="rationTableWrap" class="overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="w-full text-left border-collapse min-w-[980px]">
                         <thead>
                             <tr class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-600 border-b border-slate-200">
-                                <th class="py-3 px-3">Hammadde Adı</th>
-                                <th class="py-3 px-2.5 w-32">Grup</th>
-                                <th class="py-3 px-2.5 text-right w-28">Yaş Miktar (kg)</th>
-                                <th class="py-3 px-2.5 text-right w-24">KM (%)</th>
-                                <th class="py-3 px-2.5 text-right w-32">Fiyat (₺/kg)</th>
-                                <th class="py-3 px-3 text-right w-24 bg-indigo-50/40 text-indigo-800">KM (kg)</th>
-                                <th class="py-3 px-3 text-right w-28 bg-amber-50/40 text-amber-900">Günlük (₺)</th>
-                                <th class="py-3 px-2.5 text-right w-20">Pay (%)</th>
-                                <th class="no-print py-3 px-2 text-center w-12">Sil</th>
+                                <th class="py-3 px-3">Hammadde / Katkı Adı</th>
+                                <th class="py-3 px-2 w-28">Yer</th>
+                                <th class="py-3 px-2 w-32">Grup</th>
+                                <th class="py-3 px-2 text-right w-24">Yaş (kg)</th>
+                                <th class="py-3 px-2 text-right w-20">KM (%)</th>
+                                <th class="nutr-col py-3 px-2 text-right w-20 bg-purple-50/40 text-purple-900">HP (%)</th>
+                                <th class="nutr-col py-3 px-2 text-right w-20 bg-purple-50/40 text-purple-900">NDF (%)</th>
+                                <th class="nutr-col py-3 px-2 text-right w-20 bg-purple-50/40 text-purple-900">Niş. (%)</th>
+                                <th class="nutr-col py-3 px-2 text-right w-20 bg-purple-50/40 text-purple-900">Yağ (%)</th>
+                                <th class="py-3 px-2 text-right w-28">Fiyat (₺/kg)</th>
+                                <th class="py-3 px-2.5 text-right w-24 bg-indigo-50/40 text-indigo-800">KM (kg)</th>
+                                <th class="py-3 px-2.5 text-right w-24 bg-amber-50/40 text-amber-900">Günlük (₺)</th>
+                                <th class="py-3 px-2 text-right w-16">Pay</th>
+                                <th class="no-print py-3 px-2 text-center w-10">Sil</th>
                             </tr>
                         </thead>
-                        <tbody id="rationTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                        <tbody id="rationTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
                         <tfoot>
-                            <tr class="bg-slate-900 text-white text-xs sm:text-sm font-bold">
-                                <td class="py-3 px-3" colspan="2">TOPLAM GÜNLÜK RASYON (1 İNEK)</td>
-                                <td id="rat_ftFresh" class="py-3 px-2.5 text-right">43,0 kg</td>
-                                <td id="rat_ftAvgDm" class="py-3 px-2.5 text-right text-slate-300">%56,9</td>
-                                <td id="rat_ftAvgPrice" class="py-3 px-2.5 text-right text-slate-300">7,63 ₺/kg</td>
-                                <td id="rat_ftKm" class="py-3 px-3 text-right text-indigo-300">24,48 kg</td>
-                                <td id="rat_ftCost" class="py-3 px-3 text-right text-emerald-400">328,25 ₺</td>
-                                <td class="py-3 px-2.5 text-right text-slate-300">%100</td>
+                            <tr class="bg-slate-900 text-white text-xs font-bold">
+                                <td class="py-3 px-3" colspan="3">TOPLAM GÜNLÜK RASYON (PMR + ROBOT)</td>
+                                <td id="rat_ftFresh" class="py-3 px-2 text-right">43,0 kg</td>
+                                <td id="rat_ftAvgDm" class="py-3 px-2 text-right text-slate-300">%56,9</td>
+                                <td id="rat_ftCp" class="nutr-col py-3 px-2 text-right text-purple-300">%16,8</td>
+                                <td id="rat_ftNdf" class="nutr-col py-3 px-2 text-right text-purple-300">%32,1</td>
+                                <td id="rat_ftStarch" class="nutr-col py-3 px-2 text-right text-purple-300">%24,6</td>
+                                <td id="rat_ftFat" class="nutr-col py-3 px-2 text-right text-purple-300">%5,3</td>
+                                <td id="rat_ftAvgPrice" class="py-3 px-2 text-right text-slate-300">7,63 ₺</td>
+                                <td id="rat_ftKm" class="py-3 px-2.5 text-right text-indigo-300">24,48 kg</td>
+                                <td id="rat_ftCost" class="py-3 px-2.5 text-right text-emerald-400">328,25 ₺</td>
+                                <td class="py-3 px-2 text-right text-slate-300">%100</td>
                                 <td class="no-print py-3 px-2"></td>
                             </tr>
                         </tfoot>
@@ -1237,7 +1368,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
                     <div>
                         <h3 class="text-sm sm:text-base font-extrabold text-slate-900">2. Sürü Aylık & Yıllık Hammadde İhtiyaç ve Satın Alma Planı</h3>
-                        <p class="text-xs text-slate-500">Silaj çukuru, depo stoğu ve yıllık yem bütçesi planlaması için sağmal sürü bazlı tonaj hesabı</p>
+                        <p class="text-xs text-slate-500">Silaj çukuru, depo stoğu ve yıllık toplu satın alma bütçesi için sağmal sürü bazlı tonaj hesabı</p>
                     </div>
                     <span id="rat_stockHerdInfo" class="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-lg self-start sm:self-auto">
                         500 Sağmal İnek · 30 Gün / 365 Gün
@@ -1245,10 +1376,11 @@
                 </div>
 
                 <div class="overflow-x-auto rounded-xl border border-slate-200">
-                    <table class="w-full text-left border-collapse min-w-[700px]">
+                    <table class="w-full text-left border-collapse min-w-[740px]">
                         <thead>
                             <tr class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-600 border-b border-slate-200">
-                                <th class="py-3 px-4">Hammadde</th>
+                                <th class="py-3 px-4">Hammadde / Katkı</th>
+                                <th class="py-3 px-3">Besleme Yeri</th>
                                 <th class="py-3 px-3">Grup</th>
                                 <th class="py-3 px-4 text-right bg-amber-50/40 text-amber-900">Aylık İhtiyaç (Ton)</th>
                                 <th class="py-3 px-4 text-right bg-amber-50/40 text-amber-900">Aylık Tutar (₺)</th>
@@ -1259,7 +1391,7 @@
                         <tbody id="stockTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
                         <tfoot>
                             <tr class="bg-slate-100 text-slate-900 text-xs sm:text-sm font-extrabold border-t-2 border-slate-300">
-                                <td class="py-3 px-4" colspan="2">TOPLAM SAĞMAL SÜRÜ HAMMADDE İHTİYACI</td>
+                                <td class="py-3 px-4" colspan="3">TOPLAM SAĞMAL SÜRÜ HAMMADDE İHTİYACI</td>
                                 <td id="stk_ftMonthTon" class="py-3 px-4 text-right text-amber-900">-</td>
                                 <td id="stk_ftMonthCost" class="py-3 px-4 text-right text-amber-900">-</td>
                                 <td id="stk_ftYearTon" class="py-3 px-4 text-right text-emerald-800">-</td>
@@ -1311,43 +1443,163 @@
                 usk:      { yieldLiters: 35.0, fat: 3.60, protein: 3.20, kmt: 23.0, feed: 295 }
             };
 
-            // Ration Presets (Türkiye süt çiftliği standart rasyon şablonları)
+            // Kapsamlı Hammadde & Katkı Kütüphanesi (Literatür ortalama KM, HP, NDF, Nişasta, Yağ %)
+            const INGREDIENT_LIBRARY = [
+                { cat: 'Kaba Yemler', items: [
+                    { name: 'Mısır Silajı',                  channel: 'pmr', group: 'kaba', qty: 20.0, dm: 33, cp: 8.2,  ndf: 42.0, starch: 31.0, fat: 3.1,  price: 3.00 },
+                    { name: 'Buğday + Fiğ Silajı',           channel: 'pmr', group: 'kaba', qty: 5.0,  dm: 34, cp: 13.5, ndf: 50.0, starch: 14.0, fat: 2.5,  price: 3.40 },
+                    { name: 'Tritikale + Fiğ Silajı',        channel: 'pmr', group: 'kaba', qty: 5.0,  dm: 33, cp: 13.0, ndf: 52.0, starch: 12.0, fat: 2.4,  price: 3.30 },
+                    { name: 'Yonca Kuru Otu',                channel: 'pmr', group: 'kaba', qty: 4.5,  dm: 88, cp: 18.5, ndf: 42.0, starch: 2.0,  fat: 2.2,  price: 11.00 },
+                    { name: 'Korunga Kuru Otu',              channel: 'pmr', group: 'kaba', qty: 3.0,  dm: 88, cp: 15.5, ndf: 45.0, starch: 2.0,  fat: 2.4,  price: 9.50 },
+                    { name: 'Ryegrass Kuru Otu',             channel: 'pmr', group: 'kaba', qty: 3.0,  dm: 88, cp: 14.0, ndf: 52.0, starch: 2.5,  fat: 2.8,  price: 8.50 },
+                    { name: 'Ryegrass Yaş Silajı (Big-Bag)', channel: 'pmr', group: 'kaba', qty: 6.0,  dm: 36, cp: 15.0, ndf: 48.0, starch: 2.5,  fat: 3.2,  price: 4.00 },
+                    { name: 'Buğday Samanı',                 channel: 'pmr', group: 'kaba', qty: 0.5,  dm: 90, cp: 3.5,  ndf: 78.0, starch: 1.0,  fat: 1.4,  price: 4.50 }
+                ]},
+                { cat: 'Enerji Kaynakları', items: [
+                    { name: 'Mısır Flake',                   channel: 'pmr', group: 'enerji', qty: 3.2,  dm: 87, cp: 9.0,  ndf: 9.5,  starch: 71.0, fat: 4.0,  price: 12.50 },
+                    { name: 'Arpa Flake',                    channel: 'pmr', group: 'enerji', qty: 1.5,  dm: 88, cp: 11.8, ndf: 18.5, starch: 58.0, fat: 2.2,  price: 11.50 },
+                    { name: 'Ezilmiş Buğday',                channel: 'pmr', group: 'enerji', qty: 1.0,  dm: 88, cp: 13.0, ndf: 13.0, starch: 66.0, fat: 2.0,  price: 11.20 },
+                    { name: 'Kurutulmuş Pancar Posası',      channel: 'pmr', group: 'enerji', qty: 1.0,  dm: 89, cp: 9.5,  ndf: 44.0, starch: 1.0,  fat: 0.8,  price: 10.00 },
+                    { name: 'Melas',                         channel: 'pmr', group: 'enerji', qty: 0.5,  dm: 75, cp: 5.5,  ndf: 0.0,  starch: 0.0,  fat: 0.2,  price: 8.50 },
+                    { name: 'Rumen Korumalı Bypass Yağ',     channel: 'pmr', group: 'enerji', qty: 0.35, dm: 99, cp: 0.0,  ndf: 0.0,  starch: 0.0,  fat: 84.0, price: 68.00 }
+                ]},
+                { cat: 'Protein Kaynakları', items: [
+                    { name: 'Bütün Pamuk Çekirdeği',         channel: 'pmr', group: 'protein', qty: 1.8, dm: 91, cp: 23.0, ndf: 46.0, starch: 1.0, fat: 19.5, price: 15.50 },
+                    { name: 'Pamuk Tohumu Küspesi',          channel: 'pmr', group: 'protein', qty: 1.5, dm: 90, cp: 34.0, ndf: 36.0, starch: 1.5, fat: 2.5,  price: 14.50 },
+                    { name: 'Kanola Küspesi',                channel: 'pmr', group: 'protein', qty: 2.4, dm: 90, cp: 37.5, ndf: 28.0, starch: 2.5, fat: 3.5,  price: 16.50 },
+                    { name: 'Soya Küspesi (Sınırlı)',        channel: 'pmr', group: 'protein', qty: 0.8, dm: 89, cp: 48.0, ndf: 13.0, starch: 2.0, fat: 1.8,  price: 24.00 },
+                    { name: 'DDGS',                          channel: 'pmr', group: 'protein', qty: 1.2, dm: 90, cp: 30.0, ndf: 34.0, starch: 5.0, fat: 10.0, price: 14.00 }
+                ]},
+                { cat: 'Robot Besleme Yemleri', items: [
+                    { name: 'Robot Enerji Peleti',           channel: 'robot', group: 'robot', qty: 2.5, dm: 88, cp: 18.0, ndf: 18.0, starch: 38.0, fat: 4.5, price: 16.50 },
+                    { name: 'Robot Protein Peleti',          channel: 'robot', group: 'robot', qty: 1.2, dm: 89, cp: 28.0, ndf: 19.0, starch: 22.0, fat: 4.0, price: 18.50 },
+                    { name: 'Robot Sıvı Enerji / Melas',     channel: 'robot', group: 'robot', qty: 0.3, dm: 72, cp: 4.0,  ndf: 0.0,  starch: 0.0,  fat: 2.0, price: 32.00 }
+                ]},
+                { cat: 'Makro/Mikro Premiks & Tamponlar', items: [
+                    { name: 'Özel Premiks (Makro+Şelatlı Mikro+Vit+Biyotin)', channel: 'pmr', group: 'premiks', qty: 0.25, dm: 96, cp: 0, ndf: 0, starch: 0, fat: 0, price: 65.00 },
+                    { name: 'Sodyum Bikarbonat',             channel: 'pmr', group: 'premiks', qty: 0.20, dm: 99, cp: 0, ndf: 0, starch: 0, fat: 0, price: 22.00 },
+                    { name: 'Magnezyum Oksit',               channel: 'pmr', group: 'premiks', qty: 0.05, dm: 99, cp: 0, ndf: 0, starch: 0, fat: 0, price: 32.00 },
+                    { name: 'Yemlik Tuz',                    channel: 'pmr', group: 'premiks', qty: 0.08, dm: 99, cp: 0, ndf: 0, starch: 0, fat: 0, price: 6.00 },
+                    { name: 'Kalsiyum Karbonat',             channel: 'pmr', group: 'premiks', qty: 0.15, dm: 99, cp: 0, ndf: 0, starch: 0, fat: 0, price: 5.00 },
+                    { name: 'Monokalsiyum Fosfat (MCP)',     channel: 'pmr', group: 'premiks', qty: 0.05, dm: 98, cp: 0, ndf: 0, starch: 0, fat: 0, price: 34.00 },
+                    { name: 'Potasyum Karbonat',             channel: 'pmr', group: 'premiks', qty: 0.10, dm: 98, cp: 0, ndf: 0, starch: 0, fat: 0, price: 75.00 }
+                ]},
+                { cat: 'Fonksiyonel & Dönemsel Katkılar', items: [
+                    { name: 'Canlı Maya (S. cerevisiae)',    channel: 'pmr', group: 'katki', qty: 0.02, dm: 95, cp: 40.0, ndf: 0, starch: 0, fat: 1.0,  price: 240.00 },
+                    { name: 'Mikotoksin Bağlayıcı',          channel: 'pmr', group: 'katki', qty: 0.03, dm: 96, cp: 0.0,  ndf: 0, starch: 0, fat: 0.0,  price: 110.00 },
+                    { name: 'Rumen Korumalı Metiyonin',      channel: 'pmr', group: 'katki', qty: 0.02, dm: 98, cp: 55.0, ndf: 0, starch: 0, fat: 15.0, price: 380.00 },
+                    { name: 'Rumen Korumalı Lizin',          channel: 'pmr', group: 'katki', qty: 0.03, dm: 98, cp: 45.0, ndf: 0, starch: 0, fat: 18.0, price: 320.00 },
+                    { name: 'Rumen Korumalı Kolin (Dönemsel)', channel: 'pmr', group: 'katki', qty: 0.05, dm: 96, cp: 0, ndf: 0, starch: 0, fat: 35.0, price: 260.00 },
+                    { name: 'Niasin (Dönemsel)',             channel: 'pmr', group: 'katki', qty: 0.01, dm: 98, cp: 0, ndf: 0, starch: 0, fat: 0.0,  price: 340.00 },
+                    { name: 'Betain (Isı Stresi)',           channel: 'pmr', group: 'katki', qty: 0.03, dm: 97, cp: 0, ndf: 0, starch: 0, fat: 0.0,  price: 180.00 },
+                    { name: 'Bitkisel Ekstraktlar',          channel: 'pmr', group: 'katki', qty: 0.02, dm: 95, cp: 0, ndf: 0, starch: 0, fat: 0.0,  price: 290.00 },
+                    { name: 'Fibrolitik Enzimler',           channel: 'pmr', group: 'katki', qty: 0.02, dm: 95, cp: 0, ndf: 0, starch: 0, fat: 0.0,  price: 310.00 },
+                    { name: 'PMR Stabilizatörü',             channel: 'pmr', group: 'katki', qty: 0.05, dm: 95, cp: 0, ndf: 0, starch: 0, fat: 0.0,  price: 140.00 }
+                ]}
+            ];
+
+            // Ration Presets (PMR + Robot 40-45 L & Klasik TMR şablonları)
             const RATION_PRESETS = {
-                holstein: [
-                    { name: 'Mısır Silajı',            group: 'kaba',  qty: 24.0, dm: 32, price: 3.00 },
-                    { name: 'Kuru Yonca Otu',          group: 'kaba',  qty: 4.5,  dm: 88, price: 11.00 },
-                    { name: 'Buğday Samanı',           group: 'kaba',  qty: 1.0,  dm: 90, price: 4.50 },
-                    { name: 'Süt Yemi (%21 HP)',       group: 'kesif', qty: 8.5,  dm: 88, price: 14.50 },
-                    { name: 'Mısır / Arpa Ezmesi',     group: 'kesif', qty: 3.0,  dm: 88, price: 11.50 },
-                    { name: 'Soya / Ayçiçek Küspesi',  group: 'kesif', qty: 1.5,  dm: 89, price: 18.00 },
-                    { name: 'Mineral, Vitamin & Soda', group: 'katki', qty: 0.5,  dm: 96, price: 35.00 }
-                ],
-                balanced: [
-                    { name: 'Mısır Silajı',            group: 'kaba',  qty: 22.0, dm: 32, price: 3.00 },
-                    { name: 'Kuru Yonca Otu',          group: 'kaba',  qty: 4.5,  dm: 88, price: 11.00 },
-                    { name: 'Buğday Samanı',           group: 'kaba',  qty: 1.5,  dm: 90, price: 4.50 },
-                    { name: 'Süt Yemi (%19 HP)',       group: 'kesif', qty: 7.5,  dm: 88, price: 14.00 },
-                    { name: 'Mısır / Arpa Ezmesi',     group: 'kesif', qty: 2.5,  dm: 88, price: 11.50 },
-                    { name: 'Soya / Ayçiçek Küspesi',  group: 'kesif', qty: 1.2,  dm: 89, price: 18.00 },
-                    { name: 'Mineral, Vitamin & Soda', group: 'katki', qty: 0.45, dm: 96, price: 35.00 }
-                ],
-                jersey: [
-                    { name: 'Mısır Silajı',            group: 'kaba',  qty: 18.0, dm: 32, price: 3.00 },
-                    { name: 'Kuru Yonca Otu',          group: 'kaba',  qty: 4.0,  dm: 88, price: 11.00 },
-                    { name: 'Buğday Samanı',           group: 'kaba',  qty: 1.0,  dm: 90, price: 4.50 },
-                    { name: 'Süt Yemi (%21 HP)',       group: 'kesif', qty: 6.0,  dm: 88, price: 14.50 },
-                    { name: 'Mısır / Arpa Ezmesi',     group: 'kesif', qty: 2.0,  dm: 88, price: 11.50 },
-                    { name: 'Soya / Ayçiçek Küspesi',  group: 'kesif', qty: 1.2,  dm: 89, price: 18.00 },
-                    { name: 'Mineral, Vitamin & Soda', group: 'katki', qty: 0.4,  dm: 96, price: 35.00 }
-                ]
+                pmr40: {
+                    targetYield: 40.0,
+                    items: [
+                        { name: 'Mısır Silajı',               channel: 'pmr',   group: 'kaba',    qty: 20.0, dm: 33, cp: 8.2,  ndf: 42.0, starch: 31.0, fat: 3.1,  price: 3.00 },
+                        { name: 'Buğday + Fiğ Silajı',        channel: 'pmr',   group: 'kaba',    qty: 5.0,  dm: 34, cp: 13.5, ndf: 50.0, starch: 14.0, fat: 2.5,  price: 3.40 },
+                        { name: 'Yonca Kuru Otu',             channel: 'pmr',   group: 'kaba',    qty: 4.8,  dm: 88, cp: 18.5, ndf: 42.0, starch: 2.0,  fat: 2.2,  price: 11.00 },
+                        { name: 'Buğday Samanı',              channel: 'pmr',   group: 'kaba',    qty: 0.5,  dm: 90, cp: 3.5,  ndf: 78.0, starch: 1.0,  fat: 1.4,  price: 4.50 },
+                        { name: 'Mısır Flake',                channel: 'pmr',   group: 'enerji',  qty: 3.2,  dm: 87, cp: 9.0,  ndf: 9.5,  starch: 71.0, fat: 4.0,  price: 12.50 },
+                        { name: 'Arpa Flake',                 channel: 'pmr',   group: 'enerji',  qty: 1.5,  dm: 88, cp: 11.8, ndf: 18.5, starch: 58.0, fat: 2.2,  price: 11.50 },
+                        { name: 'Kurutulmuş Pancar Posası',   channel: 'pmr',   group: 'enerji',  qty: 1.0,  dm: 89, cp: 9.5,  ndf: 44.0, starch: 1.0,  fat: 0.8,  price: 10.00 },
+                        { name: 'Bütün Pamuk Çekirdeği',      channel: 'pmr',   group: 'protein', qty: 1.8,  dm: 91, cp: 23.0, ndf: 46.0, starch: 1.0,  fat: 19.5, price: 15.50 },
+                        { name: 'Kanola Küspesi',             channel: 'pmr',   group: 'protein', qty: 2.4,  dm: 90, cp: 37.5, ndf: 28.0, starch: 2.5,  fat: 3.5,  price: 16.50 },
+                        { name: 'DDGS',                       channel: 'pmr',   group: 'protein', qty: 1.2,  dm: 90, cp: 30.0, ndf: 34.0, starch: 5.0,  fat: 10.0, price: 14.00 },
+                        { name: 'Soya Küspesi (Sınırlı)',     channel: 'pmr',   group: 'protein', qty: 0.8,  dm: 89, cp: 48.0, ndf: 13.0, starch: 2.0,  fat: 1.8,  price: 24.00 },
+                        { name: 'Rumen Korumalı Bypass Yağ',  channel: 'pmr',   group: 'enerji',  qty: 0.35, dm: 99, cp: 0.0,  ndf: 0.0,  starch: 0.0,  fat: 84.0, price: 68.00 },
+                        { name: 'Özel Premiks & Tamponlar',   channel: 'pmr',   group: 'premiks', qty: 0.45, dm: 97, cp: 0.0,  ndf: 0.0,  starch: 0.0,  fat: 0.0,  price: 42.00 },
+                        { name: 'Fonksiyonel Katkı (Maya+Toksin+Met/Liz)', channel: 'pmr', group: 'katki', qty: 0.10, dm: 96, cp: 25.0, ndf: 0.0, starch: 0.0, fat: 8.0, price: 240.00 },
+                        { name: 'Robot Enerji Peleti',        channel: 'robot', group: 'robot',   qty: 2.5,  dm: 88, cp: 18.0, ndf: 18.0, starch: 38.0, fat: 4.5,  price: 16.50 },
+                        { name: 'Robot Protein Peleti',       channel: 'robot', group: 'robot',   qty: 1.2,  dm: 89, cp: 28.0, ndf: 19.0, starch: 22.0, fat: 4.0,  price: 18.50 },
+                        { name: 'Robot Sıvı Enerji / Melas',  channel: 'robot', group: 'robot',   qty: 0.3,  dm: 72, cp: 4.0,  ndf: 0.0,  starch: 0.0,  fat: 2.0,  price: 32.00 }
+                    ]
+                },
+                pmr45: {
+                    targetYield: 45.0,
+                    items: [
+                        { name: 'Mısır Silajı',               channel: 'pmr',   group: 'kaba',    qty: 22.0, dm: 33, cp: 8.2,  ndf: 42.0, starch: 31.0, fat: 3.1,  price: 3.00 },
+                        { name: 'Buğday + Fiğ Silajı',        channel: 'pmr',   group: 'kaba',    qty: 5.0,  dm: 34, cp: 13.5, ndf: 50.0, starch: 14.0, fat: 2.5,  price: 3.40 },
+                        { name: 'Yonca Kuru Otu',             channel: 'pmr',   group: 'kaba',    qty: 5.0,  dm: 88, cp: 18.5, ndf: 42.0, starch: 2.0,  fat: 2.2,  price: 11.00 },
+                        { name: 'Buğday Samanı',              channel: 'pmr',   group: 'kaba',    qty: 0.5,  dm: 90, cp: 3.5,  ndf: 78.0, starch: 1.0,  fat: 1.4,  price: 4.50 },
+                        { name: 'Mısır Flake',                channel: 'pmr',   group: 'enerji',  qty: 3.6,  dm: 87, cp: 9.0,  ndf: 9.5,  starch: 71.0, fat: 4.0,  price: 12.50 },
+                        { name: 'Arpa Flake',                 channel: 'pmr',   group: 'enerji',  qty: 1.5,  dm: 88, cp: 11.8, ndf: 18.5, starch: 58.0, fat: 2.2,  price: 11.50 },
+                        { name: 'Kurutulmuş Pancar Posası',   channel: 'pmr',   group: 'enerji',  qty: 1.0,  dm: 89, cp: 9.5,  ndf: 44.0, starch: 1.0,  fat: 0.8,  price: 10.00 },
+                        { name: 'Bütün Pamuk Çekirdeği',      channel: 'pmr',   group: 'protein', qty: 2.0,  dm: 91, cp: 23.0, ndf: 46.0, starch: 1.0,  fat: 19.5, price: 15.50 },
+                        { name: 'Kanola Küspesi',             channel: 'pmr',   group: 'protein', qty: 2.6,  dm: 90, cp: 37.5, ndf: 28.0, starch: 2.5,  fat: 3.5,  price: 16.50 },
+                        { name: 'DDGS',                       channel: 'pmr',   group: 'protein', qty: 1.3,  dm: 90, cp: 30.0, ndf: 34.0, starch: 5.0,  fat: 10.0, price: 14.00 },
+                        { name: 'Soya Küspesi (Sınırlı)',     channel: 'pmr',   group: 'protein', qty: 0.9,  dm: 89, cp: 48.0, ndf: 13.0, starch: 2.0,  fat: 1.8,  price: 24.00 },
+                        { name: 'Rumen Korumalı Bypass Yağ',  channel: 'pmr',   group: 'enerji',  qty: 0.45, dm: 99, cp: 0.0,  ndf: 0.0,  starch: 0.0,  fat: 84.0, price: 68.00 },
+                        { name: 'Özel Premiks & Tamponlar',   channel: 'pmr',   group: 'premiks', qty: 0.50, dm: 97, cp: 0.0,  ndf: 0.0,  starch: 0.0,  fat: 0.0,  price: 42.00 },
+                        { name: 'Fonksiyonel Katkı (Maya+Toksin+Met/Liz)', channel: 'pmr', group: 'katki', qty: 0.12, dm: 96, cp: 25.0, ndf: 0.0, starch: 0.0, fat: 8.0, price: 240.00 },
+                        { name: 'Robot Enerji Peleti',        channel: 'robot', group: 'robot',   qty: 2.8,  dm: 88, cp: 18.0, ndf: 18.0, starch: 38.0, fat: 4.5,  price: 16.50 },
+                        { name: 'Robot Protein Peleti',       channel: 'robot', group: 'robot',   qty: 1.4,  dm: 89, cp: 28.0, ndf: 19.0, starch: 22.0, fat: 4.0,  price: 18.50 },
+                        { name: 'Robot Sıvı Enerji / Melas',  channel: 'robot', group: 'robot',   qty: 0.3,  dm: 72, cp: 4.0,  ndf: 0.0,  starch: 0.0,  fat: 2.0,  price: 32.00 }
+                    ]
+                },
+                holstein: {
+                    targetYield: null,
+                    items: [
+                        { name: 'Mısır Silajı',            channel: 'pmr', group: 'kaba',    qty: 24.0, dm: 32, cp: 8.2,  ndf: 42.0, starch: 31.0, fat: 3.1, price: 3.00 },
+                        { name: 'Kuru Yonca Otu',          channel: 'pmr', group: 'kaba',    qty: 4.5,  dm: 88, cp: 18.5, ndf: 42.0, starch: 2.0,  fat: 2.2, price: 11.00 },
+                        { name: 'Buğday Samanı',           channel: 'pmr', group: 'kaba',    qty: 1.0,  dm: 90, cp: 3.5,  ndf: 78.0, starch: 1.0,  fat: 1.4, price: 4.50 },
+                        { name: 'Süt Yemi (%21 HP)',       channel: 'pmr', group: 'enerji',  qty: 8.5,  dm: 88, cp: 21.0, ndf: 21.0, starch: 30.0, fat: 4.8, price: 14.50 },
+                        { name: 'Mısır / Arpa Ezmesi',     channel: 'pmr', group: 'enerji',  qty: 3.0,  dm: 88, cp: 10.5, ndf: 14.0, starch: 64.0, fat: 3.2, price: 11.50 },
+                        { name: 'Kanola / Pamuk Küspesi',  channel: 'pmr', group: 'protein', qty: 1.5,  dm: 90, cp: 36.0, ndf: 31.0, starch: 2.0,  fat: 3.2, price: 16.00 },
+                        { name: 'Mineral, Vitamin & Soda', channel: 'pmr', group: 'premiks', qty: 0.5,  dm: 96, cp: 0.0,  ndf: 0.0,  starch: 0.0,  fat: 0.0, price: 35.00 }
+                    ]
+                },
+                balanced: {
+                    targetYield: null,
+                    items: [
+                        { name: 'Mısır Silajı',            channel: 'pmr', group: 'kaba',    qty: 22.0, dm: 32, cp: 8.2,  ndf: 42.0, starch: 31.0, fat: 3.1, price: 3.00 },
+                        { name: 'Kuru Yonca Otu',          channel: 'pmr', group: 'kaba',    qty: 4.5,  dm: 88, cp: 18.5, ndf: 42.0, starch: 2.0,  fat: 2.2, price: 11.00 },
+                        { name: 'Buğday Samanı',           channel: 'pmr', group: 'kaba',    qty: 1.5,  dm: 90, cp: 3.5,  ndf: 78.0, starch: 1.0,  fat: 1.4, price: 4.50 },
+                        { name: 'Süt Yemi (%19 HP)',       channel: 'pmr', group: 'enerji',  qty: 7.5,  dm: 88, cp: 19.0, ndf: 22.0, starch: 29.0, fat: 4.5, price: 14.00 },
+                        { name: 'Mısır / Arpa Ezmesi',     channel: 'pmr', group: 'enerji',  qty: 2.5,  dm: 88, cp: 10.5, ndf: 14.0, starch: 64.0, fat: 3.2, price: 11.50 },
+                        { name: 'Kanola / Pamuk Küspesi',  channel: 'pmr', group: 'protein', qty: 1.2,  dm: 90, cp: 36.0, ndf: 31.0, starch: 2.0,  fat: 3.2, price: 16.00 },
+                        { name: 'Mineral, Vitamin & Soda', channel: 'pmr', group: 'premiks', qty: 0.45, dm: 96, cp: 0.0,  ndf: 0.0,  starch: 0.0,  fat: 0.0, price: 35.00 }
+                    ]
+                },
+                jersey: {
+                    targetYield: null,
+                    items: [
+                        { name: 'Mısır Silajı',            channel: 'pmr', group: 'kaba',    qty: 18.0, dm: 32, cp: 8.2,  ndf: 42.0, starch: 31.0, fat: 3.1, price: 3.00 },
+                        { name: 'Kuru Yonca Otu',          channel: 'pmr', group: 'kaba',    qty: 4.0,  dm: 88, cp: 18.5, ndf: 42.0, starch: 2.0,  fat: 2.2, price: 11.00 },
+                        { name: 'Buğday Samanı',           channel: 'pmr', group: 'kaba',    qty: 1.0,  dm: 90, cp: 3.5,  ndf: 78.0, starch: 1.0,  fat: 1.4, price: 4.50 },
+                        { name: 'Süt Yemi (%21 HP)',       channel: 'pmr', group: 'enerji',  qty: 6.0,  dm: 88, cp: 21.0, ndf: 21.0, starch: 30.0, fat: 4.8, price: 14.50 },
+                        { name: 'Mısır / Arpa Ezmesi',     channel: 'pmr', group: 'enerji',  qty: 2.0,  dm: 88, cp: 10.5, ndf: 14.0, starch: 64.0, fat: 3.2, price: 11.50 },
+                        { name: 'Kanola / Pamuk Küspesi',  channel: 'pmr', group: 'protein', qty: 1.2,  dm: 90, cp: 36.0, ndf: 31.0, starch: 2.0,  fat: 3.2, price: 16.00 },
+                        { name: 'Mineral, Vitamin & Soda', channel: 'pmr', group: 'premiks', qty: 0.4,  dm: 96, cp: 0.0,  ndf: 0.0,  starch: 0.0,  fat: 0.0, price: 35.00 }
+                    ]
+                }
             };
+
+            const VALID_GROUPS = ['kaba', 'enerji', 'protein', 'robot', 'premiks', 'katki'];
+
+            function normalizeGroup(g) {
+                if (g === 'kesif') return 'enerji'; // v3.0 geriye dönük uyumluluk
+                return VALID_GROUPS.includes(g) ? g : 'enerji';
+            }
 
             function cloneRationItems(list) {
                 return list.map(item => ({
                     name: String(item.name || 'Yeni Yem'),
-                    group: (item.group === 'kaba' || item.group === 'kesif' || item.group === 'katki') ? item.group : 'kesif',
+                    channel: item.channel === 'robot' ? 'robot' : 'pmr',
+                    group: normalizeGroup(item.group),
                     qty: Math.max(0, Number(item.qty) || 0),
                     dm: Math.min(100, Math.max(1, Number(item.dm) || 88)),
+                    cp: Math.min(100, Math.max(0, Number(item.cp) || 0)),
+                    ndf: Math.min(100, Math.max(0, Number(item.ndf) || 0)),
+                    starch: Math.min(100, Math.max(0, Number(item.starch) || 0)),
+                    fat: Math.min(100, Math.max(0, Number(item.fat) || 0)),
                     price: Math.max(0, Number(item.price) || 0)
                 }));
             }
@@ -1378,7 +1630,8 @@
                     activeBreed: 'holstein',
                     useRationModule: false,
                     activeTab: 'dashboard',
-                    rationItems: cloneRationItems(RATION_PRESETS.holstein)
+                    showNutrCols: true,
+                    rationItems: cloneRationItems(RATION_PRESETS.holstein.items)
                 };
             }
 
@@ -1548,37 +1801,58 @@
                 }, 2600);
             }
 
-            // Ration & Stock Calculation Engine
+            // Ration, PMR+Robot & Weighted Nutrient Calculation Engine
             function calculateRation(items, cows) {
-                let totalFresh = 0;
-                let totalKm = 0;
-                let totalCost = 0;
-                let forageKm = 0;
-                let concKm = 0;
-                let addKm = 0;
-                let addCost = 0;
+                let totalFresh = 0, totalKm = 0, totalCost = 0;
+                let pmrFresh = 0, pmrKm = 0, pmrCost = 0;
+                let robotFresh = 0, robotKm = 0, robotCost = 0;
+                let forageKm = 0, concKm = 0, addKm = 0, addCost = 0;
+                let sumCpKg = 0, sumNdfKg = 0, sumStarchKg = 0, sumFatKg = 0;
+                let soyFresh = 0, soyKm = 0;
 
                 const rows = items.map(item => {
                     const qty = Math.max(0, Number(item.qty) || 0);
                     const dm = Math.min(100, Math.max(0, Number(item.dm) || 0));
+                    const cp = Math.min(100, Math.max(0, Number(item.cp) || 0));
+                    const ndf = Math.min(100, Math.max(0, Number(item.ndf) || 0));
+                    const starch = Math.min(100, Math.max(0, Number(item.starch) || 0));
+                    const fat = Math.min(100, Math.max(0, Number(item.fat) || 0));
                     const price = Math.max(0, Number(item.price) || 0);
                     const kmKg = qty * (dm / 100);
                     const dailyCost = qty * price;
+                    const channel = item.channel === 'robot' ? 'robot' : 'pmr';
+                    const group = normalizeGroup(item.group);
 
                     totalFresh += qty;
                     totalKm += kmKg;
                     totalCost += dailyCost;
 
-                    if (item.group === 'kaba') forageKm += kmKg;
-                    else if (item.group === 'kesif') concKm += kmKg;
+                    if (channel === 'robot') {
+                        robotFresh += qty; robotKm += kmKg; robotCost += dailyCost;
+                    } else {
+                        pmrFresh += qty; pmrKm += kmKg; pmrCost += dailyCost;
+                    }
+
+                    if (group === 'kaba') forageKm += kmKg;
+                    else if (group === 'enerji' || group === 'protein' || group === 'robot') concKm += kmKg;
                     else { addKm += kmKg; addCost += dailyCost; }
+
+                    sumCpKg += kmKg * (cp / 100);
+                    sumNdfKg += kmKg * (ndf / 100);
+                    sumStarchKg += kmKg * (starch / 100);
+                    sumFatKg += kmKg * (fat / 100);
+
+                    if (String(item.name || '').toLowerCase().includes('soya')) {
+                        soyFresh += qty;
+                        soyKm += kmKg;
+                    }
 
                     const monthTon = (qty * cows * DAYS) / 1000;
                     const monthCost = dailyCost * cows * DAYS;
                     const yearTon = (qty * cows * 365) / 1000;
                     const yearCost = dailyCost * cows * 365;
 
-                    return { ...item, qty, dm, price, kmKg, dailyCost, monthTon, monthCost, yearTon, yearCost };
+                    return { ...item, channel, group, qty, dm, cp, ndf, starch, fat, price, kmKg, dailyCost, monthTon, monthCost, yearTon, yearCost };
                 });
 
                 rows.forEach(r => {
@@ -1592,6 +1866,12 @@
                 const foragePct = forageConcTotal > 0 ? (forageKm / forageConcTotal) * 100 : 0;
                 const concPct = forageConcTotal > 0 ? (concKm / forageConcTotal) * 100 : 0;
 
+                const cpPct = totalKm > 0 ? (sumCpKg / totalKm) * 100 : 0;
+                const ndfPct = totalKm > 0 ? (sumNdfKg / totalKm) * 100 : 0;
+                const starchPct = totalKm > 0 ? (sumStarchKg / totalKm) * 100 : 0;
+                const fatPct = totalKm > 0 ? (sumFatKg / totalKm) * 100 : 0;
+                const soyKmPct = totalKm > 0 ? (soyKm / totalKm) * 100 : 0;
+
                 const totalMonthTon = (totalFresh * cows * DAYS) / 1000;
                 const totalMonthCost = totalCost * cows * DAYS;
                 const totalYearTon = (totalFresh * cows * 365) / 1000;
@@ -1599,7 +1879,9 @@
 
                 return {
                     rows, totalFresh, totalKm, totalCost, avgDmPct, costPerFresh, costPerKm,
+                    pmrFresh, pmrKm, pmrCost, robotFresh, robotKm, robotCost,
                     forageKm, concKm, addKm, addCost, foragePct, concPct,
+                    cpPct, ndfPct, starchPct, fatPct, soyFresh, soyKm, soyKmPct,
                     totalMonthTon, totalMonthCost, totalYearTon, totalYearCost
                 };
             }
@@ -1820,15 +2102,60 @@
             }
 
             function groupLabel(g) {
-                if (g === 'kaba') return 'Kaba Yem';
-                if (g === 'kesif') return 'Kesif Yem';
-                return 'Mineral/Katkı';
+                const map = {
+                    kaba: 'Kaba Yem',
+                    enerji: 'Enerji',
+                    protein: 'Protein',
+                    robot: 'Robot Yem',
+                    premiks: 'Premiks/Tampon',
+                    katki: 'Fonksiyonel Katkı'
+                };
+                return map[normalizeGroup(g)] || 'Enerji';
             }
 
             function groupBadgeClass(g) {
-                if (g === 'kaba') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-                if (g === 'kesif') return 'bg-amber-50 text-amber-800 border-amber-200';
-                return 'bg-indigo-50 text-indigo-700 border-indigo-200';
+                const map = {
+                    kaba: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                    enerji: 'bg-amber-50 text-amber-800 border-amber-200',
+                    protein: 'bg-orange-50 text-orange-800 border-orange-200',
+                    robot: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+                    premiks: 'bg-sky-50 text-sky-700 border-sky-200',
+                    katki: 'bg-purple-50 text-purple-700 border-purple-200'
+                };
+                return map[normalizeGroup(g)] || 'bg-slate-50 text-slate-700 border-slate-200';
+            }
+
+            function channelLabel(ch) {
+                return ch === 'robot' ? 'Robot' : 'PMR';
+            }
+
+            function channelBadgeClass(ch) {
+                return ch === 'robot'
+                    ? 'bg-indigo-100 text-indigo-800 border-indigo-200'
+                    : 'bg-emerald-50 text-emerald-800 border-emerald-200';
+            }
+
+            function populateIngredientLibrary() {
+                const sel = document.getElementById('sel_ingredientLibrary');
+                sel.innerHTML = INGREDIENT_LIBRARY.map((cat, ci) =>
+                    `<optgroup label="${escapeHtml(cat.cat)}">` +
+                    cat.items.map((it, ii) => `<option value="${ci}:${ii}">${escapeHtml(it.name)} (${it.channel === 'robot' ? 'Robot' : 'PMR'} · %${it.dm} KM)</option>`).join('') +
+                    `</optgroup>`
+                ).join('');
+            }
+
+            function syncNutrColsUI() {
+                const wrap = document.getElementById('rationTableWrap');
+                const btn = document.getElementById('btn_toggleNutrCols');
+                if (state.showNutrCols) {
+                    wrap.classList.remove('nutr-hidden');
+                    btn.textContent = 'Lab Analiz Sütunları: Açık';
+                    btn.className = 'inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-xl hover:bg-indigo-100 transition-all';
+                } else {
+                    wrap.classList.add('nutr-hidden');
+                    btn.textContent = 'Lab Analiz Sütunları: Gizli';
+                    btn.className = 'inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold text-slate-600 bg-slate-100 border border-slate-200 rounded-xl hover:bg-slate-200 transition-all';
+                }
             }
 
             function setActiveTab(tab) {
@@ -1862,37 +2189,63 @@
             function renderRationTable() {
                 const tbody = document.getElementById('rationTableBody');
                 tbody.innerHTML = state.rationItems.map((item, idx) => `
-                    <tr data-row="${idx}" class="hover:bg-slate-50/70">
-                        <td class="py-2 px-3">
+                    <tr data-row="${idx}" class="hover:bg-slate-50/70 ${item.channel === 'robot' ? 'bg-indigo-50/20' : ''}">
+                        <td class="py-1.5 px-3">
                             <input type="text" data-idx="${idx}" data-field="name" value="${escapeHtml(item.name)}"
-                                class="w-full min-w-[150px] text-xs sm:text-sm font-semibold text-slate-800 bg-slate-50/80 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                                class="w-full min-w-[165px] text-xs font-semibold text-slate-800 bg-slate-50/80 border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
                         </td>
-                        <td class="py-2 px-2.5">
-                            <select data-idx="${idx}" data-field="group"
-                                class="w-full text-xs font-semibold text-slate-700 bg-slate-50/80 border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
-                                <option value="kaba" ${item.group === 'kaba' ? 'selected' : ''}>Kaba Yem</option>
-                                <option value="kesif" ${item.group === 'kesif' ? 'selected' : ''}>Kesif Yem</option>
-                                <option value="katki" ${item.group === 'katki' ? 'selected' : ''}>Mineral/Katkı</option>
+                        <td class="py-1.5 px-2">
+                            <select data-idx="${idx}" data-field="channel"
+                                class="w-full text-[11px] font-bold text-slate-700 bg-slate-50/80 border border-slate-200 rounded-lg px-1.5 py-1.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">
+                                <option value="pmr" ${item.channel !== 'robot' ? 'selected' : ''}>PMR</option>
+                                <option value="robot" ${item.channel === 'robot' ? 'selected' : ''}>Robot</option>
                             </select>
                         </td>
-                        <td class="py-2 px-2.5 text-right">
-                            <input type="number" min="0" max="60" step="0.1" data-idx="${idx}" data-field="qty" value="${item.qty}"
-                                class="w-24 text-right text-xs sm:text-sm font-bold text-slate-900 bg-slate-50/80 border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                        <td class="py-1.5 px-2">
+                            <select data-idx="${idx}" data-field="group"
+                                class="w-full text-[11px] font-semibold text-slate-700 bg-slate-50/80 border border-slate-200 rounded-lg px-1.5 py-1.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                                <option value="kaba" ${item.group === 'kaba' ? 'selected' : ''}>Kaba Yem</option>
+                                <option value="enerji" ${item.group === 'enerji' ? 'selected' : ''}>Enerji</option>
+                                <option value="protein" ${item.group === 'protein' ? 'selected' : ''}>Protein</option>
+                                <option value="robot" ${item.group === 'robot' ? 'selected' : ''}>Robot Yem</option>
+                                <option value="premiks" ${item.group === 'premiks' ? 'selected' : ''}>Premiks/Tampon</option>
+                                <option value="katki" ${item.group === 'katki' ? 'selected' : ''}>Fonksiyonel</option>
+                            </select>
                         </td>
-                        <td class="py-2 px-2.5 text-right">
+                        <td class="py-1.5 px-2 text-right">
+                            <input type="number" min="0" max="60" step="0.05" data-idx="${idx}" data-field="qty" value="${item.qty}"
+                                class="w-20 text-right text-xs font-bold text-slate-900 bg-slate-50/80 border border-slate-200 rounded-lg px-1.5 py-1.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                        </td>
+                        <td class="py-1.5 px-2 text-right">
                             <input type="number" min="5" max="100" step="1" data-idx="${idx}" data-field="dm" value="${item.dm}"
-                                class="w-20 text-right text-xs sm:text-sm font-semibold text-slate-800 bg-slate-50/80 border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">
+                                class="w-16 text-right text-xs font-semibold text-slate-800 bg-slate-50/80 border border-slate-200 rounded-lg px-1.5 py-1.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">
                         </td>
-                        <td class="py-2 px-2.5 text-right">
-                            <input type="number" min="0" max="500" step="0.1" data-idx="${idx}" data-field="price" value="${item.price}"
-                                class="w-24 text-right text-xs sm:text-sm font-bold text-slate-900 bg-slate-50/80 border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500">
-                            <div data-calc="tonPrice" class="text-[10px] text-slate-400 mt-0.5">${fmtInt.format(Math.round(item.price * 1000))} ₺/ton</div>
+                        <td class="nutr-col py-1.5 px-2 text-right bg-purple-50/20">
+                            <input type="number" min="0" max="100" step="0.1" data-idx="${idx}" data-field="cp" value="${item.cp}"
+                                class="w-16 text-right text-xs font-medium text-purple-950 bg-white border border-purple-200/80 rounded-lg px-1.5 py-1 focus:outline-none focus:ring-2 focus:ring-purple-500/30">
                         </td>
-                        <td data-calc="km" class="py-2 px-3 text-right font-bold text-indigo-800 bg-indigo-50/20">-</td>
-                        <td data-calc="cost" class="py-2 px-3 text-right font-extrabold text-amber-900 bg-amber-50/20">-</td>
-                        <td data-calc="share" class="py-2 px-2.5 text-right font-semibold text-slate-600">-</td>
-                        <td class="no-print py-2 px-2 text-center">
-                            <button type="button" data-del="${idx}" title="Satırı sil" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">
+                        <td class="nutr-col py-1.5 px-2 text-right bg-purple-50/20">
+                            <input type="number" min="0" max="100" step="0.5" data-idx="${idx}" data-field="ndf" value="${item.ndf}"
+                                class="w-16 text-right text-xs font-medium text-purple-950 bg-white border border-purple-200/80 rounded-lg px-1.5 py-1 focus:outline-none focus:ring-2 focus:ring-purple-500/30">
+                        </td>
+                        <td class="nutr-col py-1.5 px-2 text-right bg-purple-50/20">
+                            <input type="number" min="0" max="100" step="0.5" data-idx="${idx}" data-field="starch" value="${item.starch}"
+                                class="w-16 text-right text-xs font-medium text-purple-950 bg-white border border-purple-200/80 rounded-lg px-1.5 py-1 focus:outline-none focus:ring-2 focus:ring-purple-500/30">
+                        </td>
+                        <td class="nutr-col py-1.5 px-2 text-right bg-purple-50/20">
+                            <input type="number" min="0" max="100" step="0.1" data-idx="${idx}" data-field="fat" value="${item.fat}"
+                                class="w-16 text-right text-xs font-medium text-purple-950 bg-white border border-purple-200/80 rounded-lg px-1.5 py-1 focus:outline-none focus:ring-2 focus:ring-purple-500/30">
+                        </td>
+                        <td class="py-1.5 px-2 text-right">
+                            <input type="number" min="0" max="2000" step="0.1" data-idx="${idx}" data-field="price" value="${item.price}"
+                                class="w-20 text-right text-xs font-bold text-slate-900 bg-slate-50/80 border border-slate-200 rounded-lg px-1.5 py-1.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500">
+                            <div data-calc="tonPrice" class="text-[9px] text-slate-400 mt-0.5">${fmtInt.format(Math.round(item.price * 1000))} ₺/t</div>
+                        </td>
+                        <td data-calc="km" class="py-1.5 px-2.5 text-right font-bold text-indigo-800 bg-indigo-50/20 whitespace-nowrap">-</td>
+                        <td data-calc="cost" class="py-1.5 px-2.5 text-right font-extrabold text-amber-900 bg-amber-50/20 whitespace-nowrap">-</td>
+                        <td data-calc="share" class="py-1.5 px-2 text-right font-semibold text-slate-600">-</td>
+                        <td class="no-print py-1.5 px-1.5 text-center">
+                            <button type="button" data-del="${idx}" title="Satırı sil" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">
                                 <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
                                 </svg>
@@ -1900,9 +2253,17 @@
                         </td>
                     </tr>
                 `).join('');
+                syncNutrColsUI();
             }
 
-            // Update Ration KPIs, row computed cells, locks, and Stock Table
+            // Evaluate nutrient range status
+            function evalRange(val, min, max, tol) {
+                if (val >= min && val <= max) return { text: 'Hedefte', ok: true, cls: 'text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700' };
+                if (val >= (min - tol) && val <= (max + tol)) return { text: val < min ? 'Az Düşük' : 'Az Yüksek', ok: false, cls: 'text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800' };
+                return { text: val < min ? 'Düşük' : 'Yüksek', ok: false, cls: 'text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700' };
+            }
+
+            // Update Ration KPIs, Nutrient Targets, PMR/Robot split, row computed cells, locks, and Stock Table
             function updateRationUI(c) {
                 const r = c.ration;
 
@@ -1924,7 +2285,7 @@
                 if (state.useRationModule) {
                     tabBadge.textContent = 'Bağlı';
                     tabBadge.className = 'ml-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
-                    headerHint.textContent = `Aktif Rasyon Bağlı: ${fmt2.format(r.totalKm)} kg KMT · ${fmt2.format(r.totalCost)} ₺/gün · Kaba %${fmt1.format(r.foragePct)} / Kesif %${fmt1.format(r.concPct)}`;
+                    headerHint.textContent = `Aktif Rasyon Bağlı: ${fmt2.format(r.totalKm)} kg KMT · ${fmt2.format(r.totalCost)} ₺/gün · HP %${fmt1.format(r.cpPct)} · NDF %${fmt1.format(r.ndfPct)}`;
                     syncDesc.textContent = `Aktif — ${fmt2.format(r.totalKm)} kg KMT ve ${fmt2.format(r.totalCost)} ₺/gün otomatik aktarılıyor`;
                     syncDesc.className = 'text-[10px] font-bold text-emerald-700';
                     badgeKmt.classList.remove('hidden');
@@ -1956,6 +2317,12 @@
                     rngFeed.disabled = false;
                 }
 
+                // PMR vs Robot Split Summary
+                document.getElementById('rat_pmrDetail').textContent = `${fmt1.format(r.pmrFresh)} kg Yaş · ${fmt2.format(r.pmrKm)} kg KM`;
+                document.getElementById('rat_pmrCost').textContent = `${fmt2.format(r.pmrCost)} ₺/gün`;
+                document.getElementById('rat_robotDetail').textContent = `${fmt1.format(r.robotFresh)} kg Yaş · ${fmt2.format(r.robotKm)} kg KM`;
+                document.getElementById('rat_robotCost').textContent = `${fmt2.format(r.robotCost)} ₺/gün`;
+
                 // 4 Ration KPI Cards
                 document.getElementById('rat_totalFresh').textContent = fmt1.format(r.totalFresh) + ' kg';
                 document.getElementById('rat_avgDm').textContent = `Ortalama Rasyon KM: %${fmt1.format(r.avgDmPct)}`;
@@ -1964,6 +2331,62 @@
                 document.getElementById('rat_dailyCost').textContent = fmt2.format(r.totalCost) + ' ₺';
                 document.getElementById('rat_costPerFresh').textContent = `1 kg Yaş Rasyon: ${fmt2.format(r.costPerFresh)} ₺`;
                 document.getElementById('rat_forageRatio').textContent = `%${fmt1.format(r.foragePct)} / %${fmt1.format(r.concPct)}`;
+
+                // Nutrient Targets Evaluation (40-45 L Holstein targets)
+                let kmtMin = 22, kmtMax = 26;
+                if (c.gunlukSut_L >= 42.5) { kmtMin = 28; kmtMax = 30; }
+                else if (c.gunlukSut_L >= 38.5) { kmtMin = 26; kmtMax = 28; }
+
+                const stKmt = evalRange(r.totalKm, kmtMin, kmtMax, 1.5);
+                const stCp = evalRange(r.cpPct, 16.5, 17.5, 0.7);
+                const stNdf = evalRange(r.ndfPct, 30.0, 34.0, 2.0);
+                const stStarch = evalRange(r.starchPct, 23.0, 27.0, 2.0);
+                const stFat = evalRange(r.fatPct, 5.0, 6.0, 0.6);
+
+                const applyNutr = (prefix, valText, st) => {
+                    document.getElementById(`nutr_${prefix}Val`).textContent = valText;
+                    const b = document.getElementById(`nutr_${prefix}Badge`);
+                    b.textContent = st.text;
+                    b.className = st.cls;
+                };
+
+                document.getElementById('nutr_kmtTarget').textContent = `Hedef (${fmt1.format(c.gunlukSut_L)} L): ${kmtMin} – ${kmtMax} kg`;
+                applyNutr('kmt', `${fmt1.format(r.totalKm)} kg`, stKmt);
+                applyNutr('cp', `%${fmt1.format(r.cpPct)}`, stCp);
+                applyNutr('ndf', `%${fmt1.format(r.ndfPct)}`, stNdf);
+                applyNutr('starch', `%${fmt1.format(r.starchPct)}`, stStarch);
+                applyNutr('fat', `%${fmt1.format(r.fatPct)}`, stFat);
+
+                // Soy Limit Monitor (<= 5% DM ideal)
+                document.getElementById('nutr_soyVal').textContent = `%${fmt1.format(r.soyKmPct)}`;
+                document.getElementById('nutr_soyKg').textContent = `${fmt1.format(r.soyFresh)} kg/gün (Hedef ≤%5)`;
+                const soyBadge = document.getElementById('nutr_soyBadge');
+                let soyOk = true;
+                if (r.soyKmPct <= 5.0) {
+                    soyBadge.textContent = 'Sınırlı';
+                    soyBadge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+                } else if (r.soyKmPct <= 8.0) {
+                    soyOk = false;
+                    soyBadge.textContent = 'Orta';
+                    soyBadge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+                } else {
+                    soyOk = false;
+                    soyBadge.textContent = 'Yüksek Soya';
+                    soyBadge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700';
+                }
+
+                const okCount = [stKmt.ok, stCp.ok, stNdf.ok, stStarch.ok, stFat.ok, soyOk].filter(Boolean).length;
+                const overallBadge = document.getElementById('nutr_overallBadge');
+                if (okCount === 6) {
+                    overallBadge.textContent = '6/6 Tüm Hedefler İdeal Aralıkta';
+                    overallBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 self-start sm:self-auto';
+                } else if (okCount >= 4) {
+                    overallBadge.textContent = `${okCount}/6 Hedef Uygun — İnce Ayar Önerilir`;
+                    overallBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800 self-start sm:self-auto';
+                } else {
+                    overallBadge.textContent = `${okCount}/6 Hedef Uygun — Rasyon Dengeleme Gerekli`;
+                    overallBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-700 self-start sm:self-auto';
+                }
 
                 const balBadge = document.getElementById('rat_balanceBadge');
                 const balAdvice = document.getElementById('rat_balanceAdvice');
@@ -2018,13 +2441,17 @@
                     if (kmCell) kmCell.textContent = fmt2.format(row.kmKg) + ' kg';
                     if (costCell) costCell.textContent = fmt2.format(row.dailyCost) + ' ₺';
                     if (shareCell) shareCell.textContent = '%' + fmt1.format(row.costShare);
-                    if (tonPriceEl) tonPriceEl.textContent = fmtInt.format(Math.round(row.price * 1000)) + ' ₺/ton';
+                    if (tonPriceEl) tonPriceEl.textContent = fmtInt.format(Math.round(row.price * 1000)) + ' ₺/t';
                 });
 
                 // Ration Table Footer
                 document.getElementById('rat_ftFresh').textContent = fmt1.format(r.totalFresh) + ' kg';
                 document.getElementById('rat_ftAvgDm').textContent = '%' + fmt1.format(r.avgDmPct);
-                document.getElementById('rat_ftAvgPrice').textContent = fmt2.format(r.costPerFresh) + ' ₺/kg';
+                document.getElementById('rat_ftCp').textContent = '%' + fmt1.format(r.cpPct);
+                document.getElementById('rat_ftNdf').textContent = '%' + fmt1.format(r.ndfPct);
+                document.getElementById('rat_ftStarch').textContent = '%' + fmt1.format(r.starchPct);
+                document.getElementById('rat_ftFat').textContent = '%' + fmt1.format(r.fatPct);
+                document.getElementById('rat_ftAvgPrice').textContent = fmt2.format(r.costPerFresh) + ' ₺';
                 document.getElementById('rat_ftKm').textContent = fmt2.format(r.totalKm) + ' kg';
                 document.getElementById('rat_ftCost').textContent = fmt2.format(r.totalCost) + ' ₺';
 
@@ -2034,6 +2461,9 @@
                 stockTbody.innerHTML = r.rows.map(row => `
                     <tr class="hover:bg-slate-50/70">
                         <td class="py-2.5 px-4 font-semibold text-slate-800">${escapeHtml(row.name)}</td>
+                        <td class="py-2.5 px-3">
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md border ${channelBadgeClass(row.channel)}">${channelLabel(row.channel)}</span>
+                        </td>
                         <td class="py-2.5 px-3">
                             <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border ${groupBadgeClass(row.group)}">${groupLabel(row.group)}</span>
                         </td>
@@ -2072,9 +2502,9 @@
                 const prRat = document.getElementById('print_rationSummary');
                 if (state.useRationModule) {
                     const r = c.ration;
-                    const ingStr = r.rows.map(x => `${escapeHtml(x.name)}: ${fmt1.format(x.qty)} kg`).join(' · ');
+                    const ingStr = r.rows.map(x => `${escapeHtml(x.name)} [${channelLabel(x.channel)}]: ${fmt1.format(x.qty)} kg`).join(' · ');
                     prRat.classList.remove('hidden');
-                    prRat.innerHTML = `<strong>Aktif Rasyon (TMR ${fmt1.format(r.totalFresh)} kg | KMT ${fmt2.format(r.totalKm)} kg | Kaba %${fmt1.format(r.foragePct)} / Kesif %${fmt1.format(r.concPct)}):</strong> ${ingStr}`;
+                    prRat.innerHTML = `<strong>Aktif Rasyon (PMR ${fmt1.format(r.pmrFresh)} kg + Robot ${fmt1.format(r.robotFresh)} kg | KMT ${fmt2.format(r.totalKm)} kg | HP %${fmt1.format(r.cpPct)} · NDF %${fmt1.format(r.ndfPct)} · Nişasta %${fmt1.format(r.starchPct)} · Yağ %${fmt1.format(r.fatPct)}):</strong> ${ingStr}`;
                 } else {
                     prRat.classList.add('hidden');
                 }
@@ -2424,16 +2854,16 @@
                     ['Yem Maliyeti +%10 Artarsa', Math.round(c.stress.feedUp.val), Math.round(c.stress.feedUp.diff), '', ''],
                     ['Yem Maliyeti -%10 Düşerse', Math.round(c.stress.feedDown.val), Math.round(c.stress.feedDown.diff), '', ''],
                     [],
-                    ['6. RASYON & HAMMADDE PLANI', state.useRationModule ? 'Maliyete Bağlı' : 'Bağımsız Şablon', `Kaba: %${fmt1.format(c.ration.foragePct)}`, `Kesif: %${fmt1.format(c.ration.concPct)}`, `KMT: ${fmt2.format(c.ration.totalKm)} kg`],
-                    ['Hammadde', 'Grup', 'Günlük Yaş (kg) | KM (%)', 'Birim Fiyat (₺/kg) | Günlük (₺)', 'Aylık (Ton) | Yıllık (Ton)'],
+                    ['6. RASYON & HAMMADDE PLANI (PMR + ROBOT)', state.useRationModule ? 'Maliyete Bağlı' : 'Bağımsız Şablon', `HP: %${fmt1.format(c.ration.cpPct)} | NDF: %${fmt1.format(c.ration.ndfPct)}`, `Nişasta: %${fmt1.format(c.ration.starchPct)} | Yağ: %${fmt1.format(c.ration.fatPct)}`, `KMT: ${fmt2.format(c.ration.totalKm)} kg`],
+                    ['Hammadde', 'Yer | Grup', 'Günlük Yaş (kg) | KM (%) | Analiz (HP/NDF/Niş/Yağ)', 'Birim Fiyat (₺/kg) | Günlük (₺)', 'Aylık (Ton) | Yıllık (Ton)'],
                     ...c.ration.rows.map(x => [
                         x.name,
-                        groupLabel(x.group),
-                        `${fmt1.format(x.qty)} kg | %${fmt1.format(x.dm)} (${fmt2.format(x.kmKg)} kg KM)`,
+                        `${channelLabel(x.channel)} | ${groupLabel(x.group)}`,
+                        `${fmt1.format(x.qty)} kg | %${fmt1.format(x.dm)} | HP%${fmt1.format(x.cp)} NDF%${fmt1.format(x.ndf)} Niş%${fmt1.format(x.starch)} Yağ%${fmt1.format(x.fat)}`,
                         `${fmt2.format(x.price)} ₺/kg | ${fmt2.format(x.dailyCost)} ₺/gün`,
                         `${fmt1.format(x.monthTon)} Ton/ay | ${fmt1.format(x.yearTon)} Ton/yıl`
                     ]),
-                    ['TOPLAM RASYON', `${state.cows} Sağmal`, `${fmt1.format(c.ration.totalFresh)} kg Yaş | ${fmt2.format(c.ration.totalKm)} kg KM`, `${fmt2.format(c.ration.totalCost)} ₺/gün`, `${fmt1.format(c.ration.totalMonthTon)} Ton/ay | ${fmt1.format(c.ration.totalYearTon)} Ton/yıl`]
+                    ['TOPLAM RASYON', `PMR ${fmt1.format(c.ration.pmrFresh)} kg + Robot ${fmt1.format(c.ration.robotFresh)} kg`, `${fmt1.format(c.ration.totalFresh)} kg Yaş | ${fmt2.format(c.ration.totalKm)} kg KM`, `${fmt2.format(c.ration.totalCost)} ₺/gün`, `${fmt1.format(c.ration.totalMonthTon)} Ton/ay | ${fmt1.format(c.ration.totalYearTon)} Ton/yıl`]
                 ];
 
                 const csvContent = '\uFEFF' + rows.map(r => r.map(esc).join(';')).join('\r\n');
@@ -2560,20 +2990,46 @@
                     btn.addEventListener('click', () => {
                         const preset = RATION_PRESETS[btn.dataset.rationPreset];
                         if (!preset) return;
-                        state.rationItems = cloneRationItems(preset);
+                        state.rationItems = cloneRationItems(preset.items);
                         state.useRationModule = true;
+                        if (preset.targetYield) {
+                            state.yieldLiters = preset.targetYield;
+                            syncYieldBoundsAndValue();
+                        }
                         renderRationTable();
                         updateUI();
-                        showToast('Hazır rasyon şablonu yüklendi ve maliyete bağlandı.');
+                        showToast(preset.targetYield
+                            ? `PMR + Robot (${preset.targetYield} L) şablonu yüklendi ve maliyete bağlandı.`
+                            : 'Hazır rasyon şablonu yüklendi ve maliyete bağlandı.');
                     });
                 });
 
-                // Add New Ration Ingredient
-                document.getElementById('btn_addRationItem').addEventListener('click', () => {
-                    state.rationItems.push({ name: 'Yeni Hammadde', group: 'kesif', qty: 1.0, dm: 88, price: 12.00 });
+                // Add From Ingredient Library
+                document.getElementById('btn_addFromLibrary').addEventListener('click', () => {
+                    const val = document.getElementById('sel_ingredientLibrary').value;
+                    const parts = val.split(':').map(n => parseInt(n, 10));
+                    const cat = INGREDIENT_LIBRARY[parts[0]];
+                    const item = cat && cat.items[parts[1]];
+                    if (!item) return;
+                    state.rationItems.push(cloneRationItems([item])[0]);
                     renderRationTable();
                     updateUI();
-                    showToast('Yeni hammadde satırı eklendi.');
+                    showToast(`"${item.name}" kütüphaneden rasyona eklendi.`);
+                });
+
+                // Toggle Lab Nutrient Analysis Columns
+                document.getElementById('btn_toggleNutrCols').addEventListener('click', () => {
+                    state.showNutrCols = !state.showNutrCols;
+                    syncNutrColsUI();
+                    saveState();
+                });
+
+                // Add Custom Blank Ration Ingredient
+                document.getElementById('btn_addRationItem').addEventListener('click', () => {
+                    state.rationItems.push({ name: 'Özel Hammadde', channel: 'pmr', group: 'enerji', qty: 1.0, dm: 88, cp: 12.0, ndf: 20.0, starch: 25.0, fat: 3.0, price: 12.00 });
+                    renderRationTable();
+                    updateUI();
+                    showToast('Özel hammadde satırı eklendi.');
                 });
 
                 // Delegated Live Edits & Delete on Ration Table
@@ -2586,13 +3042,22 @@
                     const idx = parseInt(idxAttr, 10);
                     if (Number.isNaN(idx) || !state.rationItems[idx]) return;
 
-                    if (field === 'name' || field === 'group') {
+                    if (field === 'name' || field === 'group' || field === 'channel') {
                         state.rationItems[idx][field] = target.value;
+                        if (field === 'channel') {
+                            const tr = target.closest('tr');
+                            if (tr) {
+                                tr.classList.toggle('bg-indigo-50/20', target.value === 'robot');
+                            }
+                        }
                     } else {
                         const val = parseFloat(target.value);
                         if (Number.isNaN(val)) return;
-                        if (field === 'dm') state.rationItems[idx].dm = Math.min(100, Math.max(0, val));
-                        else state.rationItems[idx][field] = Math.max(0, val);
+                        if (field === 'dm' || field === 'cp' || field === 'ndf' || field === 'starch' || field === 'fat') {
+                            state.rationItems[idx][field] = Math.min(100, Math.max(0, val));
+                        } else {
+                            state.rationItems[idx][field] = Math.max(0, val);
+                        }
                     }
                     updateUI();
                 };
@@ -2673,7 +3138,8 @@
                     if (state.useRationModule) {
                         const r = c.ration;
                         lines.push(
-                            `- Aktif Rasyon (TMR): ${fmt1.format(r.totalFresh)} kg Yaş | Kaba %${fmt1.format(r.foragePct)} / Kesif %${fmt1.format(r.concPct)} | ${fmt2.format(r.totalCost)} ₺/gün`,
+                            `- Aktif Rasyon: PMR ${fmt1.format(r.pmrFresh)} kg (${fmt2.format(r.pmrCost)} ₺) + Robot ${fmt1.format(r.robotFresh)} kg (${fmt2.format(r.robotCost)} ₺)`,
+                            `- Rasyon Analizi (KM Bazlı): Kaba %${fmt1.format(r.foragePct)} / Kesif %${fmt1.format(r.concPct)} | HP %${fmt1.format(r.cpPct)} | NDF %${fmt1.format(r.ndfPct)} | Nişasta %${fmt1.format(r.starchPct)} | Yağ %${fmt1.format(r.fatPct)}`,
                             `- Aylık Sürü Hammadde İhtiyacı: ${fmt1.format(r.totalMonthTon)} Ton (${formatTL(r.totalMonthCost)})`
                         );
                     }
@@ -2710,6 +3176,7 @@
             // Bootstrap
             document.addEventListener('DOMContentLoaded', () => {
                 loadState();
+                populateIngredientLibrary();
                 initCharts();
                 renderRationTable();
                 bindEvents();
