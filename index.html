@@ -210,6 +210,28 @@
                     USK Referans <span class="text-slate-400">(35 L | %3,6 Y / %3,2 P | 23,0 kg KMT)</span>
                 </button>
             </div>
+
+            <!-- Row 3: Primary View Tabs -->
+            <div class="no-print flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                <div class="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/80" role="tablist">
+                    <button id="tab_dashboard" type="button" data-tab="dashboard" role="tab" aria-selected="true" class="view-tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-lg bg-white text-emerald-700 shadow-sm border border-slate-200/70 transition-all">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+                        </svg>
+                        Maliyet & Kârlılık Analizi
+                    </button>
+                    <button id="tab_ration" type="button" data-tab="ration" role="tab" aria-selected="false" class="view-tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z" />
+                        </svg>
+                        Rasyon & Hammadde Planlama
+                        <span id="badge_rationTabState" class="ml-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-600">Manuel</span>
+                    </button>
+                </div>
+                <span id="lbl_rationHeaderHint" class="text-[11px] text-slate-500 hidden md:inline">
+                    Yem maliyeti ve KMT şu an manuel giriliyor — Rasyon sekmesinden otomatik bağlayabilirsiniz.
+                </span>
+            </div>
         </div>
     </header>
 
@@ -222,9 +244,10 @@
                 <span id="print_date" class="text-slate-500"></span>
             </div>
             <div id="print_paramsGrid" class="grid grid-cols-4 gap-2 text-[11px] text-slate-700"></div>
+            <div id="print_rationSummary" class="hidden mt-2.5 pt-2 border-t border-slate-200 text-[11px] text-slate-700"></div>
         </section>
 
-        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <div id="view_dashboard" class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
 
             <!-- LEFT PANEL: INPUT PARAMETERS -->
             <aside class="no-print xl:col-span-4 space-y-5">
@@ -284,9 +307,12 @@
                         <!-- Günlük Kuru Madde Tüketimi (KMT) -->
                         <div>
                             <div class="flex items-center justify-between gap-2 mb-1">
-                                <label for="num_kmt" class="text-xs font-semibold text-slate-700">Kuru Madde Tüketimi (KMT)</label>
+                                <div class="flex items-center gap-1.5">
+                                    <label for="num_kmt" class="text-xs font-semibold text-slate-700">Kuru Madde Tüketimi (KMT)</label>
+                                    <span id="badge_kmtAuto" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">Rasyondan</span>
+                                </div>
                                 <div class="flex items-center gap-1">
-                                    <input id="num_kmt" type="number" min="14.0" max="32.0" step="0.5" value="24.5" class="w-24 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                                    <input id="num_kmt" type="number" min="14.0" max="32.0" step="0.5" value="24.5" class="w-24 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 disabled:bg-emerald-50/70 disabled:text-emerald-800 disabled:border-emerald-200">
                                     <span class="text-xs text-slate-500 w-11">kg/inek</span>
                                 </div>
                             </div>
@@ -442,12 +468,27 @@
                     </div>
 
                     <div class="space-y-4">
+                        <!-- Rasyondan Otomatik Hesapla Şeridi -->
+                        <div class="rounded-xl bg-amber-50/70 border border-amber-200/80 p-3 flex items-center justify-between gap-2">
+                            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                                <input id="chk_useRation_side" type="checkbox" class="sr-only peer">
+                                <div class="w-8 h-4.5 bg-slate-300 rounded-full peer peer-checked:bg-emerald-600 relative transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:after:translate-x-3.5"></div>
+                                <span class="text-[11px] font-bold text-slate-800">Rasyondan Otomatik Hesapla</span>
+                            </label>
+                            <button id="btn_goRation" type="button" class="text-[11px] font-bold text-emerald-700 hover:text-emerald-900 underline underline-offset-2 shrink-0">
+                                Rasyonu Düzenle →
+                            </button>
+                        </div>
+
                         <!-- Günlük İnek Başı Yem Maliyeti -->
                         <div>
                             <div class="flex items-center justify-between gap-2 mb-1">
-                                <label for="num_feed" class="text-xs font-semibold text-slate-700">Günlük Yem Maliyeti / İnek</label>
+                                <div class="flex items-center gap-1.5">
+                                    <label for="num_feed" class="text-xs font-semibold text-slate-700">Günlük Yem Maliyeti / İnek</label>
+                                    <span id="badge_feedAuto" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">Rasyondan</span>
+                                </div>
                                 <div class="flex items-center gap-1">
-                                    <input id="num_feed" type="number" min="150" max="800" step="5" value="310" class="w-24 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500">
+                                    <input id="num_feed" type="number" min="150" max="800" step="5" value="310" class="w-24 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 disabled:bg-emerald-50/70 disabled:text-emerald-800 disabled:border-emerald-200">
                                     <span class="text-xs text-slate-500 w-11">₺/gün</span>
                                 </div>
                             </div>
@@ -1032,6 +1073,203 @@
 
             </div>
         </div>
+
+        <!-- TAB 2: RASYON & HAMMADDE PLANLAMA MODÜLÜ -->
+        <div id="view_ration" class="hidden space-y-6">
+            <!-- Master Sync Banner & Presets -->
+            <section class="bg-gradient-to-r from-emerald-50 via-white to-amber-50/70 rounded-2xl border border-emerald-200/90 p-5 shadow-sm">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                    <div class="flex items-start sm:items-center gap-3.5">
+                        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none bg-white border border-emerald-300 rounded-xl px-3.5 py-2.5 shadow-sm shrink-0">
+                            <input id="chk_useRation_main" type="checkbox" class="sr-only peer">
+                            <div class="w-10 h-5 bg-slate-300 rounded-full peer peer-checked:bg-emerald-600 relative transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+                            <div>
+                                <div class="text-xs font-extrabold text-slate-900">Maliyet & KMT Hesabına Bağla</div>
+                                <div id="lbl_rationSyncDesc" class="text-[10px] font-semibold text-slate-500">Şu an pasif (manuel yem girişi aktif)</div>
+                            </div>
+                        </label>
+                        <div>
+                            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Sağmal Sürü TMR Rasyon & Hammadde Planlayıcı</h2>
+                            <p class="text-xs text-slate-600 mt-0.5">
+                                Hammadde miktarı (yaş kg), kuru madde (%) ve birim fiyatını (₺/kg) girin; günlük KMT, kaba/kesif dengesi ve sürü aylık/yıllık tonaj ihtiyacı anlık hesaplansın.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="no-print flex flex-wrap items-center gap-1.5">
+                        <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-1">Hazır Rasyon:</span>
+                        <button type="button" data-ration-preset="holstein" class="ration-preset-btn px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:border-emerald-400 hover:bg-emerald-50 transition-all">
+                            Holstein (38 L)
+                        </button>
+                        <button type="button" data-ration-preset="balanced" class="ration-preset-btn px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:border-emerald-400 hover:bg-emerald-50 transition-all">
+                            Dengeli (34 L)
+                        </button>
+                        <button type="button" data-ration-preset="jersey" class="ration-preset-btn px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:border-emerald-400 hover:bg-emerald-50 transition-all">
+                            Jersey (26 L)
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4 Ration KPI Cards -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Günlük Yaş Rasyon (TMR)</span>
+                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">İnek Başı</span>
+                    </div>
+                    <div id="rat_totalFresh" class="text-xl font-extrabold text-slate-900 mt-2">43,0 kg</div>
+                    <div id="rat_avgDm" class="text-[11px] text-slate-500 mt-1">Ortalama Rasyon KM: %56,9</div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-indigo-200/90 p-4 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Toplam Kuru Madde (KMT)</span>
+                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">ECM Bağlı</span>
+                    </div>
+                    <div id="rat_totalKm" class="text-xl font-extrabold text-indigo-900 mt-2">24,48 kg</div>
+                    <div id="rat_costPerKm" class="text-[11px] text-indigo-700 font-semibold mt-1">1 kg KMT Maliyeti: 13,41 ₺</div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-amber-200/90 p-4 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Günlük Yem Maliyeti / İnek</span>
+                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">Rasyon</span>
+                    </div>
+                    <div id="rat_dailyCost" class="text-xl font-extrabold text-amber-800 mt-2">328,25 ₺</div>
+                    <div id="rat_costPerFresh" class="text-[11px] text-slate-500 mt-1">1 kg Yaş Rasyon: 7,63 ₺</div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-emerald-200/90 p-4 shadow-sm">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Kaba / Kesif (KM Bazlı)</span>
+                        <span id="rat_balanceBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">İdeal Denge</span>
+                    </div>
+                    <div id="rat_forageRatio" class="text-xl font-extrabold text-slate-900 mt-2">%52,3 / %47,7</div>
+                    <div class="text-[11px] text-slate-500 mt-1">Hedef: %45 – %60 Kaba Yem</div>
+                </div>
+            </section>
+
+            <!-- Kaba / Kesif Visual Ratio Bar -->
+            <section class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2.5">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900">Rasyon Kaba / Kesif Kuru Madde Dengesi</h3>
+                        <p class="text-xs text-slate-500">Rumen sağlığı ve süt yağı için Kuru Madde (KM) bazlı kaba yem ve kesif yem dağılımı</p>
+                    </div>
+                    <span id="rat_balanceAdvice" class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-lg self-start sm:self-auto">
+                        Rumen pH ve süt yağı açısından dengeli rasyon.
+                    </span>
+                </div>
+                <div class="w-full h-8 rounded-xl bg-slate-100 overflow-hidden flex shadow-inner border border-slate-200/80">
+                    <div id="rat_barForage" class="bg-emerald-600 h-full flex items-center justify-center text-[11px] font-bold text-white transition-all duration-300 overflow-hidden whitespace-nowrap px-1" style="width: 52%">
+                        Kaba %52,3
+                    </div>
+                    <div id="rat_barConc" class="bg-amber-500 h-full flex items-center justify-center text-[11px] font-bold text-white transition-all duration-300 overflow-hidden whitespace-nowrap px-1" style="width: 48%">
+                        Kesif %47,7
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3 text-xs">
+                    <div class="flex items-center justify-between bg-emerald-50/70 rounded-xl px-3 py-2 border border-emerald-200/70">
+                        <span class="flex items-center gap-2 text-emerald-950 font-medium"><span class="w-3 h-3 rounded-sm bg-emerald-600"></span>Kaba Yemler (KM)</span>
+                        <span id="rat_legForage" class="font-bold text-emerald-900">12,54 kg (%52,3)</span>
+                    </div>
+                    <div class="flex items-center justify-between bg-amber-50/70 rounded-xl px-3 py-2 border border-amber-200/70">
+                        <span class="flex items-center gap-2 text-amber-950 font-medium"><span class="w-3 h-3 rounded-sm bg-amber-500"></span>Kesif Yemler (KM)</span>
+                        <span id="rat_legConc" class="font-bold text-amber-900">11,46 kg (%47,7)</span>
+                    </div>
+                    <div class="flex items-center justify-between bg-slate-50 rounded-xl px-3 py-2 border border-slate-200/70">
+                        <span class="flex items-center gap-2 text-slate-700 font-medium"><span class="w-3 h-3 rounded-sm bg-indigo-500"></span>Mineral & Katkı (KM)</span>
+                        <span id="rat_legAdd" class="font-bold text-slate-900">0,48 kg (17,50 ₺)</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Editable Daily Ration Table -->
+            <section class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="text-sm sm:text-base font-extrabold text-slate-900">1. İnek Başı Günlük Rasyon Tablosu</h3>
+                        <p class="text-xs text-slate-500">Tüm hammadde adlarını, miktarlarını, KM oranlarını ve birim fiyatlarını doğrudan düzenleyebilirsiniz.</p>
+                    </div>
+                    <button id="btn_addRationItem" type="button" class="no-print inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-emerald-600 rounded-xl hover:bg-emerald-700 active:scale-[0.98] shadow-sm transition-all self-start sm:self-auto">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                        </svg>
+                        Yeni Hammadde Ekle
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="w-full text-left border-collapse min-w-[820px]">
+                        <thead>
+                            <tr class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-600 border-b border-slate-200">
+                                <th class="py-3 px-3">Hammadde Adı</th>
+                                <th class="py-3 px-2.5 w-32">Grup</th>
+                                <th class="py-3 px-2.5 text-right w-28">Yaş Miktar (kg)</th>
+                                <th class="py-3 px-2.5 text-right w-24">KM (%)</th>
+                                <th class="py-3 px-2.5 text-right w-32">Fiyat (₺/kg)</th>
+                                <th class="py-3 px-3 text-right w-24 bg-indigo-50/40 text-indigo-800">KM (kg)</th>
+                                <th class="py-3 px-3 text-right w-28 bg-amber-50/40 text-amber-900">Günlük (₺)</th>
+                                <th class="py-3 px-2.5 text-right w-20">Pay (%)</th>
+                                <th class="no-print py-3 px-2 text-center w-12">Sil</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rationTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                        <tfoot>
+                            <tr class="bg-slate-900 text-white text-xs sm:text-sm font-bold">
+                                <td class="py-3 px-3" colspan="2">TOPLAM GÜNLÜK RASYON (1 İNEK)</td>
+                                <td id="rat_ftFresh" class="py-3 px-2.5 text-right">43,0 kg</td>
+                                <td id="rat_ftAvgDm" class="py-3 px-2.5 text-right text-slate-300">%56,9</td>
+                                <td id="rat_ftAvgPrice" class="py-3 px-2.5 text-right text-slate-300">7,63 ₺/kg</td>
+                                <td id="rat_ftKm" class="py-3 px-3 text-right text-indigo-300">24,48 kg</td>
+                                <td id="rat_ftCost" class="py-3 px-3 text-right text-emerald-400">328,25 ₺</td>
+                                <td class="py-3 px-2.5 text-right text-slate-300">%100</td>
+                                <td class="no-print py-3 px-2"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Herd Monthly & Annual Stock / Purchasing Plan -->
+            <section class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="text-sm sm:text-base font-extrabold text-slate-900">2. Sürü Aylık & Yıllık Hammadde İhtiyaç ve Satın Alma Planı</h3>
+                        <p class="text-xs text-slate-500">Silaj çukuru, depo stoğu ve yıllık yem bütçesi planlaması için sağmal sürü bazlı tonaj hesabı</p>
+                    </div>
+                    <span id="rat_stockHerdInfo" class="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-lg self-start sm:self-auto">
+                        500 Sağmal İnek · 30 Gün / 365 Gün
+                    </span>
+                </div>
+
+                <div class="overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="w-full text-left border-collapse min-w-[700px]">
+                        <thead>
+                            <tr class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-600 border-b border-slate-200">
+                                <th class="py-3 px-4">Hammadde</th>
+                                <th class="py-3 px-3">Grup</th>
+                                <th class="py-3 px-4 text-right bg-amber-50/40 text-amber-900">Aylık İhtiyaç (Ton)</th>
+                                <th class="py-3 px-4 text-right bg-amber-50/40 text-amber-900">Aylık Tutar (₺)</th>
+                                <th class="py-3 px-4 text-right bg-emerald-50/50 text-emerald-900">Yıllık İhtiyaç (Ton)</th>
+                                <th class="py-3 px-4 text-right bg-emerald-50/50 text-emerald-900">Yıllık Tutar (₺)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="stockTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                        <tfoot>
+                            <tr class="bg-slate-100 text-slate-900 text-xs sm:text-sm font-extrabold border-t-2 border-slate-300">
+                                <td class="py-3 px-4" colspan="2">TOPLAM SAĞMAL SÜRÜ HAMMADDE İHTİYACI</td>
+                                <td id="stk_ftMonthTon" class="py-3 px-4 text-right text-amber-900">-</td>
+                                <td id="stk_ftMonthCost" class="py-3 px-4 text-right text-amber-900">-</td>
+                                <td id="stk_ftYearTon" class="py-3 px-4 text-right text-emerald-800">-</td>
+                                <td id="stk_ftYearCost" class="py-3 px-4 text-right text-emerald-800">-</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </section>
+        </div>
     </main>
 
     <!-- TOAST NOTIFICATION -->
@@ -1073,32 +1311,79 @@
                 usk:      { yieldLiters: 35.0, fat: 3.60, protein: 3.20, kmt: 23.0, feed: 295 }
             };
 
-            const DEFAULT_STATE = {
-                cows: 500,
-                yieldLiters: 38.0, // Dahili kesin değer (L) — birim geçişinde yuvarlama kaymasını önler
-                yieldUnit: 'L',    // 'L' veya 'kg'
-                kmt: 24.5,
-                basePrice: 19.60,
-                fat: 3.80,
-                protein: 3.20,
-                dizyem: 0.36,
-                extraPremium: 2.50,
-                govSupport: 0.50,
-                feed: 310,
-                labor: 650000,
-                energy: 280000,
-                vet: 240000,
-                other: 230000,
-                includeExtraModule: false,
-                dryCows: 75,
-                dryFeed: 135,
-                calfIncome: 250000,
-                otherIncome: 150000,
-                activeScale: 'growth',
-                activeBreed: 'holstein'
+            // Ration Presets (Türkiye süt çiftliği standart rasyon şablonları)
+            const RATION_PRESETS = {
+                holstein: [
+                    { name: 'Mısır Silajı',            group: 'kaba',  qty: 24.0, dm: 32, price: 3.00 },
+                    { name: 'Kuru Yonca Otu',          group: 'kaba',  qty: 4.5,  dm: 88, price: 11.00 },
+                    { name: 'Buğday Samanı',           group: 'kaba',  qty: 1.0,  dm: 90, price: 4.50 },
+                    { name: 'Süt Yemi (%21 HP)',       group: 'kesif', qty: 8.5,  dm: 88, price: 14.50 },
+                    { name: 'Mısır / Arpa Ezmesi',     group: 'kesif', qty: 3.0,  dm: 88, price: 11.50 },
+                    { name: 'Soya / Ayçiçek Küspesi',  group: 'kesif', qty: 1.5,  dm: 89, price: 18.00 },
+                    { name: 'Mineral, Vitamin & Soda', group: 'katki', qty: 0.5,  dm: 96, price: 35.00 }
+                ],
+                balanced: [
+                    { name: 'Mısır Silajı',            group: 'kaba',  qty: 22.0, dm: 32, price: 3.00 },
+                    { name: 'Kuru Yonca Otu',          group: 'kaba',  qty: 4.5,  dm: 88, price: 11.00 },
+                    { name: 'Buğday Samanı',           group: 'kaba',  qty: 1.5,  dm: 90, price: 4.50 },
+                    { name: 'Süt Yemi (%19 HP)',       group: 'kesif', qty: 7.5,  dm: 88, price: 14.00 },
+                    { name: 'Mısır / Arpa Ezmesi',     group: 'kesif', qty: 2.5,  dm: 88, price: 11.50 },
+                    { name: 'Soya / Ayçiçek Küspesi',  group: 'kesif', qty: 1.2,  dm: 89, price: 18.00 },
+                    { name: 'Mineral, Vitamin & Soda', group: 'katki', qty: 0.45, dm: 96, price: 35.00 }
+                ],
+                jersey: [
+                    { name: 'Mısır Silajı',            group: 'kaba',  qty: 18.0, dm: 32, price: 3.00 },
+                    { name: 'Kuru Yonca Otu',          group: 'kaba',  qty: 4.0,  dm: 88, price: 11.00 },
+                    { name: 'Buğday Samanı',           group: 'kaba',  qty: 1.0,  dm: 90, price: 4.50 },
+                    { name: 'Süt Yemi (%21 HP)',       group: 'kesif', qty: 6.0,  dm: 88, price: 14.50 },
+                    { name: 'Mısır / Arpa Ezmesi',     group: 'kesif', qty: 2.0,  dm: 88, price: 11.50 },
+                    { name: 'Soya / Ayçiçek Küspesi',  group: 'kesif', qty: 1.2,  dm: 89, price: 18.00 },
+                    { name: 'Mineral, Vitamin & Soda', group: 'katki', qty: 0.4,  dm: 96, price: 35.00 }
+                ]
             };
 
-            let state = { ...DEFAULT_STATE };
+            function cloneRationItems(list) {
+                return list.map(item => ({
+                    name: String(item.name || 'Yeni Yem'),
+                    group: (item.group === 'kaba' || item.group === 'kesif' || item.group === 'katki') ? item.group : 'kesif',
+                    qty: Math.max(0, Number(item.qty) || 0),
+                    dm: Math.min(100, Math.max(1, Number(item.dm) || 88)),
+                    price: Math.max(0, Number(item.price) || 0)
+                }));
+            }
+
+            function createDefaultState() {
+                return {
+                    cows: 500,
+                    yieldLiters: 38.0, // Dahili kesin değer (L) — birim geçişinde yuvarlama kaymasını önler
+                    yieldUnit: 'L',    // 'L' veya 'kg'
+                    kmt: 24.5,
+                    basePrice: 19.60,
+                    fat: 3.80,
+                    protein: 3.20,
+                    dizyem: 0.36,
+                    extraPremium: 2.50,
+                    govSupport: 0.50,
+                    feed: 310,
+                    labor: 650000,
+                    energy: 280000,
+                    vet: 240000,
+                    other: 230000,
+                    includeExtraModule: false,
+                    dryCows: 75,
+                    dryFeed: 135,
+                    calfIncome: 250000,
+                    otherIncome: 150000,
+                    activeScale: 'growth',
+                    activeBreed: 'holstein',
+                    useRationModule: false,
+                    activeTab: 'dashboard',
+                    rationItems: cloneRationItems(RATION_PRESETS.holstein)
+                };
+            }
+
+            const DEFAULT_STATE = createDefaultState();
+            let state = createDefaultState();
             let lastCalc = {};
             let donutChart = null;
             let profitLineChart = null;
@@ -1144,6 +1429,12 @@
                     const parsed = JSON.parse(raw);
                     if (!parsed || typeof parsed !== 'object') return;
                     Object.keys(DEFAULT_STATE).forEach(k => {
+                        if (k === 'rationItems') {
+                            if (Array.isArray(parsed.rationItems) && parsed.rationItems.length > 0) {
+                                state.rationItems = cloneRationItems(parsed.rationItems);
+                            }
+                            return;
+                        }
                         if (typeof parsed[k] === typeof DEFAULT_STATE[k]) {
                             if (typeof parsed[k] === 'number' && !Number.isFinite(parsed[k])) return;
                             state[k] = parsed[k];
@@ -1152,8 +1443,11 @@
                     if (state.yieldUnit !== 'L' && state.yieldUnit !== 'kg') {
                         state.yieldUnit = 'L';
                     }
+                    if (state.activeTab !== 'dashboard' && state.activeTab !== 'ration') {
+                        state.activeTab = 'dashboard';
+                    }
                 } catch (_) {
-                    state = { ...DEFAULT_STATE };
+                    state = createDefaultState();
                 }
             }
 
@@ -1254,8 +1548,68 @@
                 }, 2600);
             }
 
+            // Ration & Stock Calculation Engine
+            function calculateRation(items, cows) {
+                let totalFresh = 0;
+                let totalKm = 0;
+                let totalCost = 0;
+                let forageKm = 0;
+                let concKm = 0;
+                let addKm = 0;
+                let addCost = 0;
+
+                const rows = items.map(item => {
+                    const qty = Math.max(0, Number(item.qty) || 0);
+                    const dm = Math.min(100, Math.max(0, Number(item.dm) || 0));
+                    const price = Math.max(0, Number(item.price) || 0);
+                    const kmKg = qty * (dm / 100);
+                    const dailyCost = qty * price;
+
+                    totalFresh += qty;
+                    totalKm += kmKg;
+                    totalCost += dailyCost;
+
+                    if (item.group === 'kaba') forageKm += kmKg;
+                    else if (item.group === 'kesif') concKm += kmKg;
+                    else { addKm += kmKg; addCost += dailyCost; }
+
+                    const monthTon = (qty * cows * DAYS) / 1000;
+                    const monthCost = dailyCost * cows * DAYS;
+                    const yearTon = (qty * cows * 365) / 1000;
+                    const yearCost = dailyCost * cows * 365;
+
+                    return { ...item, qty, dm, price, kmKg, dailyCost, monthTon, monthCost, yearTon, yearCost };
+                });
+
+                rows.forEach(r => {
+                    r.costShare = totalCost > 0 ? (r.dailyCost / totalCost) * 100 : 0;
+                });
+
+                const avgDmPct = totalFresh > 0 ? (totalKm / totalFresh) * 100 : 0;
+                const costPerFresh = totalFresh > 0 ? totalCost / totalFresh : 0;
+                const costPerKm = totalKm > 0 ? totalCost / totalKm : 0;
+                const forageConcTotal = forageKm + concKm;
+                const foragePct = forageConcTotal > 0 ? (forageKm / forageConcTotal) * 100 : 0;
+                const concPct = forageConcTotal > 0 ? (concKm / forageConcTotal) * 100 : 0;
+
+                const totalMonthTon = (totalFresh * cows * DAYS) / 1000;
+                const totalMonthCost = totalCost * cows * DAYS;
+                const totalYearTon = (totalFresh * cows * 365) / 1000;
+                const totalYearCost = totalCost * cows * 365;
+
+                return {
+                    rows, totalFresh, totalKm, totalCost, avgDmPct, costPerFresh, costPerKm,
+                    forageKm, concKm, addKm, addCost, foragePct, concPct,
+                    totalMonthTon, totalMonthCost, totalYearTon, totalYearCost
+                };
+            }
+
             // Core Scientific & Financial Engine
             function calculate(s) {
+                const ration = calculateRation(s.rationItems, s.cows);
+                const effectiveKmt = s.useRationModule ? ration.totalKm : s.kmt;
+                const effectiveFeed = s.useRationModule ? ration.totalCost : s.feed;
+
                 // 0. Litre <-> Kilogram Dönüşümü (Özgül Ağırlık = 1,03 kg/L)
                 const gunlukSut_L  = s.yieldLiters;
                 const gunlukSut_kg = s.yieldLiters * MILK_DENSITY;
@@ -1272,8 +1626,8 @@
                 const currentPrice = Math.max(0, normalPrice + extraTotal);
 
                 // 3. Feed Efficiency & Unit KMT Cost (daima kg üzerinden)
-                const fe = s.kmt > 0 ? gunlukECM / s.kmt : 0;
-                const kmtCost = s.kmt > 0 ? s.feed / s.kmt : 0;
+                const fe = effectiveKmt > 0 ? gunlukECM / effectiveKmt : 0;
+                const kmtCost = effectiveKmt > 0 ? effectiveFeed / effectiveKmt : 0;
 
                 // 4. Monthly Volumes & Costs (30 days)
                 const aylikHamSut_L = s.cows * gunlukSut_L * DAYS;
@@ -1282,7 +1636,7 @@
                 const aylikTonKg = aylikHamSut_kg / 1000;
                 const aylikTonECM = aylikECM / 1000;
 
-                const aylikSagmalYem = s.cows * s.feed * DAYS;
+                const aylikSagmalYem = s.cows * effectiveFeed * DAYS;
                 const rawDryFeedMonthly = s.dryCows * s.dryFeed * DAYS;
                 const rawSideIncomeMonthly = s.calfIncome + s.otherIncome;
 
@@ -1320,6 +1674,7 @@
                 const stFeedDown = scCurr.rev - ((aylikToplamYem * 0.90) + s.labor + s.energy + s.vet + s.other);
 
                 return {
+                    ration, effectiveKmt, effectiveFeed,
                     gunlukSut_L, gunlukSut_kg, ecmKatsayi, gunlukECM,
                     dizyemFarki, extraTotal, fe, kmtCost,
                     aylikHamSut_L, aylikHamSut_kg, aylikECM, aylikTonKg, aylikTonECM,
@@ -1455,6 +1810,246 @@
                 });
             }
 
+            // Escape HTML for safe rendering
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            function groupLabel(g) {
+                if (g === 'kaba') return 'Kaba Yem';
+                if (g === 'kesif') return 'Kesif Yem';
+                return 'Mineral/Katkı';
+            }
+
+            function groupBadgeClass(g) {
+                if (g === 'kaba') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                if (g === 'kesif') return 'bg-amber-50 text-amber-800 border-amber-200';
+                return 'bg-indigo-50 text-indigo-700 border-indigo-200';
+            }
+
+            function setActiveTab(tab) {
+                state.activeTab = tab === 'ration' ? 'ration' : 'dashboard';
+                const dashEl = document.getElementById('view_dashboard');
+                const ratEl = document.getElementById('view_ration');
+                const tabDash = document.getElementById('tab_dashboard');
+                const tabRat = document.getElementById('tab_ration');
+
+                if (state.activeTab === 'ration') {
+                    dashEl.classList.add('hidden');
+                    ratEl.classList.remove('hidden');
+                    tabRat.className = 'view-tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-lg bg-white text-emerald-700 shadow-sm border border-slate-200/70 transition-all';
+                    tabDash.className = 'view-tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+                    tabRat.setAttribute('aria-selected', 'true');
+                    tabDash.setAttribute('aria-selected', 'false');
+                } else {
+                    ratEl.classList.add('hidden');
+                    dashEl.classList.remove('hidden');
+                    tabDash.className = 'view-tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-lg bg-white text-emerald-700 shadow-sm border border-slate-200/70 transition-all';
+                    tabRat.className = 'view-tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+                    tabDash.setAttribute('aria-selected', 'true');
+                    tabRat.setAttribute('aria-selected', 'false');
+                    if (profitLineChart) profitLineChart.resize();
+                    if (donutChart) donutChart.resize();
+                }
+                saveState();
+            }
+
+            // Render Ration Editable Table (only called on structural changes: init, add, delete, preset, reset)
+            function renderRationTable() {
+                const tbody = document.getElementById('rationTableBody');
+                tbody.innerHTML = state.rationItems.map((item, idx) => `
+                    <tr data-row="${idx}" class="hover:bg-slate-50/70">
+                        <td class="py-2 px-3">
+                            <input type="text" data-idx="${idx}" data-field="name" value="${escapeHtml(item.name)}"
+                                class="w-full min-w-[150px] text-xs sm:text-sm font-semibold text-slate-800 bg-slate-50/80 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                        </td>
+                        <td class="py-2 px-2.5">
+                            <select data-idx="${idx}" data-field="group"
+                                class="w-full text-xs font-semibold text-slate-700 bg-slate-50/80 border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                                <option value="kaba" ${item.group === 'kaba' ? 'selected' : ''}>Kaba Yem</option>
+                                <option value="kesif" ${item.group === 'kesif' ? 'selected' : ''}>Kesif Yem</option>
+                                <option value="katki" ${item.group === 'katki' ? 'selected' : ''}>Mineral/Katkı</option>
+                            </select>
+                        </td>
+                        <td class="py-2 px-2.5 text-right">
+                            <input type="number" min="0" max="60" step="0.1" data-idx="${idx}" data-field="qty" value="${item.qty}"
+                                class="w-24 text-right text-xs sm:text-sm font-bold text-slate-900 bg-slate-50/80 border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                        </td>
+                        <td class="py-2 px-2.5 text-right">
+                            <input type="number" min="5" max="100" step="1" data-idx="${idx}" data-field="dm" value="${item.dm}"
+                                class="w-20 text-right text-xs sm:text-sm font-semibold text-slate-800 bg-slate-50/80 border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">
+                        </td>
+                        <td class="py-2 px-2.5 text-right">
+                            <input type="number" min="0" max="500" step="0.1" data-idx="${idx}" data-field="price" value="${item.price}"
+                                class="w-24 text-right text-xs sm:text-sm font-bold text-slate-900 bg-slate-50/80 border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500">
+                            <div data-calc="tonPrice" class="text-[10px] text-slate-400 mt-0.5">${fmtInt.format(Math.round(item.price * 1000))} ₺/ton</div>
+                        </td>
+                        <td data-calc="km" class="py-2 px-3 text-right font-bold text-indigo-800 bg-indigo-50/20">-</td>
+                        <td data-calc="cost" class="py-2 px-3 text-right font-extrabold text-amber-900 bg-amber-50/20">-</td>
+                        <td data-calc="share" class="py-2 px-2.5 text-right font-semibold text-slate-600">-</td>
+                        <td class="no-print py-2 px-2 text-center">
+                            <button type="button" data-del="${idx}" title="Satırı sil" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">
+                                <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                                </svg>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            // Update Ration KPIs, row computed cells, locks, and Stock Table
+            function updateRationUI(c) {
+                const r = c.ration;
+
+                // Sync toggles and dashboard input lock states
+                document.getElementById('chk_useRation_side').checked = !!state.useRationModule;
+                document.getElementById('chk_useRation_main').checked = !!state.useRationModule;
+
+                const tabBadge = document.getElementById('badge_rationTabState');
+                const headerHint = document.getElementById('lbl_rationHeaderHint');
+                const syncDesc = document.getElementById('lbl_rationSyncDesc');
+                const badgeKmt = document.getElementById('badge_kmtAuto');
+                const badgeFeed = document.getElementById('badge_feedAuto');
+
+                const numKmt = document.getElementById('num_kmt');
+                const rngKmt = document.getElementById('rng_kmt');
+                const numFeed = document.getElementById('num_feed');
+                const rngFeed = document.getElementById('rng_feed');
+
+                if (state.useRationModule) {
+                    tabBadge.textContent = 'Bağlı';
+                    tabBadge.className = 'ml-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+                    headerHint.textContent = `Aktif Rasyon Bağlı: ${fmt2.format(r.totalKm)} kg KMT · ${fmt2.format(r.totalCost)} ₺/gün · Kaba %${fmt1.format(r.foragePct)} / Kesif %${fmt1.format(r.concPct)}`;
+                    syncDesc.textContent = `Aktif — ${fmt2.format(r.totalKm)} kg KMT ve ${fmt2.format(r.totalCost)} ₺/gün otomatik aktarılıyor`;
+                    syncDesc.className = 'text-[10px] font-bold text-emerald-700';
+                    badgeKmt.classList.remove('hidden');
+                    badgeFeed.classList.remove('hidden');
+
+                    numKmt.disabled = true;
+                    rngKmt.disabled = true;
+                    numFeed.disabled = true;
+                    rngFeed.disabled = true;
+
+                    const dispKmt = Math.round(r.totalKm * 100) / 100;
+                    const dispFeed = Math.round(r.totalCost * 100) / 100;
+                    numKmt.value = dispKmt;
+                    rngKmt.value = Math.min(parseFloat(rngKmt.max), Math.max(parseFloat(rngKmt.min), dispKmt));
+                    numFeed.value = dispFeed;
+                    rngFeed.value = Math.min(parseFloat(rngFeed.max), Math.max(parseFloat(rngFeed.min), dispFeed));
+                } else {
+                    tabBadge.textContent = 'Manuel';
+                    tabBadge.className = 'ml-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-600';
+                    headerHint.textContent = 'Yem maliyeti ve KMT şu an manuel giriliyor — Rasyon sekmesinden otomatik bağlayabilirsiniz.';
+                    syncDesc.textContent = 'Şu an pasif (manuel yem girişi aktif)';
+                    syncDesc.className = 'text-[10px] font-semibold text-slate-500';
+                    badgeKmt.classList.add('hidden');
+                    badgeFeed.classList.add('hidden');
+
+                    numKmt.disabled = false;
+                    rngKmt.disabled = false;
+                    numFeed.disabled = false;
+                    rngFeed.disabled = false;
+                }
+
+                // 4 Ration KPI Cards
+                document.getElementById('rat_totalFresh').textContent = fmt1.format(r.totalFresh) + ' kg';
+                document.getElementById('rat_avgDm').textContent = `Ortalama Rasyon KM: %${fmt1.format(r.avgDmPct)}`;
+                document.getElementById('rat_totalKm').textContent = fmt2.format(r.totalKm) + ' kg';
+                document.getElementById('rat_costPerKm').textContent = `1 kg KMT Maliyeti: ${fmt2.format(r.costPerKm)} ₺`;
+                document.getElementById('rat_dailyCost').textContent = fmt2.format(r.totalCost) + ' ₺';
+                document.getElementById('rat_costPerFresh').textContent = `1 kg Yaş Rasyon: ${fmt2.format(r.costPerFresh)} ₺`;
+                document.getElementById('rat_forageRatio').textContent = `%${fmt1.format(r.foragePct)} / %${fmt1.format(r.concPct)}`;
+
+                const balBadge = document.getElementById('rat_balanceBadge');
+                const balAdvice = document.getElementById('rat_balanceAdvice');
+                if (r.forageKm + r.concKm === 0) {
+                    balBadge.textContent = 'Veri Yok';
+                    balBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
+                    balAdvice.textContent = 'Kaba veya kesif yem ekleyerek dengeyi analiz edin.';
+                    balAdvice.className = 'text-xs font-semibold text-slate-600 bg-slate-100 border border-slate-200 px-3 py-1 rounded-lg self-start sm:self-auto';
+                } else if (r.foragePct < 40) {
+                    balBadge.textContent = 'Asidoz Riski!';
+                    balBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700';
+                    balAdvice.textContent = 'Dikkat: Kesif yem oranı %60 üzerinde! Rumen asidozu ve süt yağı düşüşü riski yüksek.';
+                    balAdvice.className = 'text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 px-3 py-1 rounded-lg self-start sm:self-auto';
+                } else if (r.foragePct < 45) {
+                    balBadge.textContent = 'Sınırda';
+                    balBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700';
+                    balAdvice.textContent = 'Uyarı: Kaba yem oranı %45 sınırının altında; etkin lif (peNDF) ve tampon madde takibi önerilir.';
+                    balAdvice.className = 'text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1 rounded-lg self-start sm:self-auto';
+                } else if (r.foragePct <= 60) {
+                    balBadge.textContent = 'İdeal Denge';
+                    balBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+                    balAdvice.textContent = 'Rumen pH, süt yağı ve yüksek verim açısından ideal kaba/kesif dengesi.';
+                    balAdvice.className = 'text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-lg self-start sm:self-auto';
+                } else {
+                    balBadge.textContent = 'Yüksek Kaba';
+                    balBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700';
+                    balAdvice.textContent = 'Kaba yem ağırlıklı rasyon — yüksek verimli ineklerde enerji yoğunluğunu kontrol edin.';
+                    balAdvice.className = 'text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-lg self-start sm:self-auto';
+                }
+
+                // Stacked Kaba/Kesif Bar
+                const barForage = document.getElementById('rat_barForage');
+                const barConc = document.getElementById('rat_barConc');
+                barForage.style.width = r.foragePct + '%';
+                barForage.textContent = r.foragePct > 15 ? `Kaba %${fmt1.format(r.foragePct)}` : '';
+                barConc.style.width = r.concPct + '%';
+                barConc.textContent = r.concPct > 15 ? `Kesif %${fmt1.format(r.concPct)}` : '';
+
+                document.getElementById('rat_legForage').textContent = `${fmt2.format(r.forageKm)} kg (%${fmt1.format(r.foragePct)})`;
+                document.getElementById('rat_legConc').textContent = `${fmt2.format(r.concKm)} kg (%${fmt1.format(r.concPct)})`;
+                document.getElementById('rat_legAdd').textContent = `${fmt2.format(r.addKm)} kg (${fmt2.format(r.addCost)} ₺)`;
+
+                // Update per-row computed cells in Ration Table (without rebuilding inputs)
+                const tbody = document.getElementById('rationTableBody');
+                r.rows.forEach((row, idx) => {
+                    const tr = tbody.querySelector(`tr[data-row="${idx}"]`);
+                    if (!tr) return;
+                    const kmCell = tr.querySelector('[data-calc="km"]');
+                    const costCell = tr.querySelector('[data-calc="cost"]');
+                    const shareCell = tr.querySelector('[data-calc="share"]');
+                    const tonPriceEl = tr.querySelector('[data-calc="tonPrice"]');
+                    if (kmCell) kmCell.textContent = fmt2.format(row.kmKg) + ' kg';
+                    if (costCell) costCell.textContent = fmt2.format(row.dailyCost) + ' ₺';
+                    if (shareCell) shareCell.textContent = '%' + fmt1.format(row.costShare);
+                    if (tonPriceEl) tonPriceEl.textContent = fmtInt.format(Math.round(row.price * 1000)) + ' ₺/ton';
+                });
+
+                // Ration Table Footer
+                document.getElementById('rat_ftFresh').textContent = fmt1.format(r.totalFresh) + ' kg';
+                document.getElementById('rat_ftAvgDm').textContent = '%' + fmt1.format(r.avgDmPct);
+                document.getElementById('rat_ftAvgPrice').textContent = fmt2.format(r.costPerFresh) + ' ₺/kg';
+                document.getElementById('rat_ftKm').textContent = fmt2.format(r.totalKm) + ' kg';
+                document.getElementById('rat_ftCost').textContent = fmt2.format(r.totalCost) + ' ₺';
+
+                // Stock & Purchasing Table
+                document.getElementById('rat_stockHerdInfo').textContent = `${fmtInt.format(state.cows)} Sağmal İnek · 30 Gün / 365 Gün`;
+                const stockTbody = document.getElementById('stockTableBody');
+                stockTbody.innerHTML = r.rows.map(row => `
+                    <tr class="hover:bg-slate-50/70">
+                        <td class="py-2.5 px-4 font-semibold text-slate-800">${escapeHtml(row.name)}</td>
+                        <td class="py-2.5 px-3">
+                            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border ${groupBadgeClass(row.group)}">${groupLabel(row.group)}</span>
+                        </td>
+                        <td class="py-2.5 px-4 text-right font-bold text-amber-900 bg-amber-50/20">${fmt1.format(row.monthTon)} Ton</td>
+                        <td class="py-2.5 px-4 text-right font-semibold text-slate-800 bg-amber-50/20">${formatTL(row.monthCost)}</td>
+                        <td class="py-2.5 px-4 text-right font-bold text-emerald-800 bg-emerald-50/20">${fmt1.format(row.yearTon)} Ton</td>
+                        <td class="py-2.5 px-4 text-right font-semibold text-slate-900 bg-emerald-50/20">${formatTL(row.yearCost)}</td>
+                    </tr>
+                `).join('');
+
+                document.getElementById('stk_ftMonthTon').textContent = fmt1.format(r.totalMonthTon) + ' Ton';
+                document.getElementById('stk_ftMonthCost').textContent = formatTL(r.totalMonthCost);
+                document.getElementById('stk_ftYearTon').textContent = fmt1.format(r.totalYearTon) + ' Ton';
+                document.getElementById('stk_ftYearCost').textContent = formatTL(r.totalYearCost);
+            }
+
             // Update Print Summary Banner
             function updatePrintSummary(c) {
                 const now = new Date();
@@ -1464,15 +2059,25 @@
                     `<strong>Sağmal Sürü:</strong> ${fmtInt.format(state.cows)} Baş`,
                     `<strong>Günlük Verim:</strong> ${fmt1.format(c.gunlukSut_L)} L (${fmt2.format(c.gunlukSut_kg)} kg)`,
                     `<strong>Süt Kalitesi:</strong> %${fmt2.format(state.fat)} Y / %${fmt2.format(state.protein)} P`,
-                    `<strong>KMT:</strong> ${fmt1.format(state.kmt)} kg/gün`,
+                    `<strong>KMT:</strong> ${fmt2.format(c.effectiveKmt)} kg/gün ${state.useRationModule ? '(Rasyon)' : ''}`,
                     `<strong>USK Baz / Dizyem:</strong> ${fmt2.format(state.basePrice)} ₺ / ${fmt2.format(state.dizyem)} ₺`,
                     `<strong>Ek Prim + Destek:</strong> +${fmt2.format(state.extraPremium)} ₺ + ${fmt2.format(state.govSupport)} ₺`,
-                    `<strong>Sağmal Yem:</strong> ${fmtInt.format(state.feed)} ₺/gün`,
+                    `<strong>Sağmal Yem:</strong> ${fmt2.format(c.effectiveFeed)} ₺/gün`,
                     state.includeExtraModule
                         ? `<strong>Kuru İnek / Yan Gelir:</strong> ${fmtInt.format(state.dryCows)} Baş (${formatTL(c.aylikKuruYem)}) / +${formatTL(c.aylikYanGelir)}`
                         : `<strong>Kuru İnek & Yan Gelir:</strong> Pasif (Sadece Sağmal)`
                 ];
                 document.getElementById('print_paramsGrid').innerHTML = items.map(i => `<div>${i}</div>`).join('');
+
+                const prRat = document.getElementById('print_rationSummary');
+                if (state.useRationModule) {
+                    const r = c.ration;
+                    const ingStr = r.rows.map(x => `${escapeHtml(x.name)}: ${fmt1.format(x.qty)} kg`).join(' · ');
+                    prRat.classList.remove('hidden');
+                    prRat.innerHTML = `<strong>Aktif Rasyon (TMR ${fmt1.format(r.totalFresh)} kg | KMT ${fmt2.format(r.totalKm)} kg | Kaba %${fmt1.format(r.foragePct)} / Kesif %${fmt1.format(r.concPct)}):</strong> ${ingStr}`;
+                } else {
+                    prRat.classList.add('hidden');
+                }
             }
 
             // Update Dashboard UI
@@ -1574,7 +2179,7 @@
                 document.getElementById('band_ecmCost').textContent = fmt2.format(c.ecmCost) + ' ₺';
                 document.getElementById('band_monthlyEcmTon').textContent = fmt1.format(c.aylikTonECM) + ' Ton';
                 document.getElementById('kpi_kmtCost').textContent = fmt2.format(c.kmtCost) + ' ₺';
-                document.getElementById('band_kmtVal').textContent = fmt1.format(state.kmt) + ' kg/gün';
+                document.getElementById('band_kmtVal').textContent = fmt2.format(c.effectiveKmt) + ' kg/gün';
                 document.getElementById('kpi_fe').textContent = fmt2.format(c.fe);
 
                 const badgeFe = document.getElementById('badge_feStatus');
@@ -1731,7 +2336,8 @@
                 setStress('feedUp', c.stress.feedUp);
                 setStress('feedDown', c.stress.feedDown);
 
-                // 8. Print Summary
+                // 8. Ration UI & Print Summary
+                updateRationUI(c);
                 updatePrintSummary(c);
             }
 
@@ -1777,7 +2383,7 @@
                     ['Ortalama Süt Proteini', fmt2.format(state.protein), '%', '', ''],
                     ['Sjaunja (1990) ECM Katsayısı', fmt4.format(c.ecmKatsayi), '-', '', ''],
                     ['Günlük ECM / İnek', fmt2.format(c.gunlukECM), 'kg/inek', '', ''],
-                    ['Kuru Madde Tüketimi (KMT)', fmt1.format(state.kmt), 'kg/gün', '', ''],
+                    ['Kuru Madde Tüketimi (KMT)', fmt2.format(c.effectiveKmt), state.useRationModule ? 'kg/gün (Rasyondan)' : 'kg/gün (Manuel)', '', ''],
                     ['1 kg KMT Maliyeti', fmt2.format(c.kmtCost), '₺/kg', '', ''],
                     ['Yem Verimliliği (ECM / KMT)', fmt2.format(c.fe), '-', '', ''],
                     ['Aylık Ham Süt Üretimi', Math.round(c.aylikHamSut_L), 'L/ay', '', ''],
@@ -1816,7 +2422,18 @@
                     ['Satış Fiyatı +%10 Artarsa', Math.round(c.stress.priceUp.val), Math.round(c.stress.priceUp.diff), '', ''],
                     ['Satış Fiyatı -%10 Düşerse', Math.round(c.stress.priceDown.val), Math.round(c.stress.priceDown.diff), '', ''],
                     ['Yem Maliyeti +%10 Artarsa', Math.round(c.stress.feedUp.val), Math.round(c.stress.feedUp.diff), '', ''],
-                    ['Yem Maliyeti -%10 Düşerse', Math.round(c.stress.feedDown.val), Math.round(c.stress.feedDown.diff), '', '']
+                    ['Yem Maliyeti -%10 Düşerse', Math.round(c.stress.feedDown.val), Math.round(c.stress.feedDown.diff), '', ''],
+                    [],
+                    ['6. RASYON & HAMMADDE PLANI', state.useRationModule ? 'Maliyete Bağlı' : 'Bağımsız Şablon', `Kaba: %${fmt1.format(c.ration.foragePct)}`, `Kesif: %${fmt1.format(c.ration.concPct)}`, `KMT: ${fmt2.format(c.ration.totalKm)} kg`],
+                    ['Hammadde', 'Grup', 'Günlük Yaş (kg) | KM (%)', 'Birim Fiyat (₺/kg) | Günlük (₺)', 'Aylık (Ton) | Yıllık (Ton)'],
+                    ...c.ration.rows.map(x => [
+                        x.name,
+                        groupLabel(x.group),
+                        `${fmt1.format(x.qty)} kg | %${fmt1.format(x.dm)} (${fmt2.format(x.kmKg)} kg KM)`,
+                        `${fmt2.format(x.price)} ₺/kg | ${fmt2.format(x.dailyCost)} ₺/gün`,
+                        `${fmt1.format(x.monthTon)} Ton/ay | ${fmt1.format(x.yearTon)} Ton/yıl`
+                    ]),
+                    ['TOPLAM RASYON', `${state.cows} Sağmal`, `${fmt1.format(c.ration.totalFresh)} kg Yaş | ${fmt2.format(c.ration.totalKm)} kg KM`, `${fmt2.format(c.ration.totalCost)} ₺/gün`, `${fmt1.format(c.ration.totalMonthTon)} Ton/ay | ${fmt1.format(c.ration.totalYearTon)} Ton/yıl`]
                 ];
 
                 const csvContent = '\uFEFF' + rows.map(r => r.map(esc).join(';')).join('\r\n');
@@ -1913,26 +2530,119 @@
                     });
                 });
 
+                // View Tab Switching
+                document.querySelectorAll('.view-tab-btn').forEach(btn => {
+                    btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+                });
+
+                // Quick Jump to Ration Tab from Left Sidebar
+                document.getElementById('btn_goRation').addEventListener('click', () => {
+                    setActiveTab('ration');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+
+                // Toggle Ration Auto-Link (synced across both switches)
+                const handleRationToggle = (checked) => {
+                    state.useRationModule = !!checked;
+                    if (!state.useRationModule) {
+                        syncInputsFromState();
+                    }
+                    updateUI();
+                    showToast(state.useRationModule
+                        ? 'Rasyon tablosu KMT ve yem maliyetine bağlandı.'
+                        : 'Manuel yem maliyeti ve KMT girişine dönüldü.');
+                };
+                document.getElementById('chk_useRation_side').addEventListener('change', e => handleRationToggle(e.target.checked));
+                document.getElementById('chk_useRation_main').addEventListener('change', e => handleRationToggle(e.target.checked));
+
+                // Ration Presets
+                document.querySelectorAll('.ration-preset-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const preset = RATION_PRESETS[btn.dataset.rationPreset];
+                        if (!preset) return;
+                        state.rationItems = cloneRationItems(preset);
+                        state.useRationModule = true;
+                        renderRationTable();
+                        updateUI();
+                        showToast('Hazır rasyon şablonu yüklendi ve maliyete bağlandı.');
+                    });
+                });
+
+                // Add New Ration Ingredient
+                document.getElementById('btn_addRationItem').addEventListener('click', () => {
+                    state.rationItems.push({ name: 'Yeni Hammadde', group: 'kesif', qty: 1.0, dm: 88, price: 12.00 });
+                    renderRationTable();
+                    updateUI();
+                    showToast('Yeni hammadde satırı eklendi.');
+                });
+
+                // Delegated Live Edits & Delete on Ration Table
+                const rationTbody = document.getElementById('rationTableBody');
+                const handleRationFieldChange = (e) => {
+                    const target = e.target;
+                    const idxAttr = target.dataset.idx;
+                    const field = target.dataset.field;
+                    if (idxAttr === undefined || !field) return;
+                    const idx = parseInt(idxAttr, 10);
+                    if (Number.isNaN(idx) || !state.rationItems[idx]) return;
+
+                    if (field === 'name' || field === 'group') {
+                        state.rationItems[idx][field] = target.value;
+                    } else {
+                        const val = parseFloat(target.value);
+                        if (Number.isNaN(val)) return;
+                        if (field === 'dm') state.rationItems[idx].dm = Math.min(100, Math.max(0, val));
+                        else state.rationItems[idx][field] = Math.max(0, val);
+                    }
+                    updateUI();
+                };
+                rationTbody.addEventListener('input', handleRationFieldChange);
+                rationTbody.addEventListener('change', handleRationFieldChange);
+                rationTbody.addEventListener('click', (e) => {
+                    const btn = e.target.closest('[data-del]');
+                    if (!btn) return;
+                    if (state.rationItems.length <= 1) {
+                        showToast('Rasyonda en az 1 hammadde kalmalıdır.');
+                        return;
+                    }
+                    const idx = parseInt(btn.dataset.del, 10);
+                    if (Number.isNaN(idx)) return;
+                    state.rationItems.splice(idx, 1);
+                    renderRationTable();
+                    updateUI();
+                    showToast('Hammadde satırı silindi.');
+                });
+
                 // Breed Profile Buttons
                 document.querySelectorAll('.breed-btn').forEach(btn => {
                     btn.addEventListener('click', () => {
                         const b = BREED_PRESETS[btn.dataset.breed];
                         if (!b) return;
-                        Object.assign(state, b);
+                        state.yieldLiters = b.yieldLiters;
+                        state.fat = b.fat;
+                        state.protein = b.protein;
+                        if (!state.useRationModule) {
+                            state.kmt = b.kmt;
+                            state.feed = b.feed;
+                        }
                         state.activeBreed = btn.dataset.breed;
                         syncInputsFromState();
                         updateUI();
-                        showToast('Irk & süt kalite profili uygulandı.');
+                        showToast(state.useRationModule
+                            ? 'Irk profili uygulandı (yem & KMT aktif rasyondan geliyor).'
+                            : 'Irk & süt kalite profili uygulandı.');
                     });
                 });
 
                 // Reset Button
                 document.getElementById('btnReset').addEventListener('click', () => {
-                    state = { ...DEFAULT_STATE };
+                    state = createDefaultState();
                     try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+                    renderRationTable();
                     syncInputsFromState();
+                    setActiveTab('dashboard');
                     updateUI();
-                    showToast('Tüm parametreler varsayılana sıfırlandı.');
+                    showToast('Tüm parametreler ve rasyon varsayılana sıfırlandı.');
                 });
 
                 // CSV Export Button
@@ -1955,10 +2665,18 @@
                         `- Günlük Verim: ${fmt1.format(c.gunlukSut_L)} L = ${fmt2.format(c.gunlukSut_kg)} kg (Özgül ağırlık: 1,03 kg/L)`,
                         `- Süt Kalitesi: %${fmt2.format(state.fat)} Yağ / %${fmt2.format(state.protein)} Protein`,
                         `- ECM Katsayısı: ${fmt4.format(c.ecmKatsayi)} | Günlük ECM: ${fmt2.format(c.gunlukECM)} kg/inek`,
-                        `- Kuru Madde Tüketimi (KMT): ${fmt1.format(state.kmt)} kg/gün (1 kg KMT: ${fmt2.format(c.kmtCost)} ₺)`,
+                        `- Kuru Madde Tüketimi (KMT): ${fmt2.format(c.effectiveKmt)} kg/gün (1 kg KMT: ${fmt2.format(c.kmtCost)} ₺)${state.useRationModule ? ' [Rasyondan]' : ''}`,
                         `- Yem Verimliliği (ECM / KMT): ${fmt2.format(c.fe)}`,
                         `- Birim Üretim Maliyeti: 1 L Ham = ${fmt2.format(c.rawCost)} ₺ | 1 kg ECM = ${fmt2.format(c.ecmCost)} ₺`
                     ];
+
+                    if (state.useRationModule) {
+                        const r = c.ration;
+                        lines.push(
+                            `- Aktif Rasyon (TMR): ${fmt1.format(r.totalFresh)} kg Yaş | Kaba %${fmt1.format(r.foragePct)} / Kesif %${fmt1.format(r.concPct)} | ${fmt2.format(r.totalCost)} ₺/gün`,
+                            `- Aylık Sürü Hammadde İhtiyacı: ${fmt1.format(r.totalMonthTon)} Ton (${formatTL(r.totalMonthCost)})`
+                        );
+                    }
 
                     if (state.includeExtraModule) {
                         lines.push(
@@ -1993,8 +2711,10 @@
             document.addEventListener('DOMContentLoaded', () => {
                 loadState();
                 initCharts();
+                renderRationTable();
                 bindEvents();
                 syncInputsFromState();
+                setActiveTab(state.activeTab);
                 updateUI();
             });
         })();
