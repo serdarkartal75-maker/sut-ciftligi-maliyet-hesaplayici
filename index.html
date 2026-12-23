@@ -230,6 +230,13 @@
                         Rasyon & Hammadde Planlama
                         <span id="badge_rationTabState" class="ml-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-600">Manuel</span>
                     </button>
+                    <button id="tab_vet" type="button" data-tab="vet" role="tab" aria-selected="false" class="view-tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                        </svg>
+                        Koruyucu Hekimlik
+                        <span id="badge_vetTabState" class="ml-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-teal-100 text-teal-700">Bağlı</span>
+                    </button>
                 </div>
                 <span id="lbl_rationHeaderHint" class="text-[11px] text-slate-500 hidden md:inline">
                     Yem maliyeti ve KMT şu an manuel giriliyor — Rasyon sekmesinden otomatik bağlayabilirsiniz.
@@ -526,16 +533,28 @@
                             <input id="rng_energy" type="range" min="20000" max="1500000" step="10000" value="280000" class="amber-slider">
                         </div>
 
-                        <!-- Aylık Veteriner & Sağlık -->
-                        <div>
-                            <div class="flex items-center justify-between gap-2 mb-1">
-                                <label for="num_vet" class="text-xs font-semibold text-slate-700">Veteriner, Sağlık & Tohumlama</label>
+                        <!-- Aylık Veteriner, Koruyucu Hekimlik & Tohumlama -->
+                        <div class="rounded-xl bg-teal-50/40 border border-teal-200/80 p-3 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                                    <input id="chk_useVetProtocol_side" type="checkbox" checked class="sr-only peer">
+                                    <div class="w-8 h-4 bg-slate-300 rounded-full peer peer-checked:bg-teal-600 relative transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:after:translate-x-4"></div>
+                                    <span class="text-[11px] font-bold text-teal-900">Koruyucu Protokolden Hesapla</span>
+                                </label>
+                                <button id="btn_goVet" type="button" class="text-[11px] font-bold text-teal-700 hover:text-teal-900 underline underline-offset-2">Protokole Git →</button>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-1.5">
+                                    <label for="num_vet" class="text-xs font-semibold text-slate-700">Veteriner, Sağlık & Tohumlama</label>
+                                    <span id="badge_vetAuto" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-teal-100 text-teal-700">Protokolden</span>
+                                </div>
                                 <div class="flex items-center gap-1">
-                                    <input id="num_vet" type="number" min="20000" max="1500000" step="10000" value="240000" class="w-28 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500">
+                                    <input id="num_vet" type="number" min="20000" max="3000000" step="10000" value="240000" class="w-28 text-right text-sm font-bold text-slate-900 bg-white border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 disabled:bg-teal-50/80 disabled:text-teal-900 disabled:border-teal-200">
                                     <span class="text-xs text-slate-500 w-11">₺/ay</span>
                                 </div>
                             </div>
                             <input id="rng_vet" type="range" min="20000" max="1500000" step="10000" value="240000" class="amber-slider">
+                            <div id="lbl_vetBreakdown" class="text-[10px] text-teal-900/90 leading-snug">Koruyucu: 269.063 ₺ + Üreme & Tedavi: 125.000 ₺/ay</div>
                         </div>
 
                         <!-- Aylık Diğer Sabit/Değişken Giderler -->
@@ -677,9 +696,9 @@
                             </div>
                         </div>
 
-                        <!-- D) 3 Ayrı Yan Gelir Kalemi -->
+                        <!-- D) 4 Ayrı Yan Gelir Kalemi (ARİ & AB Destek Dahil) -->
                         <div class="pt-2 border-t border-slate-200/80 space-y-3">
-                            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Aylık Yan Gelir Dağılımı (3 Kalem)</div>
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Aylık Yan Gelir Dağılımı (4 Kalem)</div>
 
                             <!-- 1. Gebe Düve Satış Geliri -->
                             <div id="wrap_incPregHeifer" class="transition-opacity">
@@ -716,6 +735,36 @@
                                 </div>
                                 <input id="rng_cullCowIncome" type="range" min="0" max="1000000" step="10000" value="150000" class="purple-slider">
                             </div>
+
+                            <!-- 4. 2026 Buzağı Devlet Desteği (ARİ & AB Onaylı) -->
+                            <div id="wrap_incCalfSupport" class="rounded-xl border border-emerald-200/90 bg-emerald-50/50 p-3 space-y-2 transition-opacity">
+                                <div class="flex items-center justify-between gap-2">
+                                    <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                                        <input id="chk_calfSupportEnabled" type="checkbox" checked class="w-4 h-4 rounded accent-emerald-600">
+                                        <span class="text-xs font-bold text-emerald-950">4. Buzağı Desteği (ARİ + AB)</span>
+                                    </label>
+                                    <span id="lbl_calfSupportMonthly" class="text-xs font-extrabold text-emerald-700">+269.500 ₺/ay</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-1.5 text-[10px]">
+                                    <div class="bg-white rounded-lg border border-emerald-100 px-2 py-1 flex items-center justify-between">
+                                        <span class="text-slate-600">Dişi %</span>
+                                        <input id="num_supFemalePct" type="number" min="0" max="100" step="5" value="50" class="w-12 text-right font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded px-1 py-0.5">
+                                    </div>
+                                    <div class="bg-white rounded-lg border border-emerald-100 px-2 py-1 flex items-center justify-between">
+                                        <span class="text-slate-600">Temel ₺</span>
+                                        <input id="num_supBase" type="number" min="0" max="50000" step="250" value="2000" class="w-14 text-right font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded px-1 py-0.5">
+                                    </div>
+                                    <div class="bg-white rounded-lg border border-emerald-100 px-2 py-1 flex items-center justify-between">
+                                        <span class="text-slate-600">ARİ Dişi ₺</span>
+                                        <input id="num_supAri" type="number" min="0" max="50000" step="500" value="8000" class="w-14 text-right font-bold text-emerald-800 bg-emerald-50/50 border border-emerald-200 rounded px-1 py-0.5">
+                                    </div>
+                                    <div class="bg-white rounded-lg border border-emerald-100 px-2 py-1 flex items-center justify-between">
+                                        <span class="text-slate-600">AB Dişi ₺</span>
+                                        <input id="num_supEu" type="number" min="0" max="50000" step="200" value="1200" class="w-14 text-right font-bold text-emerald-800 bg-emerald-50/50 border border-emerald-200 rounded px-1 py-0.5">
+                                    </div>
+                                </div>
+                                <div id="lbl_calfSupportDetail" class="text-[10px] text-emerald-900/85 leading-snug">490 canlı buzağı/yıl (245 dişi × 11.200 ₺ + 245 erkek × 2.000 ₺)</div>
+                            </div>
                         </div>
 
                         <!-- Modül Net Etki Özeti -->
@@ -729,12 +778,12 @@
                                 <span id="lbl_calfLossSummary" class="font-bold text-rose-700">-20.833 ₺</span>
                             </div>
                             <div class="flex items-center justify-between">
-                                <span class="text-purple-900">Aylık Toplam Yan Gelir (3 Kalem):</span>
-                                <span id="lbl_sideIncomeMonthly" class="font-bold text-emerald-700">+430.000 ₺</span>
+                                <span class="text-purple-900">Aylık Toplam Yan Gelir (4 Kalem):</span>
+                                <span id="lbl_sideIncomeMonthly" class="font-bold text-emerald-700">+699.500 ₺</span>
                             </div>
                             <div class="flex items-center justify-between pt-1 border-t border-purple-200/70">
                                 <span class="font-bold text-purple-950">Net Kâra Katkı:</span>
-                                <span id="lbl_extraModuleNet" class="font-extrabold text-purple-800">-865.833 ₺</span>
+                                <span id="lbl_extraModuleNet" class="font-extrabold text-purple-800">-596.333 ₺</span>
                             </div>
                         </div>
                     </div>
@@ -1627,6 +1676,150 @@
                 </div>
             </section>
         </div>
+
+        <!-- TAB 3: KORUYUCU HEKİMLİK & ZORUNLU PROTOKOLLER (ARİ + AB ONAYLI İŞLETME) -->
+        <div id="view_vet" class="hidden space-y-6">
+            <!-- Top Control Banner -->
+            <section class="bg-gradient-to-r from-teal-50 via-white to-emerald-50/70 rounded-2xl border border-teal-200/90 p-5 shadow-sm space-y-4">
+                <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Koruyucu Hekimlik & Zorunlu Protokoller (ARİ + AB Onaylı Standart)</h2>
+                        <p class="text-xs text-slate-600 mt-0.5">Hastalıktan ari ve AB onaylı süt işletmesi standartlarına göre hayvan grubu bazlı aşı, test, biyogüvenlik ve üreme/tedavi bütçe motoru. Tüm birim tutarlar düzenlenebilir.</p>
+                    </div>
+                    <label class="no-print inline-flex items-center gap-2.5 cursor-pointer select-none bg-white border-2 border-teal-300 rounded-xl px-3.5 py-2 shadow-sm shrink-0">
+                        <input id="chk_useVetProtocol_main" type="checkbox" checked class="sr-only peer">
+                        <div class="w-9 h-5 bg-slate-300 rounded-full peer peer-checked:bg-teal-600 relative transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+                        <div>
+                            <div class="text-xs font-extrabold text-slate-900">4. Karta Otomatik Bağla</div>
+                            <div id="lbl_vetSyncDesc" class="text-[10px] font-bold text-teal-700">Aktif · Protokolden otomatik çekiliyor</div>
+                        </div>
+                    </label>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-teal-200/60 text-xs">
+                    <div class="bg-white rounded-xl border border-teal-200/80 p-3">
+                        <label for="sel_vetProgram" class="block text-[11px] font-bold text-teal-900 mb-1">Koruyucu Program Seviyesi</label>
+                        <select id="sel_vetProgram" class="w-full text-xs font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-500/30">
+                            <option value="basic">Temel Program (6.150 ₺ + Rezerv)</option>
+                            <option value="extended">Genişletilmiş (+STARTVAC +Cryptium)</option>
+                        </select>
+                    </div>
+                    <div class="bg-white rounded-xl border border-slate-200/90 p-3">
+                        <label for="num_vetReservePct" class="block text-[11px] font-bold text-slate-600 mb-1">Stok, Fire & Fiyat Rezervi (%)</label>
+                        <div class="flex items-center gap-1.5">
+                            <input id="num_vetReservePct" type="number" min="0" max="25" step="0.5" value="5" class="w-full text-right text-sm font-extrabold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1">
+                            <span class="text-xs font-bold text-slate-500">%</span>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl border border-indigo-200/80 p-3">
+                        <label for="num_vetReproAnnual" class="block text-[11px] font-bold text-indigo-900 mb-1">Sperma & Tohumlama (₺/inek/yıl)</label>
+                        <div class="flex items-center gap-1.5">
+                            <input id="num_vetReproAnnual" type="number" min="0" max="20000" step="100" value="1800" class="w-full text-right text-sm font-extrabold text-indigo-900 bg-indigo-50/40 border border-indigo-200 rounded-lg px-2 py-1">
+                            <span class="text-[11px] font-bold text-slate-500">₺/yıl</span>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl border border-amber-200/80 p-3">
+                        <label for="num_vetClinicAnnual" class="block text-[11px] font-bold text-amber-900 mb-1">Klinik Tedavi & İlaç (₺/inek/yıl)</label>
+                        <div class="flex items-center gap-1.5">
+                            <input id="num_vetClinicAnnual" type="number" min="0" max="20000" step="100" value="1200" class="w-full text-right text-sm font-extrabold text-amber-900 bg-amber-50/40 border border-amber-200 rounded-lg px-2 py-1">
+                            <span class="text-[11px] font-bold text-slate-500">₺/yıl</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4 Preventive Medicine KPI Cards -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl border border-teal-200/90 p-4 shadow-sm">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Erişkin İnek (Yıllık)</span>
+                        <span id="vet_progPill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">Temel</span>
+                    </div>
+                    <div id="vet_cowAnnual" class="text-xl font-extrabold text-teal-900 mt-2">6.457,50 ₺</div>
+                    <div id="vet_cowMonthlySub" class="text-[11px] text-slate-500 mt-1">Aylık pay: 538,13 ₺/inek · Rezerv dahil</div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-sky-200/90 p-4 shadow-sm">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">İlk Doğuma Kadar (0–24 Ay)</span>
+                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">Dişi Damızlık</span>
+                    </div>
+                    <div id="vet_heiferTotal" class="text-xl font-extrabold text-sky-900 mt-2">8.372,29 ₺</div>
+                    <div id="vet_heiferDetail" class="text-[11px] text-slate-500 mt-1">Doğrudan: 5.773,61 ₺ + ARİ/Biyogüvenlik + %5</div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-amber-200/90 p-4 shadow-sm">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Aylık Koruyucu Hekimlik</span>
+                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">Aktif Sürü</span>
+                    </div>
+                    <div id="vet_monthlyProtocol" class="text-xl font-extrabold text-amber-900 mt-2">269.063 ₺</div>
+                    <div id="vet_monthlyProtocolSub" class="text-[11px] text-slate-500 mt-1">Erişkin + aktif genç hayvan protokolü</div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-emerald-200/90 p-4 shadow-sm">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Toplam Veteriner & Üreme</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">4. Kart Bütçesi</span>
+                    </div>
+                    <div id="vet_monthlyGrandTotal" class="text-xl font-extrabold text-emerald-800 mt-2">394.063 ₺/ay</div>
+                    <div id="vet_monthlyGrandSub" class="text-[11px] text-slate-500 mt-1">Koruyucu + Sperma/Tohumlama + Klinik Tedavi</div>
+                </div>
+            </section>
+
+            <!-- Summary Matrix Across Animal Groups -->
+            <section class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+                    <div>
+                        <h3 class="text-sm sm:text-base font-extrabold text-slate-900">1. Sürü Grubu Bazlı Koruyucu Hekimlik & Sağlık Maliyeti Özeti</h3>
+                        <p class="text-xs text-slate-500">Sağmal sayısı veya 5. karttaki Buzağı/Düve anahtarları değiştiğinde ilgili dönem maliyetleri otomatik güncellenir.</p>
+                    </div>
+                    <span id="vet_supportBannerVal" class="text-xs font-extrabold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-lg self-start sm:self-auto">
+                        ARİ + AB Buzağı Desteği: +269.500 ₺/ay
+                    </span>
+                </div>
+                <div class="overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="w-full text-left border-collapse min-w-[740px]">
+                        <thead>
+                            <tr class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-600 border-b border-slate-200">
+                                <th class="py-2.5 px-4">Protokol / Bütçe Kalemi</th>
+                                <th class="py-2.5 px-3">Dönem / Kapsam</th>
+                                <th class="py-2.5 px-3 text-right">Birim (₺/baş)</th>
+                                <th class="py-2.5 px-3 text-right">Aktif Sürü</th>
+                                <th class="py-2.5 px-4 text-right bg-teal-50/40 text-teal-900">Aylık Tutar (₺)</th>
+                                <th class="py-2.5 px-3 text-center">Ana Hesapta</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vetSummaryBody" class="divide-y divide-slate-100 text-xs"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Editable Itemized Protocol Cards -->
+            <section class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm space-y-4">
+                <div>
+                    <h3 class="text-sm sm:text-base font-extrabold text-slate-900">2. Düzenlenebilir Aşı, Test & Koruyucu Hekimlik Kalemleri</h3>
+                    <p class="text-xs text-slate-500">Herhangi bir aşı, ELISA testi, tırnak bakımı veya biyogüvenlik tutarını değiştirdiğinizde yıllık toplam, %5 rezerv ve 4. kart bütçesi anında yenilenir. Şap ve Brusella resmî desteklidir.</p>
+                </div>
+                <div id="vetItemsContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+            </section>
+
+            <!-- ARİ / AB Support & Excluded Scope Info Card -->
+            <section class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+                <div class="bg-emerald-50/60 rounded-2xl border border-emerald-200 p-4 space-y-1.5">
+                    <h4 class="font-extrabold text-emerald-950">2026 Devlet Destekleri (ARİ + AB Onaylı İşletme Geliri)</h4>
+                    <p id="vet_supportBannerSub" class="text-emerald-900/90 leading-relaxed">
+                        Temel Buzağı (2.000 ₺) + ARİ Dişi İlave (8.000 ₺) + AB Onaylı Dişi İlave (1.200 ₺) = Dişi buzağı başına 11.200 ₺. Bu destek doğrudan veteriner giderinden düşülmez; 5. kartta 4. yan gelir kalemi olarak ayrı kaydedilir.
+                    </p>
+                </div>
+                <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 space-y-1.5">
+                    <h4 class="font-extrabold text-slate-900">Protokol Kapsam Notu (Çift Sayım Önleme)</h4>
+                    <p class="text-slate-600 leading-relaxed">
+                        Koruyucu hekimlik kalemleri; veteriner maaşlarını (İşçilik), rasyon premikslerini (Rasyon), süt sağım robotu temizlik/altlık giderlerini (Diğer) ve ilk kurulum/karantina testlerini kapsamaz. Sperma/tohumlama ve klinik tedavi bütçesi üstteki kutulardan ayrıca eklenir.
+                    </p>
+                </div>
+            </section>
+        </div>
     </main>
 
     <!-- TOAST NOTIFICATION -->
@@ -1971,6 +2164,87 @@
                 });
             }
 
+            // Koruyucu Hekimlik & Zorunlu Protokoller (ARİ + AB Onaylı İşletme Standardı)
+            const VET_SECTIONS = [
+                { key: 'adult_dry',         title: 'Erişkin — Kuru Dönem & Close-up',             scope: 'Erişkin İnek (Yıllık)',  badge: 'Erişkin',   color: 'purple' },
+                { key: 'adult_fresh',       title: 'Erişkin — Doğum & Fresh Dönemi (0–21 Gün)',   scope: 'Erişkin İnek (Yıllık)',  badge: 'Erişkin',   color: 'indigo' },
+                { key: 'adult_lact',        title: 'Erişkin — Laktasyon Yıllık Protokolü',        scope: 'Erişkin İnek (Yıllık)',  badge: 'Erişkin',   color: 'teal' },
+                { key: 'shared_reserves',   title: 'ARİ, AB Süt Kalite & Biyogüvenlik Rezervi',   scope: 'Tüm Sürü Ortak (Yıllık)',badge: 'Zorunlu',   color: 'emerald' },
+                { key: 'extended_vaccines', title: 'İlave Risk Bazlı Aşılar (Genişletilmiş)',     scope: 'Opsiyonel (Yıllık)',     badge: 'Genişlet.', color: 'amber' },
+                { key: 'calf_0_6',          title: 'Buzağı Dönemi (0–6 Ay) Protokolü',            scope: '0–6 Ay (Buzağı Başı)',   badge: 'Buzağı',    color: 'sky' },
+                { key: 'heifer_6_15',       title: 'Genç Düve Dönemi (6–15 Ay) Protokolü',        scope: '6–15 Ay (Düve Başı)',    badge: 'Düve',      color: 'cyan' },
+                { key: 'heifer_preg',       title: 'Gebe Düve Dönemi Protokolü',                  scope: 'Gebelik (Gebe Düve)',    badge: 'Gebe Düve', color: 'rose' }
+            ];
+
+            function buildDefaultVetItems() {
+                return {
+                    adult_dry: [
+                        { name: 'Rota+Corona+E.coli aşısı',                 cat: 'Aşı',      cost: 450 },
+                        { name: 'İç meme tıkacı (4 meme çeyreği)',          cat: 'Aşı Dışı', cost: 400 },
+                        { name: 'Kuruya çıkarma SCC/kültür kontrol rezervi',cat: 'Aşı Dışı', cost: 150 },
+                        { name: 'Close-up idrar pH ve metabolik tarama',    cat: 'Aşı Dışı', cost: 60 }
+                    ],
+                    adult_fresh: [
+                        { name: 'Oral kalsiyum bolusu rezervi (2×150×%40)', cat: 'Fresh',    cost: 120 },
+                        { name: 'BHB keton ölçümü (3 test × 70 ₺)',         cat: 'Fresh',    cost: 210 },
+                        { name: 'Propilen glikol risk bazlı rezerv (%20)',  cat: 'Fresh',    cost: 40 },
+                        { name: 'Doğum sonrası klinik kontrol ve sarflar',  cat: 'Fresh',    cost: 150 }
+                    ],
+                    adult_lact: [
+                        { name: 'IBR+BVD1/2+BRSV+PI3 yıllık rapel',         cat: 'Aşı',      cost: 400 },
+                        { name: 'Leptospira (2 doz)',                       cat: 'Aşı',      cost: 360 },
+                        { name: 'Clostridial yıllık rapel',                 cat: 'Aşı',      cost: 130 },
+                        { name: 'Fonksiyonel tırnak bakımı (2 × 350 ₺)',    cat: 'Aşı Dışı', cost: 700 },
+                        { name: 'Ayak banyosu yıllık sarf payı',            cat: 'Aşı Dışı', cost: 180 },
+                        { name: 'Meme başı hijyen ürünleri yıllık payı',    cat: 'Aşı Dışı', cost: 450 },
+                        { name: 'Bireysel SCC taraması (12 × 25 ₺)',        cat: 'Aşı Dışı', cost: 300 },
+                        { name: 'Risk bazlı iç ve dış parazit kontrolü',    cat: 'Aşı Dışı', cost: 200 },
+                        { name: 'Dışkı parazit analizleri',                 cat: 'Aşı Dışı', cost: 100 },
+                        { name: 'Gebelik kontrolleri',                      cat: 'Aşı Dışı', cost: 300 },
+                        { name: 'Mastitis kültür ve tarama rezervi',        cat: 'Aşı Dışı', cost: 150 }
+                    ],
+                    shared_reserves: [
+                        { name: 'ARİ işletme resmî sağlık kontrol rezervi', cat: 'ARİ',      cost: 500 },
+                        { name: 'AB onaylı süt kalite kontrol rezervi',     cat: 'AB',       cost: 200 },
+                        { name: 'Biyogüvenlik ve çiftlik hijyeni rezervi',  cat: 'Hijyen',   cost: 600 }
+                    ],
+                    extended_vaccines: [
+                        { name: 'HIPRA STARTVAC mastitis (3 doz × 400 ₺)',  cat: 'Risk Aşı', cost: 1200 },
+                        { name: 'MSD Bovilis Cryptium yıllık rapel',        cat: 'Risk Aşı', cost: 500 }
+                    ],
+                    calf_0_6: [
+                        { name: 'İntranazal solunum aşısı',                 cat: 'Aşı',      cost: 350 },
+                        { name: 'Clostridial ilk doz + rapel (2 × 130 ₺)',  cat: 'Aşı',      cost: 260 },
+                        { name: 'IBR+BVD1/2+BRSV+PI3 ilk + rapel (2×400)',  cat: 'Aşı',      cost: 800 },
+                        { name: 'Göbek kordonu dezenfeksiyonu',             cat: 'Aşı Dışı', cost: 25 },
+                        { name: 'Kolostrum hazırlama ve hijyen sarfları',   cat: 'Aşı Dışı', cost: 50 },
+                        { name: 'Kolostrum Brix ölçümü ve kayıt',           cat: 'Aşı Dışı', cost: 50 },
+                        { name: 'Serum Brix / pasif bağışıklık kontrolü',   cat: 'Aşı Dışı', cost: 50 },
+                        { name: 'BVD-PI antijen ELISA testi (tüm buzağı)',  cat: 'Test',     cost: 1138.61 },
+                        { name: 'Risk bazlı parazit kontrolü',              cat: 'Aşı Dışı', cost: 100 },
+                        { name: 'Dışkı parazit analizi rezervi',            cat: 'Aşı Dışı', cost: 50 },
+                        { name: 'İshal hızlı teşhis testi rezervi',         cat: 'Test',     cost: 80 }
+                    ],
+                    heifer_6_15: [
+                        { name: 'IBR+BVD1/2+BRSV+PI3 rapel',                cat: 'Aşı',      cost: 400 },
+                        { name: 'Leptospira ilk doz + rapel (2 × 180 ₺)',   cat: 'Aşı',      cost: 360 },
+                        { name: 'Clostridial yıllık rapel',                 cat: 'Aşı',      cost: 130 },
+                        { name: 'İç ve dış parazit kontrol rezervi',        cat: 'Aşı Dışı', cost: 200 },
+                        { name: 'Dışkı parazit analizleri',                 cat: 'Aşı Dışı', cost: 100 },
+                        { name: 'Ayak ve tırnak kontrol/bakım rezervi',     cat: 'Aşı Dışı', cost: 150 },
+                        { name: 'Tohumlama öncesi üreme sağlığı muayenesi', cat: 'Aşı Dışı', cost: 200 }
+                    ],
+                    heifer_preg: [
+                        { name: 'Leptospira periyodik rapel',               cat: 'Aşı',      cost: 180 },
+                        { name: 'Rotavirus+Coronavirus+E.coli aşısı',       cat: 'Aşı',      cost: 450 },
+                        { name: 'Gebelik ve gebelik devamlılığı kontrolü',  cat: 'Aşı Dışı', cost: 300 },
+                        { name: 'Parazit analizleri',                       cat: 'Aşı Dışı', cost: 100 },
+                        { name: 'Risk bazlı parazit uygulamaları',          cat: 'Aşı Dışı', cost: 100 },
+                        { name: 'Ayak ve tırnak bakım rezervi',             cat: 'Aşı Dışı', cost: 150 }
+                    ]
+                };
+            }
+
             function createDefaultState() {
                 return {
                     cows: 500,
@@ -1998,6 +2272,13 @@
                     cullCowIncome: 150000,
                     calfLossRatePct: 2.0,
                     calfLossUnitCost: 25000,
+                    calfSupport: {
+                        enabled: true,
+                        femaleRatioPct: 50,
+                        basePerCalf: 2000,
+                        ariFemaleBonus: 8000,
+                        euFemaleBonus: 1200
+                    },
                     calfReplacer: {
                         enabled: true,
                         litres: 6.0,
@@ -2006,6 +2287,12 @@
                         bagPrice: 6270,
                         days: 60
                     },
+                    useVetProtocol: true,
+                    vetProgram: 'basic',
+                    vetReservePct: 5.0,
+                    vetReproAnnual: 1800,
+                    vetClinicAnnual: 1200,
+                    vetItems: buildDefaultVetItems(),
                     activeScale: 'growth',
                     activeBreed: 'holstein',
                     useRationModule: false,
@@ -2123,6 +2410,33 @@
                             }
                             return;
                         }
+                        if (k === 'calfSupport') {
+                            if (parsed.calfSupport && typeof parsed.calfSupport === 'object') {
+                                const cs = parsed.calfSupport;
+                                state.calfSupport = {
+                                    enabled: cs.enabled !== undefined ? !!cs.enabled : true,
+                                    femaleRatioPct: Math.min(100, Math.max(0, Number(cs.femaleRatioPct ?? 50))),
+                                    basePerCalf: Math.max(0, Number(cs.basePerCalf ?? 2000)),
+                                    ariFemaleBonus: Math.max(0, Number(cs.ariFemaleBonus ?? 8000)),
+                                    euFemaleBonus: Math.max(0, Number(cs.euFemaleBonus ?? 1200))
+                                };
+                            }
+                            return;
+                        }
+                        if (k === 'vetItems') {
+                            if (parsed.vetItems && typeof parsed.vetItems === 'object') {
+                                VET_SECTIONS.forEach(sec => {
+                                    if (Array.isArray(parsed.vetItems[sec.key]) && parsed.vetItems[sec.key].length > 0) {
+                                        state.vetItems[sec.key] = parsed.vetItems[sec.key].map(it => ({
+                                            name: String(it.name || 'Kalem'),
+                                            cat: String(it.cat || 'Aşı'),
+                                            cost: Math.max(0, Number(it.cost) || 0)
+                                        }));
+                                    }
+                                });
+                            }
+                            return;
+                        }
                         if (typeof parsed[k] === typeof DEFAULT_STATE[k]) {
                             if (typeof parsed[k] === 'number' && !Number.isFinite(parsed[k])) return;
                             state[k] = parsed[k];
@@ -2142,7 +2456,8 @@
                         if (cleaned.length > 0) state.groupRations.calf_0_2 = cleaned;
                     }
                     if (state.yieldUnit !== 'L' && state.yieldUnit !== 'kg') state.yieldUnit = 'L';
-                    if (state.activeTab !== 'dashboard' && state.activeTab !== 'ration') state.activeTab = 'dashboard';
+                    if (state.activeTab !== 'dashboard' && state.activeTab !== 'ration' && state.activeTab !== 'vet') state.activeTab = 'dashboard';
+                    if (state.vetProgram !== 'basic' && state.vetProgram !== 'extended') state.vetProgram = 'basic';
                     if (state.forageBasis !== 'own' && state.forageBasis !== 'buy') state.forageBasis = 'own';
                     if (!GROUP_META[state.selectedGroup]) state.selectedGroup = 'lact40';
                     if (state.activeLactGroup !== 'lact40' && state.activeLactGroup !== 'lact45') state.activeLactGroup = 'lact40';
@@ -2222,9 +2537,22 @@
                 document.getElementById('num_repBagPrice').value = state.calfReplacer.bagPrice;
                 document.getElementById('num_repDays').value = state.calfReplacer.days;
 
+                // Sync calf support & vet protocol inputs
+                document.getElementById('chk_calfSupportEnabled').checked = !!state.calfSupport.enabled;
+                document.getElementById('num_supFemalePct').value = state.calfSupport.femaleRatioPct;
+                document.getElementById('num_supBase').value = state.calfSupport.basePerCalf;
+                document.getElementById('num_supAri').value = state.calfSupport.ariFemaleBonus;
+                document.getElementById('num_supEu').value = state.calfSupport.euFemaleBonus;
+
+                document.getElementById('sel_vetProgram').value = state.vetProgram;
+                document.getElementById('num_vetReservePct').value = state.vetReservePct;
+                document.getElementById('num_vetReproAnnual').value = state.vetReproAnnual;
+                document.getElementById('num_vetClinicAnnual').value = state.vetClinicAnnual;
+
                 // Visually dim income streams tied to inactive animal groups
                 document.getElementById('wrap_incPregHeifer').classList.toggle('opacity-45', !state.includeHeiferGroup);
                 document.getElementById('wrap_incMaleCalf').classList.toggle('opacity-45', !state.includeCalfGroup);
+                document.getElementById('wrap_incCalfSupport').classList.toggle('opacity-45', !state.includeCalfGroup || !state.calfSupport.enabled);
 
                 if (state.includeExtraModule) {
                     body.classList.remove('opacity-50', 'pointer-events-none');
@@ -2393,8 +2721,85 @@
                 };
             }
 
-            // Core Scientific & Financial Engine (All 12 Herd Groups + Milk Replacer + Calf Loss + 3-Way Income)
+            // Koruyucu Hekimlik & Zorunlu Protokoller Hesaplayıcı (ARİ + AB Onaylı Standart)
+            function calcVetProtocol(s) {
+                const sumSec = (k) => (s.vetItems[k] || []).reduce((acc, it) => acc + Math.max(0, Number(it.cost) || 0), 0);
+                const secDry    = sumSec('adult_dry');
+                const secFresh  = sumSec('adult_fresh');
+                const secLact   = sumSec('adult_lact');
+                const secShared = sumSec('shared_reserves');
+                const secExt    = sumSec('extended_vaccines');
+                const secCalf06 = sumSec('calf_0_6');
+                const secH615   = sumSec('heifer_6_15');
+                const secHPreg  = sumSec('heifer_preg');
+
+                // Ortak rezervler (ARİ + Biyogüvenlik — AB süt kalite yalnız sağmallara)
+                const sharedList = s.vetItems.shared_reserves || [];
+                const ariCost = Math.max(0, Number(sharedList[0]?.cost) || 0);
+                const abCost  = Math.max(0, Number(sharedList[1]?.cost) || 0);
+                const bioCost = Math.max(0, Number(sharedList[2]?.cost) || 0);
+                const youngSharedAnnual = ariCost + bioCost; // 500 + 600 = 1.100 ₺/hayvan/yıl
+
+                const resMult = 1 + (Math.max(0, Number(s.vetReservePct) || 0) / 100);
+                const isExt = s.vetProgram === 'extended';
+
+                const adultBaseAnnual = secDry + secFresh + secLact + secShared;
+                const adultAnnualRaw = adultBaseAnnual + (isExt ? secExt : 0);
+                const adultAnnualWithRes = adultAnnualRaw * resMult;
+                const adultMonthlyPerCow = adultAnnualWithRes / 12;
+                const adultMonthlyTotal = adultMonthlyPerCow * s.cows;
+
+                // İlk doğuma kadar dişi damızlık (0–24 ay = 2 yıl)
+                const heiferDirect = secCalf06 + secH615 + secHPreg;
+                const heiferFirstCalvingRaw = heiferDirect + (2 * youngSharedAnnual);
+                const heiferFirstCalvingWithRes = heiferFirstCalvingRaw * resMult;
+
+                // Aktif genç hayvan sürülerinin aylık koruyucu maliyeti (5. karttaki aktif gruplara bağlı)
+                const calfHead = Math.max(0, Number(s.groupHerds.calf_0_2) || 0);
+                const youngHeiferHead =
+                    (Number(s.groupHerds.heifer_6_8) || 0) +
+                    (Number(s.groupHerds.heifer_8_12) || 0) +
+                    (Number(s.groupHerds.heifer_12_15) || 0);
+                const pregHeiferHead =
+                    (Number(s.groupHerds.heifer_15_plus) || 0) +
+                    (Number(s.groupHerds.pregnant) || 0);
+                const totalHeiferHead = HEIFER_KEYS.reduce((a, k) => a + Math.max(0, Number(s.groupHerds[k]) || 0), 0);
+
+                // Aylık akış bazlı (0-2 ay buzağı penceresi: /2, 6-15 ay genç düve: /9, gebe düve: /9 + aylık ARİ/biyogüvenlik)
+                const rawCalfProtoMonthly = ((calfHead / 2) * secCalf06 + calfHead * (youngSharedAnnual / 12)) * resMult;
+                const rawYoungHeiferMonthly = ((youngHeiferHead / 9) * secH615) * resMult;
+                const rawPregHeiferMonthly = ((pregHeiferHead / 9) * secHPreg) * resMult;
+                const rawHeiferSharedMonthly = (totalHeiferHead * (youngSharedAnnual / 12)) * resMult;
+                const rawHeiferProtoMonthly = rawYoungHeiferMonthly + rawPregHeiferMonthly + rawHeiferSharedMonthly;
+
+                const calfActive = !!(s.includeExtraModule && s.includeCalfGroup);
+                const heiferActive = !!(s.includeExtraModule && s.includeHeiferGroup);
+                const calfProtoMonthly = calfActive ? rawCalfProtoMonthly : 0;
+                const heiferProtoMonthly = heiferActive ? rawHeiferProtoMonthly : 0;
+
+                const totalProtocolMonthly = adultMonthlyTotal + calfProtoMonthly + heiferProtoMonthly;
+                const reproMonthly = (Math.max(0, Number(s.vetReproAnnual) || 0) / 12) * s.cows;
+                const clinicMonthly = (Math.max(0, Number(s.vetClinicAnnual) || 0) / 12) * s.cows;
+                const grandTotalMonthly = totalProtocolMonthly + reproMonthly + clinicMonthly;
+
+                return {
+                    secDry, secFresh, secLact, secShared, secExt, secCalf06, secH615, secHPreg,
+                    ariCost, abCost, bioCost, youngSharedAnnual, resMult, isExt,
+                    adultBaseAnnual, adultAnnualRaw, adultAnnualWithRes, adultMonthlyPerCow, adultMonthlyTotal,
+                    heiferDirect, heiferFirstCalvingRaw, heiferFirstCalvingWithRes,
+                    calfHead, youngHeiferHead, pregHeiferHead, totalHeiferHead,
+                    calfActive, heiferActive,
+                    rawCalfProtoMonthly, rawYoungHeiferMonthly, rawPregHeiferMonthly, rawHeiferSharedMonthly, rawHeiferProtoMonthly,
+                    calfProtoMonthly, heiferProtoMonthly, totalProtocolMonthly,
+                    reproMonthly, clinicMonthly, grandTotalMonthly
+                };
+            }
+
+            // Core Scientific & Financial Engine (All 12 Herd Groups + Milk Replacer + Calf Loss + 4-Way Income + Vet Protocol)
             function calculate(s) {
+                const vetCalc = calcVetProtocol(s);
+                const effectiveVet = s.useVetProtocol ? vetCalc.grandTotalMonthly : s.vet;
+
                 const groupCalcs = {};
                 GROUP_KEYS.forEach(gk => {
                     const hc = getGroupHeadcount(s, gk);
@@ -2433,21 +2838,34 @@
                 const rawCalfLossAnnual = annualLostCalves * Math.max(0, Number(s.calfLossUnitCost) || 0);
                 const rawCalfLossMonthly = rawCalfLossAnnual / 12;
 
-                // 3 Ayrı Yan Gelir Kalemi
-                const incPregHeifer = (s.includeExtraModule && s.includeHeiferGroup) ? s.pregnantHeiferIncome : 0;
-                const incMaleCalf   = (s.includeExtraModule && s.includeCalfGroup)   ? s.maleCalfIncome : 0;
-                const incCullCow    = s.includeExtraModule ? s.cullCowIncome : 0;
+                // 4. Yan Gelir: 2026 Buzağı Devlet Desteği (ARİ + AB Onaylı, canlı doğan buzağılar üzerinden)
+                const annualLiveCalves = Math.max(0, s.cows - annualLostCalves);
+                const cs = s.calfSupport || { enabled: true, femaleRatioPct: 50, basePerCalf: 2000, ariFemaleBonus: 8000, euFemaleBonus: 1200 };
+                const femRatio = Math.min(100, Math.max(0, Number(cs.femaleRatioPct) || 0)) / 100;
+                const annualFemaleCalves = annualLiveCalves * femRatio;
+                const annualMaleCalves = annualLiveCalves - annualFemaleCalves;
+                const femaleUnitSupport = Math.max(0, Number(cs.basePerCalf) || 0) + Math.max(0, Number(cs.ariFemaleBonus) || 0) + Math.max(0, Number(cs.euFemaleBonus) || 0);
+                const maleUnitSupport = Math.max(0, Number(cs.basePerCalf) || 0);
+                const rawCalfSupportAnnual = (annualFemaleCalves * femaleUnitSupport) + (annualMaleCalves * maleUnitSupport);
+                const rawCalfSupportMonthly = rawCalfSupportAnnual / 12;
+
+                // 4 Ayrı Yan Gelir Kalemi
+                const incPregHeifer  = (s.includeExtraModule && s.includeHeiferGroup) ? s.pregnantHeiferIncome : 0;
+                const incMaleCalf    = (s.includeExtraModule && s.includeCalfGroup)   ? s.maleCalfIncome : 0;
+                const incCullCow     = s.includeExtraModule ? s.cullCowIncome : 0;
+                const incCalfSupport = (s.includeExtraModule && s.includeCalfGroup && cs.enabled) ? rawCalfSupportMonthly : 0;
                 const previewSideIncomeMonthly =
                     (s.includeHeiferGroup ? s.pregnantHeiferIncome : 0) +
                     (s.includeCalfGroup ? s.maleCalfIncome : 0) +
-                    s.cullCowIncome;
+                    s.cullCowIncome +
+                    ((s.includeCalfGroup && cs.enabled) ? rawCalfSupportMonthly : 0);
 
                 const aylikKuruYem     = (s.includeExtraModule && s.includeDryGroup)    ? rawDryMonthly      : 0;
                 const aylikDuveYem     = (s.includeExtraModule && s.includeHeiferGroup) ? rawHeiferMonthly   : 0;
                 const aylikBuzagiYem   = (s.includeExtraModule && s.includeCalfGroup)   ? rawCalfMonthly     : 0;
                 const aylikBuzagiKaybi = (s.includeExtraModule && s.includeCalfGroup)   ? rawCalfLossMonthly : 0;
                 const aylikNonLactYem  = aylikKuruYem + aylikDuveYem + aylikBuzagiYem;
-                const aylikYanGelir    = incPregHeifer + incMaleCalf + incCullCow;
+                const aylikYanGelir    = incPregHeifer + incMaleCalf + incCullCow + incCalfSupport;
 
                 // 0. Litre <-> Kilogram Dönüşümü (Özgül Ağırlık = 1,03 kg/L)
                 const gunlukSut_L  = s.yieldLiters;
@@ -2477,7 +2895,7 @@
 
                 const aylikSagmalYem = s.cows * effectiveFeed * DAYS;
                 const aylikToplamYem = aylikSagmalYem + aylikNonLactYem;
-                const aylikSabitVeDiger = s.labor + s.energy + s.vet + s.other + aylikBuzagiKaybi;
+                const aylikSabitVeDiger = s.labor + s.energy + effectiveVet + s.other + aylikBuzagiKaybi;
                 const aylikToplamMaliyet = aylikToplamYem + aylikSabitVeDiger;
 
                 const rawCost = aylikHamSut_L > 0 ? aylikToplamMaliyet / aylikHamSut_L : 0;
@@ -2547,10 +2965,11 @@
                 const stockRows = [...stockMap.values()].sort((a, b) => b.monthCost - a.monthCost);
 
                 return {
-                    groupCalcs, lactRation, selectedRation, effectiveKmt, effectiveFeed, replacer,
+                    groupCalcs, lactRation, selectedRation, effectiveKmt, effectiveFeed, replacer, vetCalc, effectiveVet,
                     rawDryHead, rawDryMonthly, rawHeiferHead, rawHeiferMonthly, rawCalfHead, rawCalfMonthly,
                     annualLostCalves, rawCalfLossAnnual, rawCalfLossMonthly, previewSideIncomeMonthly,
-                    incPregHeifer, incMaleCalf, incCullCow,
+                    annualLiveCalves, annualFemaleCalves, annualMaleCalves, femaleUnitSupport, maleUnitSupport, rawCalfSupportAnnual, rawCalfSupportMonthly,
+                    incPregHeifer, incMaleCalf, incCullCow, incCalfSupport,
                     aylikSagmalYem, aylikKuruYem, aylikDuveYem, aylikBuzagiYem, aylikBuzagiKaybi, aylikNonLactYem, aylikToplamYem, aylikYanGelir,
                     gunlukSut_L, gunlukSut_kg, ecmKatsayi, gunlukECM,
                     dizyemFarki, extraTotal, fe, kmtCost,
@@ -2706,30 +3125,154 @@
             }
 
             function setActiveTab(tab) {
-                state.activeTab = tab === 'ration' ? 'ration' : 'dashboard';
-                const dashEl = document.getElementById('view_dashboard');
-                const ratEl = document.getElementById('view_ration');
-                const tabDash = document.getElementById('tab_dashboard');
-                const tabRat = document.getElementById('tab_ration');
+                state.activeTab = (tab === 'ration' || tab === 'vet') ? tab : 'dashboard';
+                const views = {
+                    dashboard: document.getElementById('view_dashboard'),
+                    ration:    document.getElementById('view_ration'),
+                    vet:       document.getElementById('view_vet')
+                };
+                const btns = {
+                    dashboard: document.getElementById('tab_dashboard'),
+                    ration:    document.getElementById('tab_ration'),
+                    vet:       document.getElementById('tab_vet')
+                };
+                const activeCls = 'view-tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-lg bg-white text-emerald-700 shadow-sm border border-slate-200/70 transition-all';
+                const idleCls   = 'view-tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all';
 
-                if (state.activeTab === 'ration') {
-                    dashEl.classList.add('hidden');
-                    ratEl.classList.remove('hidden');
-                    tabRat.className = 'view-tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-lg bg-white text-emerald-700 shadow-sm border border-slate-200/70 transition-all';
-                    tabDash.className = 'view-tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all';
-                    tabRat.setAttribute('aria-selected', 'true');
-                    tabDash.setAttribute('aria-selected', 'false');
-                } else {
-                    ratEl.classList.add('hidden');
-                    dashEl.classList.remove('hidden');
-                    tabDash.className = 'view-tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-lg bg-white text-emerald-700 shadow-sm border border-slate-200/70 transition-all';
-                    tabRat.className = 'view-tab-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all';
-                    tabDash.setAttribute('aria-selected', 'true');
-                    tabRat.setAttribute('aria-selected', 'false');
+                ['dashboard', 'ration', 'vet'].forEach(k => {
+                    const isAct = k === state.activeTab;
+                    views[k].classList.toggle('hidden', !isAct);
+                    btns[k].className = isAct ? activeCls : idleCls;
+                    btns[k].setAttribute('aria-selected', isAct ? 'true' : 'false');
+                });
+                if (state.activeTab === 'dashboard') {
                     if (profitLineChart) profitLineChart.resize();
                     if (donutChart) donutChart.resize();
                 }
                 saveState();
+            }
+
+            // Render Editable Preventive Medicine Protocol Cards
+            function renderVetItems() {
+                const wrap = document.getElementById('vetItemsContainer');
+                wrap.innerHTML = VET_SECTIONS.map(sec => {
+                    const items = state.vetItems[sec.key] || [];
+                    const isExtSec = sec.key === 'extended_vaccines';
+                    return `
+                    <div class="rounded-xl border border-slate-200 overflow-hidden flex flex-col ${isExtSec && state.vetProgram !== 'extended' ? 'opacity-65' : ''}">
+                        <div class="bg-slate-50 px-3.5 py-2.5 border-b border-slate-200 flex items-center justify-between gap-2">
+                            <div>
+                                <div class="text-xs font-extrabold text-slate-900">${escapeHtml(sec.title)}</div>
+                                <div class="text-[10px] text-slate-500">${escapeHtml(sec.scope)}</div>
+                            </div>
+                            <span data-vet-sectotal="${sec.key}" class="text-xs font-extrabold text-teal-800 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-md whitespace-nowrap">-</span>
+                        </div>
+                        <div class="divide-y divide-slate-100 text-xs flex-1 bg-white">
+                            ${items.map((it, idx) => `
+                                <div class="px-3.5 py-2 flex items-center justify-between gap-2 hover:bg-slate-50/70">
+                                    <div class="min-w-0">
+                                        <span class="text-slate-800 font-medium">${escapeHtml(it.name)}</span>
+                                        <span class="ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">${escapeHtml(it.cat)}</span>
+                                    </div>
+                                    <div class="flex items-center gap-1 shrink-0">
+                                        <input type="number" min="0" max="50000" step="10" data-vet-sec="${sec.key}" data-vet-idx="${idx}" value="${it.cost}"
+                                            class="w-24 text-right font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:bg-white focus:ring-2 focus:ring-teal-500/30">
+                                        <span class="text-[11px] text-slate-500">₺</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+
+            // Update Preventive Medicine Tab & Card 4 Automatic Sync
+            function updateVetUI(c) {
+                const v = c.vetCalc;
+                document.getElementById('chk_useVetProtocol_side').checked = !!state.useVetProtocol;
+                document.getElementById('chk_useVetProtocol_main').checked = !!state.useVetProtocol;
+
+                const tabBadge = document.getElementById('badge_vetTabState');
+                const badgeVet = document.getElementById('badge_vetAuto');
+                const syncDesc = document.getElementById('lbl_vetSyncDesc');
+                const breakdown = document.getElementById('lbl_vetBreakdown');
+                const numVet = document.getElementById('num_vet');
+                const rngVet = document.getElementById('rng_vet');
+
+                if (state.useVetProtocol) {
+                    tabBadge.textContent = 'Bağlı';
+                    tabBadge.className = 'ml-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-teal-100 text-teal-700';
+                    badgeVet.classList.remove('hidden');
+                    syncDesc.textContent = `Aktif (${v.isExt ? 'Genişletilmiş' : 'Temel'}) · ${formatTL(v.grandTotalMonthly)}/ay`;
+                    syncDesc.className = 'text-[10px] font-bold text-teal-700';
+                    numVet.disabled = true; rngVet.disabled = true;
+                    const roundedVet = Math.round(v.grandTotalMonthly);
+                    numVet.value = roundedVet;
+                    rngVet.value = Math.min(parseFloat(rngVet.max), Math.max(parseFloat(rngVet.min), roundedVet));
+                    breakdown.textContent = `Koruyucu: ${formatTL(v.totalProtocolMonthly)} (Erişkin ${formatTL(v.adultMonthlyTotal)}` +
+                        (v.calfProtoMonthly > 0 ? ` + Buzağı ${formatTL(v.calfProtoMonthly)}` : '') +
+                        (v.heiferProtoMonthly > 0 ? ` + Düve ${formatTL(v.heiferProtoMonthly)}` : '') +
+                        `) + Üreme & Tedavi: ${formatTL(v.reproMonthly + v.clinicMonthly)}/ay`;
+                } else {
+                    tabBadge.textContent = 'Manuel';
+                    tabBadge.className = 'ml-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-600';
+                    badgeVet.classList.add('hidden');
+                    syncDesc.textContent = 'Pasif (4. kart manuel bütçe)';
+                    syncDesc.className = 'text-[10px] font-semibold text-slate-500';
+                    numVet.disabled = false; rngVet.disabled = false;
+                    breakdown.textContent = `Manuel mod aktif · Protokol tahmini: ${formatTL(v.grandTotalMonthly)}/ay`;
+                }
+
+                // KPI Cards on Tab 3
+                document.getElementById('vet_progPill').textContent = v.isExt ? 'Genişletilmiş' : 'Temel';
+                document.getElementById('vet_cowAnnual').textContent = fmt2.format(v.adultAnnualWithRes) + ' ₺';
+                document.getElementById('vet_cowMonthlySub').textContent = `Aylık pay: ${fmt2.format(v.adultMonthlyPerCow)} ₺/inek · %${fmt1.format(state.vetReservePct)} rezerv dahil`;
+                document.getElementById('vet_heiferTotal').textContent = fmt2.format(v.heiferFirstCalvingWithRes) + ' ₺';
+                document.getElementById('vet_heiferDetail').textContent = `Doğrudan: ${fmt2.format(v.heiferDirect)} ₺ + 2 Yıl ARİ/Biyogüvenlik + %${fmt1.format(state.vetReservePct)}`;
+                document.getElementById('vet_monthlyProtocol').textContent = formatTL(v.totalProtocolMonthly);
+                document.getElementById('vet_monthlyProtocolSub').textContent = `Erişkin: ${formatTL(v.adultMonthlyTotal)} · Genç: ${formatTL(v.calfProtoMonthly + v.heiferProtoMonthly)}`;
+                document.getElementById('vet_monthlyGrandTotal').textContent = formatTL(v.grandTotalMonthly) + '/ay';
+                document.getElementById('vet_monthlyGrandSub').textContent = `Sperma/Tohumlama: ${formatTL(v.reproMonthly)} · Tedavi: ${formatTL(v.clinicMonthly)}`;
+
+                // Support banner on Tab 3
+                document.getElementById('vet_supportBannerVal').textContent = `ARİ + AB Buzağı Desteği: ${formatTL(c.rawCalfSupportMonthly, true)}/ay`;
+                document.getElementById('vet_supportBannerSub').textContent =
+                    `Temel (${fmtInt.format(state.calfSupport.basePerCalf)} ₺) + ARİ Dişi (${fmtInt.format(state.calfSupport.ariFemaleBonus)} ₺) + AB Dişi (${fmtInt.format(state.calfSupport.euFemaleBonus)} ₺) = Dişi buzağı başına ${fmtInt.format(c.femaleUnitSupport)} ₺. ` +
+                    `${fmt1.format(c.annualLiveCalves)} canlı buzağı/yıl ile yıllık ${formatTL(c.rawCalfSupportAnnual)} (${formatTL(c.rawCalfSupportMonthly)}/ay) ayrı gelir kaydedilir.`;
+
+                // Update section totals in editable cards
+                const secTotals = {
+                    adult_dry: v.secDry, adult_fresh: v.secFresh, adult_lact: v.secLact,
+                    shared_reserves: v.secShared, extended_vaccines: v.secExt,
+                    calf_0_6: v.secCalf06, heifer_6_15: v.secH615, heifer_preg: v.secHPreg
+                };
+                Object.entries(secTotals).forEach(([k, val]) => {
+                    const el = document.querySelector(`[data-vet-sectotal="${k}"]`);
+                    if (el) el.textContent = fmt2.format(val) + ' ₺';
+                });
+
+                // Summary Matrix Rows
+                const sumRows = [
+                    { name: 'Erişkin İnek Koruyucu (Kuru+Fresh+Lakt.+ARİ+AB+Biyo.)', scope: v.isExt ? 'Genişletilmiş (+STARTVAC+Cryptium)' : 'Temel Yıllık Program', unit: `${fmt2.format(v.adultAnnualWithRes)} ₺/yıl`, head: `${fmtInt.format(state.cows)} Baş`, monthly: v.adultMonthlyTotal, active: true },
+                    { name: 'Buzağı (0–6 Ay) Koruyucu + BVD-PI ELISA + ARİ/Biyo.', scope: '0–6 Ay Dönemi + Rezerv', unit: `${fmt2.format(v.secCalf06 * v.resMult)} ₺/buzağı`, head: `${fmtInt.format(v.calfHead)} Baş (0–2 ay)`, monthly: v.rawCalfProtoMonthly, active: v.calfActive },
+                    { name: 'Düve (6–15 Ay & Gebe Düve) Koruyucu + ARİ/Biyo.', scope: 'İlk Doğuma Kadar + Rezerv', unit: `${fmt2.format((v.secH615 + v.secHPreg) * v.resMult)} ₺/düve`, head: `${fmtInt.format(v.totalHeiferHead)} Baş`, monthly: v.rawHeiferProtoMonthly, active: v.heiferActive },
+                    { name: 'Sperma, Suni Tohumlama & Senkronizasyon Bütçesi', scope: 'Protokol Dışı Üreme Bütçesi', unit: `${fmtInt.format(state.vetReproAnnual)} ₺/inek/yıl`, head: `${fmtInt.format(state.cows)} Baş`, monthly: v.reproMonthly, active: true },
+                    { name: 'Klinik Tedavi, Antibiyotik & Acil Müdahale Rezervi', scope: 'Protokol Dışı Tedavi Bütçesi', unit: `${fmtInt.format(state.vetClinicAnnual)} ₺/inek/yıl`, head: `${fmtInt.format(state.cows)} Baş`, monthly: v.clinicMonthly, active: true }
+                ];
+                document.getElementById('vetSummaryBody').innerHTML = sumRows.map(rw => `
+                    <tr class="${rw.active ? 'hover:bg-slate-50' : 'opacity-55 bg-slate-50/40'}">
+                        <td class="py-2.5 px-4 font-semibold text-slate-900">${escapeHtml(rw.name)}</td>
+                        <td class="py-2.5 px-3 text-slate-500">${escapeHtml(rw.scope)}</td>
+                        <td class="py-2.5 px-3 text-right font-semibold text-slate-700">${rw.unit}</td>
+                        <td class="py-2.5 px-3 text-right font-bold text-slate-800">${rw.head}</td>
+                        <td class="py-2.5 px-4 text-right font-extrabold text-teal-900 bg-teal-50/20">${formatTL(rw.monthly)}</td>
+                        <td class="py-2.5 px-3 text-center">
+                            ${rw.active
+                                ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-100 text-teal-700">Dahil</span>'
+                                : '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-200 text-slate-600">Pasif (Kart 5)</span>'}
+                        </td>
+                    </tr>
+                `).join('');
             }
 
             function selectRationGroup(gKey, switchToTab = false) {
@@ -3142,6 +3685,9 @@
                 document.getElementById('lbl_calfLossMonthly').textContent = formatTL(-c.rawCalfLossMonthly) + '/ay';
                 document.getElementById('lbl_calfLossDetail').textContent = `${fmtInt.format(state.cows)} baş/yıl × %${fmt1.format(state.calfLossRatePct)} = ${fmt1.format(c.annualLostCalves)} kayıp/yıl (${formatTL(-c.rawCalfLossAnnual)}/yıl)`;
 
+                document.getElementById('lbl_calfSupportMonthly').textContent = formatTL(c.rawCalfSupportMonthly, true) + '/ay';
+                document.getElementById('lbl_calfSupportDetail').textContent = `${fmt1.format(c.annualLiveCalves)} canlı buzağı/yıl (${fmt1.format(c.annualFemaleCalves)} dişi × ${fmtInt.format(c.femaleUnitSupport)} ₺ + ${fmt1.format(c.annualMaleCalves)} erkek × ${fmtInt.format(c.maleUnitSupport)} ₺)`;
+
                 const activePreviewNonLact =
                     (state.includeDryGroup ? c.rawDryMonthly : 0) +
                     (state.includeHeiferGroup ? c.rawHeiferMonthly : 0) +
@@ -3390,11 +3936,11 @@
                 toggleLegRow('row_legCalfLoss', 'leg_calfLoss', c.aylikBuzagiKaybi);
                 setLeg('leg_labor', state.labor);
                 setLeg('leg_energy', state.energy);
-                setLeg('leg_vet', state.vet);
+                setLeg('leg_vet', c.effectiveVet);
                 setLeg('leg_other', state.other);
 
                 if (donutChart) {
-                    donutChart.data.datasets[0].data = [c.aylikSagmalYem, c.aylikKuruYem, c.aylikDuveYem, c.aylikBuzagiYem, c.aylikBuzagiKaybi, state.labor, state.energy, state.vet, state.other];
+                    donutChart.data.datasets[0].data = [c.aylikSagmalYem, c.aylikKuruYem, c.aylikDuveYem, c.aylikBuzagiYem, c.aylikBuzagiKaybi, state.labor, state.energy, c.effectiveVet, state.other];
                     donutChart.update('none');
                 }
 
@@ -3423,8 +3969,9 @@
                 setStress('feedUp', c.stress.feedUp);
                 setStress('feedDown', c.stress.feedDown);
 
-                // 8. Ration UI & Print Summary
+                // 8. Ration UI, Vet Protocol UI & Print Summary
                 updateRationUI(c);
+                updateVetUI(c);
                 updatePrintSummary(c);
             }
 
@@ -3475,14 +4022,15 @@
                     [`Yıllık %${fmt1.format(state.calfLossRatePct)} Buzağı Kaybı Maliyeti (Aylık Pay)`, Math.round(c.aylikBuzagiKaybi), fmt1.format((c.aylikBuzagiKaybi / (c.aylikToplamMaliyet || 1)) * 100), `${fmt1.format(c.annualLostCalves)} kayıp/yıl`, ''],
                     ['İşçilik', Math.round(state.labor), fmt1.format((state.labor / (c.aylikToplamMaliyet || 1)) * 100), '', ''],
                     ['Enerji & Su', Math.round(state.energy), fmt1.format((state.energy / (c.aylikToplamMaliyet || 1)) * 100), '', ''],
-                    ['Veteriner, Sağlık & Tohumlama', Math.round(state.vet), fmt1.format((state.vet / (c.aylikToplamMaliyet || 1)) * 100), '', ''],
+                    ['Veteriner, Koruyucu Hekimlik & Tohumlama', Math.round(c.effectiveVet), fmt1.format((c.effectiveVet / (c.aylikToplamMaliyet || 1)) * 100), state.useVetProtocol ? `Koruyucu: ${Math.round(c.vetCalc.totalProtocolMonthly)} ₺ + Üreme/Tedavi: ${Math.round(c.vetCalc.reproMonthly + c.vetCalc.clinicMonthly)} ₺` : 'Manuel', ''],
                     ['Diğer Giderler', Math.round(state.other), fmt1.format((state.other / (c.aylikToplamMaliyet || 1)) * 100), '', ''],
                     ['TOPLAM AYLIK MALİYET', Math.round(c.aylikToplamMaliyet), '100,0', '', ''],
                     [],
-                    ['3B. AYLIK YAN GELİR DAĞILIMI (3 KALEM)', 'Tutar (₺/ay)', 'Durum', '', ''],
+                    ['3B. AYLIK YAN GELİR DAĞILIMI (4 KALEM — ARİ & AB DESTEK DAHİL)', 'Tutar (₺/ay)', 'Durum', '', ''],
                     ['1. Gebe Düve Satış Geliri', Math.round(c.incPregHeifer), (state.includeExtraModule && state.includeHeiferGroup) ? 'Dahil' : 'Pasif', '', ''],
                     ['2. Erken Yaş Erkek Buzağı Satışı', Math.round(c.incMaleCalf), (state.includeExtraModule && state.includeCalfGroup) ? 'Dahil' : 'Pasif', '', ''],
                     ['3. Reforme İnek Satışı Geliri', Math.round(c.incCullCow), state.includeExtraModule ? 'Dahil' : 'Pasif', '', ''],
+                    ['4. 2026 Buzağı Devlet Desteği (ARİ + AB Onaylı)', Math.round(c.incCalfSupport), (state.includeExtraModule && state.includeCalfGroup && state.calfSupport.enabled) ? 'Dahil' : 'Pasif', `${fmt1.format(c.annualLiveCalves)} canlı buzağı/yıl`, ''],
                     ['TOPLAM AYLIK YAN GELİR', Math.round(c.aylikYanGelir), '', '', ''],
                     [],
                     ['4. TÜM SÜRÜ GRUPLARI RASYON ÖZETİ', 'Baş', 'KMT (kg/gün)', 'Günlük (₺/baş)', 'Aylık Yem (₺)'],
@@ -3594,6 +4142,78 @@
                     if (Number.isNaN(v)) return;
                     state.calfLossUnitCost = Math.max(0, v);
                     updateUI();
+                });
+
+                // 2026 Buzağı Devlet Desteği (ARİ + AB) Kontrolleri
+                document.getElementById('chk_calfSupportEnabled').addEventListener('change', e => {
+                    state.calfSupport.enabled = e.target.checked;
+                    syncExtraModuleUI();
+                    updateUI();
+                });
+                [
+                    { id: 'num_supFemalePct', key: 'femaleRatioPct', max: 100 },
+                    { id: 'num_supBase',      key: 'basePerCalf',    max: 100000 },
+                    { id: 'num_supAri',       key: 'ariFemaleBonus', max: 100000 },
+                    { id: 'num_supEu',        key: 'euFemaleBonus',  max: 100000 }
+                ].forEach(sf => {
+                    document.getElementById(sf.id).addEventListener('input', e => {
+                        const v = parseFloat(e.target.value);
+                        if (Number.isNaN(v)) return;
+                        state.calfSupport[sf.key] = Math.min(sf.max, Math.max(0, v));
+                        updateUI();
+                    });
+                });
+
+                // Koruyucu Hekimlik Protokol Kontrolleri (Tab 3 + Kart 4)
+                const handleVetToggle = (checked) => {
+                    state.useVetProtocol = !!checked;
+                    if (!state.useVetProtocol) syncInputsFromState();
+                    updateUI();
+                    showToast(state.useVetProtocol
+                        ? 'Veteriner bütçesi Koruyucu Hekimlik Protokolüne bağlandı.'
+                        : 'Veteriner bütçesi manuel moda alındı.');
+                };
+                document.getElementById('chk_useVetProtocol_side').addEventListener('change', e => handleVetToggle(e.target.checked));
+                document.getElementById('chk_useVetProtocol_main').addEventListener('change', e => handleVetToggle(e.target.checked));
+                document.getElementById('btn_goVet').addEventListener('click', () => { setActiveTab('vet'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+                document.getElementById('sel_vetProgram').addEventListener('change', e => {
+                    state.vetProgram = e.target.value === 'extended' ? 'extended' : 'basic';
+                    renderVetItems();
+                    updateUI();
+                    showToast(state.vetProgram === 'extended'
+                        ? 'Genişletilmiş Program (+STARTVAC +Cryptosporidium) aktif edildi.'
+                        : 'Temel Koruyucu Hekimlik Programına geçildi.');
+                });
+                document.getElementById('num_vetReservePct').addEventListener('input', e => {
+                    const v = parseFloat(e.target.value);
+                    if (Number.isNaN(v)) return;
+                    state.vetReservePct = Math.min(50, Math.max(0, v));
+                    updateUI();
+                });
+                document.getElementById('num_vetReproAnnual').addEventListener('input', e => {
+                    const v = parseFloat(e.target.value);
+                    if (Number.isNaN(v)) return;
+                    state.vetReproAnnual = Math.max(0, v);
+                    updateUI();
+                });
+                document.getElementById('num_vetClinicAnnual').addEventListener('input', e => {
+                    const v = parseFloat(e.target.value);
+                    if (Number.isNaN(v)) return;
+                    state.vetClinicAnnual = Math.max(0, v);
+                    updateUI();
+                });
+                document.getElementById('vetItemsContainer').addEventListener('input', e => {
+                    const sec = e.target.dataset.vetSec;
+                    const idxAttr = e.target.dataset.vetIdx;
+                    if (!sec || idxAttr === undefined) return;
+                    const idx = parseInt(idxAttr, 10);
+                    const v = parseFloat(e.target.value);
+                    if (Number.isNaN(idx) || Number.isNaN(v)) return;
+                    if (state.vetItems[sec] && state.vetItems[sec][idx]) {
+                        state.vetItems[sec][idx].cost = Math.max(0, v);
+                        updateUI();
+                    }
                 });
 
                 // Buzağı İkame Mama Protokol Kontrolleri
@@ -3873,6 +4493,7 @@
                             loadState();
                         }
                         renderRationTable();
+                        renderVetItems();
                         syncInputsFromState();
                         setActiveTab(state.activeTab);
                         updateUI();
@@ -3903,10 +4524,11 @@
                     state = createDefaultState();
                     try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
                     renderRationTable();
+                    renderVetItems();
                     syncInputsFromState();
                     setActiveTab('dashboard');
                     updateUI();
-                    showToast('Tüm parametreler ve grup rasyonları varsayılana sıfırlandı.');
+                    showToast('Tüm parametreler, grup rasyonları ve koruyucu protokoller varsayılana sıfırlandı.');
                 });
 
                 // CSV & Print
@@ -3932,7 +4554,8 @@
                             `- Düve Grupları (${c.rawHeiferHead} Baş): ${formatTL(c.aylikDuveYem)}/ay`,
                             `- Buzağı 0–2 Ay (${c.rawCalfHead} Baş, Başlangıç+Mama): ${formatTL(c.aylikBuzagiYem)}/ay`,
                             `- Yıllık %${fmt1.format(state.calfLossRatePct)} Buzağı Kaybı (${fmt1.format(c.annualLostCalves)} baş/yıl): ${formatTL(c.aylikBuzagiKaybi)}/ay`,
-                            `- Aylık Yan Gelirler: Gebe Düve ${formatTL(c.incPregHeifer)} + Erkek Buzağı ${formatTL(c.incMaleCalf)} + Reforme İnek ${formatTL(c.incCullCow)} = ${formatTL(c.aylikYanGelir, true)}`
+                            `- Veteriner & Koruyucu Hekimlik: ${formatTL(c.effectiveVet)}/ay (${state.useVetProtocol ? (state.vetProgram === 'extended' ? 'Genişletilmiş Protokol' : 'Temel Protokol') : 'Manuel'})`,
+                            `- Aylık Yan Gelirler (4 Kalem): Gebe Düve ${formatTL(c.incPregHeifer)} + Erkek Buzağı ${formatTL(c.incMaleCalf)} + Reforme İnek ${formatTL(c.incCullCow)} + ARİ/AB Buzağı Desteği ${formatTL(c.incCalfSupport)} = ${formatTL(c.aylikYanGelir, true)}`
                         );
                     }
                     lines.push(
@@ -3954,6 +4577,7 @@
                 populateStaticSelectors();
                 initCharts();
                 renderRationTable();
+                renderVetItems();
                 bindEvents();
                 syncInputsFromState();
                 setActiveTab(state.activeTab);
