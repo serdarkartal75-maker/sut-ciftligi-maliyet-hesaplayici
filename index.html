@@ -696,18 +696,24 @@
                             </div>
                         </div>
 
-                        <!-- D) 4 Ayrı Yan Gelir Kalemi (Sürüye Orantılı, Birim Fiyatlı & Elle Düzenlenebilir) -->
+                        <!-- D) 4 Ayrı Yan Gelir Kalemi (Sürüye Orantılı, Birim Fiyatlı & Ayrı Ayrı Aktif/Pasif) -->
                         <div class="pt-2 border-t border-slate-200/80 space-y-2.5">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Aylık Yan Gelir Dağılımı (4 Kalem)</span>
-                                <span class="text-[10px] text-slate-400">Sürüye orantılı · Elle düzenlenebilir</span>
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-md px-2 py-0.5">
+                                    <input id="chk_allSideRev" type="checkbox" checked class="w-3 h-3 rounded accent-emerald-600">
+                                    <span>Tüm Gelirler</span>
+                                </label>
                             </div>
 
                             <!-- 1. Gebe Düve Satışı (20 Aylık — Reforme İkame & Erkekler Hariç Kalanlar) -->
                             <div id="wrap_incPregHeifer" class="rounded-xl border border-teal-200/90 bg-teal-50/40 p-2.5 space-y-1.5 transition-opacity">
                                 <div class="flex items-center justify-between gap-2">
                                     <div class="flex items-center gap-1.5">
-                                        <span class="text-xs font-bold text-teal-950">1. Gebe Düve Satışı (20 Ay)</span>
+                                        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                                            <input id="chk_incPregHeiferRev" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-teal-600">
+                                            <span class="text-xs font-bold text-teal-950">1. Gebe Düve (20 Ay)</span>
+                                        </label>
                                         <label class="inline-flex items-center gap-1 cursor-pointer select-none text-[10px] font-semibold text-teal-700 bg-white border border-teal-200 rounded px-1.5 py-0.5" title="Canlı buzağı - erkek - reforme ikame formülünden otomatik hesapla">
                                             <input id="chk_autoPregHeifer" type="checkbox" checked class="w-3 h-3 rounded accent-teal-600">
                                             <span>Oto</span>
@@ -738,7 +744,10 @@
                             <div id="wrap_incMaleCalf" class="rounded-xl border border-sky-200/90 bg-sky-50/40 p-2.5 space-y-1.5 transition-opacity">
                                 <div class="flex items-center justify-between gap-2">
                                     <div class="flex items-center gap-1.5">
-                                        <span class="text-xs font-bold text-sky-950">2. Erkek Buzağı (3 Aylık)</span>
+                                        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                                            <input id="chk_incMaleCalfRev" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-sky-600">
+                                            <span class="text-xs font-bold text-sky-950">2. Erkek Buzağı (3 Ay)</span>
+                                        </label>
                                         <label class="inline-flex items-center gap-1 cursor-pointer select-none text-[10px] font-semibold text-sky-700 bg-white border border-sky-200 rounded px-1.5 py-0.5" title="Normal canlı buzağı oranından otomatik hesapla">
                                             <input id="chk_autoMaleCalf" type="checkbox" checked class="w-3 h-3 rounded accent-sky-600">
                                             <span>Oto</span>
@@ -767,10 +776,13 @@
                             </div>
 
                             <!-- 3. Reforme İnek Satışı (Yıllık Sürünün %15'i) -->
-                            <div class="rounded-xl border border-purple-200/90 bg-purple-50/40 p-2.5 space-y-1.5">
+                            <div id="wrap_incCullCow" class="rounded-xl border border-purple-200/90 bg-purple-50/40 p-2.5 space-y-1.5 transition-opacity">
                                 <div class="flex items-center justify-between gap-2">
                                     <div class="flex items-center gap-1.5">
-                                        <span class="text-xs font-bold text-purple-950">3. Reforme İnek Satışı</span>
+                                        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                                            <input id="chk_incCullCowRev" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-purple-600">
+                                            <span class="text-xs font-bold text-purple-950">3. Reforme İnek</span>
+                                        </label>
                                         <label class="inline-flex items-center gap-1 cursor-pointer select-none text-[10px] font-semibold text-purple-700 bg-white border border-purple-200 rounded px-1.5 py-0.5" title="Yıllık sağmal sürü oranından otomatik hesapla">
                                             <input id="chk_autoCullCow" type="checkbox" checked class="w-3 h-3 rounded accent-purple-600">
                                             <span>Oto</span>
@@ -855,34 +867,60 @@
             <!-- RIGHT PANEL: DASHBOARD, COMPARISON & CHARTS -->
             <div class="print-full xl:col-span-8 space-y-6">
 
-                <!-- 1. TOP KPI CARDS (6 Cards - Güncel Senaryo Bazlı) -->
-                <section aria-label="Ana KPI Kartları" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- 1. TOP KPI CARDS (8 Cards — Aylık Süt, Yan Gelir ve Toplam Gelir Ayrı Sütunlarda) -->
+                <section aria-label="Ana KPI Kartları" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                     <!-- KPI 1: Aylık Üretim -->
                     <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm flex flex-col justify-between">
                         <div class="flex items-center justify-between gap-1">
                             <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Aylık Süt Üretimi</span>
                             <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">30 Gün</span>
                         </div>
-                        <div class="mt-2.5">
-                            <div id="kpi_monthlyLiters" class="text-xl font-extrabold text-slate-900 tracking-tight">570.000 L</div>
+                        <div class="mt-2">
+                            <div id="kpi_monthlyLiters" class="text-lg xl:text-xl font-extrabold text-slate-900 tracking-tight">570.000 L</div>
                             <div class="text-[11px] text-slate-500 mt-1">
-                                Kütle: <span id="kpi_monthlyTonKg" class="font-semibold text-slate-700">587,1 Ton (587.100 kg)</span>
+                                Kütle: <span id="kpi_monthlyTonKg" class="font-semibold text-slate-700">587,1 Ton</span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- KPI 2: Aylık Brüt Gelir (Güncel) -->
+                    <!-- KPI 2A: Aylık Süt Geliri (Sadece Süt) -->
                     <div class="bg-white rounded-2xl border border-emerald-200/80 p-4 shadow-sm flex flex-col justify-between">
                         <div class="flex items-center justify-between gap-1">
-                            <span id="lbl_grossRevTitle" class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Aylık Brüt Gelir (Güncel)</span>
-                            <span id="badge_extraPrice" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">+3,00 ₺ Prim</span>
+                            <span class="text-[11px] font-bold text-emerald-800 uppercase tracking-wide">Aylık Süt Geliri</span>
+                            <span id="badge_extraPrice" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">+3,00 ₺ Prim</span>
                         </div>
-                        <div class="mt-2.5">
-                            <div id="kpi_grossRev" class="text-xl font-extrabold text-emerald-700 tracking-tight">13.292.400 ₺</div>
+                        <div class="mt-2">
+                            <div id="kpi_milkRev" class="text-lg xl:text-xl font-extrabold text-emerald-700 tracking-tight">13.292.400 ₺</div>
                             <div class="text-[11px] text-slate-500 mt-1">
                                 Güncel: <span id="kpi_currentPrice" class="font-bold text-emerald-700">23,32 ₺/L</span> · USK: <span id="kpi_normalPriceSub" class="font-semibold text-indigo-700">20,32 ₺/L</span>
                             </div>
-                            <div id="kpi_sideRevSub" class="hidden text-[10px] font-semibold text-purple-700 mt-0.5"></div>
+                            <div id="kpi_milkRevAnnual" class="text-[10px] font-semibold text-emerald-700/80 mt-0.5">Yıllık: 159.508.800 ₺</div>
+                        </div>
+                    </div>
+
+                    <!-- KPI 2B: Aylık Diğer (Yan) Gelirler -->
+                    <div class="bg-white rounded-2xl border border-purple-200/80 p-4 shadow-sm flex flex-col justify-between">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[11px] font-bold text-purple-800 uppercase tracking-wide">Aylık Diğer Gelirler</span>
+                            <span id="badge_sideRevState" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Pasif</span>
+                        </div>
+                        <div class="mt-2">
+                            <div id="kpi_sideRevCard" class="text-lg xl:text-xl font-extrabold text-purple-700 tracking-tight">0 ₺</div>
+                            <div id="kpi_sideRevBreakdown" class="text-[10px] text-slate-500 mt-1 leading-snug">Düve, buzağı, reforme & destek</div>
+                            <div id="kpi_sideRevAnnual" class="text-[10px] font-semibold text-purple-700/80 mt-0.5">Yıllık: 0 ₺</div>
+                        </div>
+                    </div>
+
+                    <!-- KPI 2C: Aylık Toplam Gelir (Süt + Diğer) -->
+                    <div class="bg-gradient-to-br from-emerald-50/80 to-white rounded-2xl border-2 border-emerald-300/90 p-4 shadow-sm flex flex-col justify-between">
+                        <div class="flex items-center justify-between gap-1">
+                            <span id="lbl_grossRevTitle" class="text-[11px] font-extrabold text-emerald-950 uppercase tracking-wide">Toplam Gelir (Süt + Yan)</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white">Toplam</span>
+                        </div>
+                        <div class="mt-2">
+                            <div id="kpi_grossRev" class="text-lg xl:text-xl font-extrabold text-emerald-900 tracking-tight">13.292.400 ₺</div>
+                            <div id="kpi_sideRevSub" class="text-[10px] font-semibold text-slate-600 mt-1">Süt %100 · Yan %0</div>
+                            <div id="kpi_grossRevAnnual" class="text-[10px] font-bold text-emerald-800 mt-0.5">12 Ay Kümülatif: 159.508.800 ₺</div>
                         </div>
                     </div>
 
@@ -892,8 +930,8 @@
                             <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Aylık Toplam Maliyet</span>
                             <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">Tüm Giderler</span>
                         </div>
-                        <div class="mt-2.5">
-                            <div id="kpi_totalCost" class="text-xl font-extrabold text-slate-900 tracking-tight">6.050.000 ₺</div>
+                        <div class="mt-2">
+                            <div id="kpi_totalCost" class="text-lg xl:text-xl font-extrabold text-slate-900 tracking-tight">6.050.000 ₺</div>
                             <div class="text-[11px] text-slate-500 mt-1">
                                 Sağmal başı aylık: <span id="kpi_costPerCow" class="font-semibold text-slate-700">12.100 ₺</span>
                             </div>
@@ -906,10 +944,10 @@
                             <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Aylık Net Kâr (Güncel)</span>
                             <span id="badge_margin" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">%54,5</span>
                         </div>
-                        <div class="mt-2.5">
-                            <div id="kpi_netProfit" class="text-xl font-extrabold text-emerald-600 tracking-tight">+7.242.400 ₺</div>
+                        <div class="mt-2">
+                            <div id="kpi_netProfit" class="text-lg xl:text-xl font-extrabold text-emerald-600 tracking-tight">+7.242.400 ₺</div>
                             <div class="mt-1">
-                                <span id="kpi_extraProfitBadge" class="inline-block text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 rounded-md">
+                                <span id="kpi_extraProfitBadge" class="inline-block text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 rounded-md">
                                     USK'ya göre +1.710.000 ₺ ek kâr
                                 </span>
                             </div>
@@ -922,7 +960,7 @@
                             <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Birim Üretim Maliyeti</span>
                             <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">L / ECM</span>
                         </div>
-                        <div class="mt-2.5 space-y-1">
+                        <div class="mt-2 space-y-1">
                             <div class="flex items-baseline justify-between">
                                 <span class="text-xs text-slate-500">1 Litre Süt:</span>
                                 <span id="kpi_rawCost" class="text-base font-extrabold text-slate-900">10,61 ₺</span>
@@ -940,8 +978,8 @@
                             <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Yem / Gelir Oranı</span>
                             <span id="badge_feedRatio" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Sağlıklı</span>
                         </div>
-                        <div class="mt-2.5">
-                            <div id="kpi_feedRatio" class="text-xl font-extrabold text-slate-900 tracking-tight">%35,0</div>
+                        <div class="mt-2">
+                            <div id="kpi_feedRatio" class="text-lg xl:text-xl font-extrabold text-slate-900 tracking-tight">%35,0</div>
                             <div class="text-[11px] text-slate-500 mt-1">
                                 Aylık Yem: <span id="kpi_monthlyFeed" class="font-semibold text-amber-700">4.650.000 ₺</span>
                             </div>
@@ -1087,11 +1125,32 @@
                                     <td id="cmp_price_diff" class="py-3 px-4 text-right font-bold text-teal-700 bg-teal-50/30">-</td>
                                 </tr>
                                 <tr class="hover:bg-slate-50/60">
-                                    <td class="py-3 px-4 font-semibold text-slate-800">Aylık Brüt Gelir (₺)</td>
-                                    <td id="cmp_rev_base" class="py-3 px-4 text-right font-medium text-slate-600">-</td>
-                                    <td id="cmp_rev_norm" class="py-3 px-4 text-right font-semibold text-indigo-800 bg-indigo-50/20">-</td>
-                                    <td id="cmp_rev_curr" class="py-3 px-4 text-right font-extrabold text-emerald-800 bg-emerald-50/40">-</td>
+                                    <td class="py-2.5 px-4 font-semibold text-slate-800">Aylık Süt Geliri (Sadece Süt)</td>
+                                    <td id="cmp_milkRev_base" class="py-2.5 px-4 text-right font-medium text-slate-600">-</td>
+                                    <td id="cmp_milkRev_norm" class="py-2.5 px-4 text-right font-semibold text-indigo-800 bg-indigo-50/20">-</td>
+                                    <td id="cmp_milkRev_curr" class="py-2.5 px-4 text-right font-extrabold text-emerald-800 bg-emerald-50/40">-</td>
+                                    <td id="cmp_milkRev_diff" class="py-2.5 px-4 text-right font-bold text-teal-700 bg-teal-50/30">-</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50/60 bg-purple-50/20">
+                                    <td class="py-2.5 px-4 font-semibold text-purple-900">Aylık Diğer (Yan) Gelirler</td>
+                                    <td id="cmp_sideRev_base" class="py-2.5 px-4 text-right font-medium text-purple-700">-</td>
+                                    <td id="cmp_sideRev_norm" class="py-2.5 px-4 text-right font-semibold text-purple-800 bg-purple-50/30">-</td>
+                                    <td id="cmp_sideRev_curr" class="py-2.5 px-4 text-right font-extrabold text-purple-800 bg-purple-50/40">-</td>
+                                    <td id="cmp_sideRev_diff" class="py-2.5 px-4 text-right font-semibold text-slate-500 bg-teal-50/20">-</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50/60 bg-emerald-50/20">
+                                    <td class="py-3 px-4 font-bold text-slate-900">Aylık Toplam Gelir (Süt + Yan)</td>
+                                    <td id="cmp_rev_base" class="py-3 px-4 text-right font-semibold text-slate-700">-</td>
+                                    <td id="cmp_rev_norm" class="py-3 px-4 text-right font-bold text-indigo-900 bg-indigo-50/20">-</td>
+                                    <td id="cmp_rev_curr" class="py-3 px-4 text-right font-extrabold text-emerald-900 bg-emerald-50/50">-</td>
                                     <td id="cmp_rev_diff" class="py-3 px-4 text-right font-bold text-teal-700 bg-teal-50/30">-</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50/60">
+                                    <td class="py-2.5 px-4 font-semibold text-slate-700">12 Aylık Kümülatif Toplam Gelir</td>
+                                    <td id="cmp_annRev_base" class="py-2.5 px-4 text-right font-medium text-slate-600">-</td>
+                                    <td id="cmp_annRev_norm" class="py-2.5 px-4 text-right font-semibold text-indigo-800 bg-indigo-50/20">-</td>
+                                    <td id="cmp_annRev_curr" class="py-2.5 px-4 text-right font-extrabold text-emerald-800 bg-emerald-50/40">-</td>
+                                    <td id="cmp_annRev_diff" class="py-2.5 px-4 text-right font-bold text-teal-700 bg-teal-50/30">-</td>
                                 </tr>
                                 <tr class="hover:bg-slate-50/60 bg-slate-50/40">
                                     <td class="py-3 px-4 font-bold text-slate-900">Aylık Net Kâr (₺)</td>
@@ -1206,18 +1265,22 @@
                     <!-- Break-Even Comparison (Normal vs Güncel) -->
                     <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-col justify-between">
                         <div>
-                            <h3 class="text-sm font-bold text-slate-900">Başabaş Noktası Analizi</h3>
-                            <p class="text-xs text-slate-500 mt-0.5">Zarar etmemek için gereken minimum eşikler (Normal vs. Güncel)</p>
+                            <h3 class="text-sm font-bold text-slate-900">Başabaş Noktası Analizi (Süt Operasyonu Bazlı)</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Sadece süt geliriyle tüm işletme maliyetini karşılamak için gereken minimum eşikler</p>
 
                             <div class="mt-4 space-y-3">
                                 <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5">
                                     <div class="flex items-center justify-between">
-                                        <span class="text-xs font-semibold text-slate-700">Minimum Satış Fiyatı (Başabaş)</span>
+                                        <span class="text-xs font-semibold text-slate-700">Minimum Süt Satış Fiyatı (Başabaş)</span>
                                         <span id="be_price" class="text-base font-extrabold text-slate-900">10,61 ₺/L</span>
                                     </div>
                                     <div class="flex items-center justify-between text-[11px] mt-1.5 pt-1.5 border-t border-slate-200/70">
                                         <span class="text-indigo-700">Normal Güvenlik Marjı: <strong id="be_marginNorm">%47,8</strong></span>
                                         <span class="text-emerald-700">Güncel Güvenlik Marjı: <strong id="be_marginCurr">%54,5</strong></span>
+                                    </div>
+                                    <div id="be_netWithSideWrap" class="hidden mt-1.5 pt-1.5 border-t border-slate-200/70 flex items-center justify-between text-[11px]">
+                                        <span class="text-purple-700 font-semibold">Yan Gelir Dahil Net Başabaş:</span>
+                                        <strong id="be_netWithSideVal" class="text-purple-900">-</strong>
                                     </div>
                                 </div>
 
@@ -1642,11 +1705,75 @@
                             </svg>
                             Kütüphaneden Ekle
                         </button>
-                        <button id="btn_addRationItem" type="button" class="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 hover:border-emerald-300 transition-all">
-                            + Özel Satır
+                        <button id="btn_addRationItem" type="button" class="inline-flex items-center gap-1 px-3 py-2 text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-xl hover:bg-indigo-100 transition-all">
+                            + Yeni / Özel Ürün Ekle
                         </button>
                         <button id="btn_toggleNutrCols" type="button" class="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-xl hover:bg-indigo-100 transition-all">
                             Lab Analiz Sütunları: Açık
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Yeni / Listede Olmayan Özel Ürün Ekleme Paneli (kg veya L Sıvı) -->
+                <div id="customItemPanel" class="no-print hidden mb-4 rounded-xl bg-indigo-50/60 border border-indigo-200 p-3.5 space-y-2.5 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-extrabold text-indigo-950">Listede Olmayan Yeni Ürün / Sıvı Katkı Ekle</span>
+                        <button id="btn_closeCustomPanel" type="button" class="text-[11px] font-semibold text-slate-500 hover:text-slate-800">Kapat ✕</button>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+                        <div class="col-span-2">
+                            <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Ürün Adı</label>
+                            <input id="new_itemName" type="text" placeholder="Örn: Propilen Glikol (Sıvı)" class="w-full text-xs font-semibold bg-white border border-indigo-200 rounded-lg px-2.5 py-1.5">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Kanal</label>
+                            <select id="new_itemRoute" class="w-full text-xs font-semibold bg-white border border-indigo-200 rounded-lg px-2 py-1.5">
+                                <option value="0">PMR / TMR</option>
+                                <option value="1">Robot Pelet 1</option>
+                                <option value="2">Robot Pelet 2</option>
+                                <option value="3">Robot Sıvı</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Ürün Grubu</label>
+                            <select id="new_itemGroup" class="w-full text-xs font-semibold bg-white border border-indigo-200 rounded-lg px-2 py-1.5">
+                                <option value="kaba">Kaba Yem</option>
+                                <option value="enerji" selected>Enerji ve Lif</option>
+                                <option value="protein">Protein</option>
+                                <option value="buzagi">Buzağı Yemi</option>
+                                <option value="robot">Robot Besleme</option>
+                                <option value="mineral">Mineral & Tampon</option>
+                                <option value="iz">İz Mineral</option>
+                                <option value="vitamin">Vitamin</option>
+                                <option value="katki">Katkı & Premiks</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Birim</label>
+                            <select id="new_itemUnit" class="w-full text-xs font-bold bg-white border border-indigo-200 rounded-lg px-2 py-1.5">
+                                <option value="kg">kg (Katı)</option>
+                                <option value="L">L (Sıvı / Litre)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Miktar & KM (%)</label>
+                            <div class="flex gap-1">
+                                <input id="new_itemQty" type="number" min="0" max="60" step="0.05" value="0.5" class="w-1/2 text-right font-bold bg-white border border-indigo-200 rounded-lg px-1.5 py-1.5">
+                                <input id="new_itemDm" type="number" min="5" max="100" step="1" value="88" class="w-1/2 text-right font-semibold bg-white border border-indigo-200 rounded-lg px-1.5 py-1.5" title="Kuru Madde %">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Fiyat (₺/birim)</label>
+                            <input id="new_itemPrice" type="number" min="0" max="5000" step="0.5" value="25" class="w-full text-right font-bold bg-white border border-indigo-200 rounded-lg px-2 py-1.5">
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-[11px] font-semibold text-indigo-900">
+                            <input id="chk_saveToLibrary" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-indigo-600">
+                            <span>Bu ürünü kütüphaneye de kaydet (diğer gruplarda da seçilebilsin)</span>
+                        </label>
+                        <button id="btn_confirmAddCustom" type="button" class="px-3.5 py-1.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition-all">
+                            + Seçili Rasyona Ekle
                         </button>
                     </div>
                 </div>
@@ -1658,14 +1785,14 @@
                                 <th class="py-3 px-3">Hammadde / Katkı Adı</th>
                                 <th class="py-3 px-2 w-32">Kanal</th>
                                 <th class="py-3 px-2 w-36">Ürün Grubu</th>
-                                <th class="py-3 px-2 text-right w-24">Yaş (kg)</th>
+                                <th class="py-3 px-2 text-right w-32">Miktar (kg / L)</th>
                                 <th class="py-3 px-2 text-right w-20">KM (%)</th>
                                 <th class="nutr-col py-3 px-2 text-right w-20 bg-purple-50/40 text-purple-900">HP (%)</th>
                                 <th class="nutr-col py-3 px-2 text-right w-20 bg-purple-50/40 text-purple-900">NDF (%)</th>
                                 <th class="nutr-col py-3 px-2 text-right w-20 bg-purple-50/40 text-purple-900">Niş. (%)</th>
                                 <th class="nutr-col py-3 px-2 text-right w-20 bg-purple-50/40 text-purple-900">Yağ (%)</th>
                                 <th class="nutr-col py-3 px-2 text-right w-20 bg-purple-50/40 text-purple-900">NEL</th>
-                                <th class="py-3 px-2 text-right w-28">Fiyat (₺/kg)</th>
+                                <th class="py-3 px-2 text-right w-28">Fiyat (₺/birim)</th>
                                 <th class="py-3 px-2.5 text-right w-24 bg-indigo-50/40 text-indigo-800">KM (kg)</th>
                                 <th class="py-3 px-2.5 text-right w-24 bg-amber-50/40 text-amber-900">Günlük (₺)</th>
                                 <th class="py-3 px-2 text-right w-16">Pay</th>
@@ -2008,9 +2135,11 @@
                     { name: 'DDGS',                            route: 0, group: 'protein', qty: 1.2, dm: 90, cp: 30.0, ndf: 34.0, starch: 5.0, fat: 10.0, nel: 1.85, own: 14.00, buy: 14.00 }
                 ]},
                 { cat: 'Robot Besleme', items: [
-                    { name: 'Enerji ağırlıklı pelet',                route: 1, group: 'robot', qty: 4.0, dm: 89, cp: 19.0, ndf: 17.0, starch: 35.0, fat: 4.0, nel: 1.85, own: 20.50, buy: 20.50 },
-                    { name: 'Protein ağırlıklı pelet',               route: 2, group: 'robot', qty: 1.2, dm: 89, cp: 28.0, ndf: 19.0, starch: 22.0, fat: 4.0, nel: 1.80, own: 22.50, buy: 22.50 },
-                    { name: 'Enerji takviyesi veya melas bazlı yem', route: 3, group: 'robot', qty: 0.3, dm: 72, cp: 4.0,  ndf: 0.0,  starch: 0.0,  fat: 2.0, nel: 2.10, own: 32.00, buy: 32.00 }
+                    { name: 'Enerji ağırlıklı pelet',                route: 1, group: 'robot', unit: 'kg', qty: 4.0,  dm: 89, cp: 19.0, ndf: 17.0, starch: 35.0, fat: 4.0, nel: 1.85, own: 20.50, buy: 20.50 },
+                    { name: 'Protein ağırlıklı pelet',               route: 2, group: 'robot', unit: 'kg', qty: 1.2,  dm: 89, cp: 28.0, ndf: 19.0, starch: 22.0, fat: 4.0, nel: 1.80, own: 22.50, buy: 22.50 },
+                    { name: 'Enerji takviyesi veya melas bazlı yem', route: 3, group: 'robot', unit: 'L',  qty: 0.3,  dm: 72, cp: 4.0,  ndf: 0.0,  starch: 0.0,  fat: 2.0, nel: 2.10, own: 32.00, buy: 32.00 },
+                    { name: 'Propilen glikol (Robot sıvı)',          route: 3, group: 'robot', unit: 'L',  qty: 0.25, dm: 99, cp: 0.0,  ndf: 0.0,  starch: 0.0,  fat: 0.0, nel: 3.90, own: 95.00, buy: 95.00 },
+                    { name: 'Sıvı gliserin (Robot sıvı)',            route: 3, group: 'robot', unit: 'L',  qty: 0.30, dm: 85, cp: 0.0,  ndf: 0.0,  starch: 0.0,  fat: 0.0, nel: 2.30, own: 55.00, buy: 55.00 }
                 ]},
                 { cat: 'Mineral ve Tampon', items: [
                     { name: 'Sodyum bikarbonat',   route: 0, group: 'mineral', qty: 0.20, dm: 99, cp: 0, ndf: 0, starch: 0, fat: 0, nel: 0, own: 22.00, buy: 22.00 },
@@ -2210,6 +2339,7 @@
                         name: String(item.name || 'Yeni Yem'),
                         route,
                         group: normalizeGroup(item.group),
+                        unit: (item.unit === 'L' || route === 3) ? 'L' : 'kg',
                         qty: Math.max(0, Number(item.qty) || 0),
                         dm: Math.min(100, Math.max(1, Number(item.dm) || 88)),
                         cp: Math.min(100, Math.max(0, Number(item.cp) || 0)),
@@ -2327,6 +2457,9 @@
                     includeHeiferGroup: true,
                     includeCalfGroup: true,
                     sideRev: {
+                        incPregHeifer: true,
+                        incMaleCalf: true,
+                        incCullCow: true,
                         autoMaleCalf: true,
                         maleCalfRatePct: 3.0,
                         maleCalfManualQty: 14.7,
@@ -2361,7 +2494,12 @@
                     vetReservePct: 5.0,
                     vetReproAnnual: 1800,
                     vetClinicAnnual: 1200,
+                    vetSectionEnabled: {
+                        adult_dry: true, adult_fresh: true, adult_lact: true, shared_reserves: true,
+                        extended_vaccines: true, calf_0_6: true, heifer_6_15: true, heifer_preg: true
+                    },
                     vetItems: buildDefaultVetItems(),
+                    customIngredients: [],
                     activeScale: 'growth',
                     activeBreed: 'holstein',
                     useRationModule: false,
@@ -2483,6 +2621,9 @@
                             if (parsed.sideRev && typeof parsed.sideRev === 'object') {
                                 const sr = parsed.sideRev;
                                 state.sideRev = {
+                                    incPregHeifer:       sr.incPregHeifer !== undefined ? !!sr.incPregHeifer : true,
+                                    incMaleCalf:         sr.incMaleCalf !== undefined ? !!sr.incMaleCalf : true,
+                                    incCullCow:          sr.incCullCow !== undefined ? !!sr.incCullCow : true,
                                     autoMaleCalf:        sr.autoMaleCalf !== undefined ? !!sr.autoMaleCalf : true,
                                     maleCalfRatePct:     Math.min(100, Math.max(0, Number(sr.maleCalfRatePct ?? 3.0))),
                                     maleCalfManualQty:   Math.max(0, Number(sr.maleCalfManualQty ?? 14.7)),
@@ -2495,6 +2636,22 @@
                                     pregHeiferManualQty: Math.max(0, Number(sr.pregHeiferManualQty ?? 400.3)),
                                     pregHeiferPrice:     Math.max(0, Number(sr.pregHeiferPrice ?? 350000))
                                 };
+                            }
+                            return;
+                        }
+                        if (k === 'vetSectionEnabled') {
+                            if (parsed.vetSectionEnabled && typeof parsed.vetSectionEnabled === 'object') {
+                                VET_SECTIONS.forEach(sec => {
+                                    if (parsed.vetSectionEnabled[sec.key] !== undefined) {
+                                        state.vetSectionEnabled[sec.key] = !!parsed.vetSectionEnabled[sec.key];
+                                    }
+                                });
+                            }
+                            return;
+                        }
+                        if (k === 'customIngredients') {
+                            if (Array.isArray(parsed.customIngredients)) {
+                                state.customIngredients = cloneRationItems(parsed.customIngredients, true);
                             }
                             return;
                         }
@@ -2620,6 +2777,10 @@
 
                 // Sync side revenue controls
                 const sr = state.sideRev;
+                document.getElementById('chk_incPregHeiferRev').checked = !!sr.incPregHeifer;
+                document.getElementById('chk_incMaleCalfRev').checked = !!sr.incMaleCalf;
+                document.getElementById('chk_incCullCowRev').checked = !!sr.incCullCow;
+                document.getElementById('chk_allSideRev').checked = !!(sr.incPregHeifer || sr.incMaleCalf || sr.incCullCow || state.calfSupport.enabled);
                 document.getElementById('chk_autoPregHeifer').checked = !!sr.autoPregHeifer;
                 document.getElementById('num_pregHeiferPrice').value = sr.pregHeiferPrice;
                 document.getElementById('chk_autoMaleCalf').checked = !!sr.autoMaleCalf;
@@ -2641,9 +2802,10 @@
                 document.getElementById('num_vetReproAnnual').value = state.vetReproAnnual;
                 document.getElementById('num_vetClinicAnnual').value = state.vetClinicAnnual;
 
-                // Visually dim income streams tied to inactive animal groups
-                document.getElementById('wrap_incPregHeifer').classList.toggle('opacity-45', !state.includeHeiferGroup);
-                document.getElementById('wrap_incMaleCalf').classList.toggle('opacity-45', !state.includeCalfGroup);
+                // Visually dim income streams tied to inactive animal groups or individually disabled
+                document.getElementById('wrap_incPregHeifer').classList.toggle('opacity-45', !state.includeHeiferGroup || !sr.incPregHeifer);
+                document.getElementById('wrap_incMaleCalf').classList.toggle('opacity-45', !state.includeCalfGroup || !sr.incMaleCalf);
+                document.getElementById('wrap_incCullCow').classList.toggle('opacity-45', !sr.incCullCow);
                 document.getElementById('wrap_incCalfSupport').classList.toggle('opacity-45', !state.includeCalfGroup || !state.calfSupport.enabled);
 
                 if (state.includeExtraModule) {
@@ -2693,7 +2855,7 @@
             function calcGroupRation(items, headcount, basis, isLact) {
                 let totalFresh = 0, totalKm = 0, totalCost = 0;
                 let pmrFresh = 0, pmrKm = 0, pmrCost = 0;
-                let robotFresh = 0, robotKm = 0, robotCost = 0;
+                let robotFresh = 0, robotLiquidL = 0, robotKm = 0, robotCost = 0;
                 let forageKm = 0, concKm = 0, addKm = 0, addCost = 0;
                 let sumCpKg = 0, sumNdfKg = 0, sumFndfKg = 0, sumStarchKg = 0, sumFatKg = 0, sumNel = 0;
                 let soyFresh = 0, soyKm = 0;
@@ -2707,17 +2869,20 @@
                     const fat = Math.min(100, Math.max(0, Number(item.fat) || 0));
                     const nel = Math.max(0, Number(item.nel) || 0);
                     const group = normalizeGroup(item.group);
+                    const route = isLact ? Math.min(LACT_CHANNELS.length - 1, Math.max(0, item.route || 0)) : 0;
+                    const unit = (item.unit === 'L' || route === 3) ? 'L' : 'kg';
                     const unitPrice = itemUnitPrice(item, basis);
                     const kmKg = qty * (dm / 100);
                     const dailyCost = qty * unitPrice;
-                    const route = isLact ? Math.min(LACT_CHANNELS.length - 1, Math.max(0, item.route || 0)) : 0;
 
                     totalFresh += qty;
                     totalKm += kmKg;
                     totalCost += dailyCost;
 
                     if (isLact && route > 0) {
-                        robotFresh += qty; robotKm += kmKg; robotCost += dailyCost;
+                        if (unit === 'L') robotLiquidL += qty;
+                        else robotFresh += qty;
+                        robotKm += kmKg; robotCost += dailyCost;
                     } else {
                         pmrFresh += qty; pmrKm += kmKg; pmrCost += dailyCost;
                     }
@@ -2744,11 +2909,13 @@
                     }
 
                     const monthTon = (qty * headcount * DAYS) / 1000;
+                    const monthLiters = unit === 'L' ? (qty * headcount * DAYS) : 0;
                     const monthCost = dailyCost * headcount * DAYS;
                     const yearTon = (qty * headcount * 365) / 1000;
+                    const yearLiters = unit === 'L' ? (qty * headcount * 365) : 0;
                     const yearCost = dailyCost * headcount * 365;
 
-                    return { ...item, route, group, unitPrice, qty, dm, cp, ndf, starch, fat, nel, kmKg, dailyCost, monthTon, monthCost, yearTon, yearCost };
+                    return { ...item, route, group, unit, unitPrice, qty, dm, cp, ndf, starch, fat, nel, kmKg, dailyCost, monthTon, monthLiters, monthCost, yearTon, yearLiters, yearCost };
                 });
 
                 rows.forEach(r => { r.costShare = totalCost > 0 ? (r.dailyCost / totalCost) * 100 : 0; });
@@ -2776,7 +2943,7 @@
 
                 return {
                     rows, headcount, totalFresh, totalKm, totalCost, avgDmPct, costPerFresh, costPerKm,
-                    pmrFresh, pmrKm, pmrCost, robotFresh, robotKm, robotCost,
+                    pmrFresh, pmrKm, pmrCost, robotFresh, robotLiquidL, robotKm, robotCost,
                     forageKm, concKm, addKm, addCost, foragePct, concPct,
                     cpPct, ndfPct, fndfPct, starchPct, fatPct, nelAvg, soyFresh, soyKm, soyKmPct,
                     groupDailyCost, groupMonthlyCost, groupAnnualCost, totalMonthTon, totalYearTon
@@ -2813,9 +2980,11 @@
                 };
             }
 
-            // Koruyucu Hekimlik & Zorunlu Protokoller Hesaplayıcı (ARİ + AB Onaylı Standart)
+            // Koruyucu Hekimlik & Zorunlu Protokoller Hesaplayıcı (ARİ + AB Onaylı Standart, Bölüm Bazlı Aktif/Pasif)
             function calcVetProtocol(s) {
-                const sumSec = (k) => (s.vetItems[k] || []).reduce((acc, it) => acc + Math.max(0, Number(it.cost) || 0), 0);
+                const enabledMap = s.vetSectionEnabled || {};
+                const isSecOn = (k) => enabledMap[k] !== false;
+                const sumSec = (k) => isSecOn(k) ? (s.vetItems[k] || []).reduce((acc, it) => acc + Math.max(0, Number(it.cost) || 0), 0) : 0;
                 const secDry    = sumSec('adult_dry');
                 const secFresh  = sumSec('adult_fresh');
                 const secLact   = sumSec('adult_lact');
@@ -2827,9 +2996,9 @@
 
                 // Ortak rezervler (ARİ + Biyogüvenlik — AB süt kalite yalnız sağmallara)
                 const sharedList = s.vetItems.shared_reserves || [];
-                const ariCost = Math.max(0, Number(sharedList[0]?.cost) || 0);
-                const abCost  = Math.max(0, Number(sharedList[1]?.cost) || 0);
-                const bioCost = Math.max(0, Number(sharedList[2]?.cost) || 0);
+                const ariCost = isSecOn('shared_reserves') ? Math.max(0, Number(sharedList[0]?.cost) || 0) : 0;
+                const abCost  = isSecOn('shared_reserves') ? Math.max(0, Number(sharedList[1]?.cost) || 0) : 0;
+                const bioCost = isSecOn('shared_reserves') ? Math.max(0, Number(sharedList[2]?.cost) || 0) : 0;
                 const youngSharedAnnual = ariCost + bioCost; // 500 + 600 = 1.100 ₺/hayvan/yıl
 
                 const resMult = 1 + (Math.max(0, Number(s.vetReservePct) || 0) / 100);
@@ -2961,15 +3130,18 @@
                 const rawPregHeiferAnnual = pregHeiferQty * Math.max(0, Number(sr.pregHeiferPrice) || 0);
                 const rawPregHeiferMonthly = rawPregHeiferAnnual / 12;
 
-                // 4 Ayrı Yan Gelir Kalemi (Aktif Gruplara Bağlı)
-                const incPregHeifer  = (s.includeExtraModule && s.includeHeiferGroup) ? rawPregHeiferMonthly : 0;
-                const incMaleCalf    = (s.includeExtraModule && s.includeCalfGroup)   ? rawMaleCalfMonthly   : 0;
-                const incCullCow     = s.includeExtraModule ? rawCullCowMonthly : 0;
+                // 4 Ayrı Yan Gelir Kalemi (Aktif Gruplara + Ayrı Satış Aktif/Pasif Butonlarına Bağlı)
+                const pregOn = sr.incPregHeifer !== false;
+                const maleOn = sr.incMaleCalf !== false;
+                const cullOn = sr.incCullCow !== false;
+                const incPregHeifer  = (s.includeExtraModule && s.includeHeiferGroup && pregOn) ? rawPregHeiferMonthly : 0;
+                const incMaleCalf    = (s.includeExtraModule && s.includeCalfGroup && maleOn)   ? rawMaleCalfMonthly   : 0;
+                const incCullCow     = (s.includeExtraModule && cullOn)                         ? rawCullCowMonthly    : 0;
                 const incCalfSupport = (s.includeExtraModule && s.includeCalfGroup && cs.enabled) ? rawCalfSupportMonthly : 0;
                 const previewSideIncomeMonthly =
-                    (s.includeHeiferGroup ? rawPregHeiferMonthly : 0) +
-                    (s.includeCalfGroup ? rawMaleCalfMonthly : 0) +
-                    rawCullCowMonthly +
+                    ((s.includeHeiferGroup && pregOn) ? rawPregHeiferMonthly : 0) +
+                    ((s.includeCalfGroup && maleOn) ? rawMaleCalfMonthly : 0) +
+                    (cullOn ? rawCullCowMonthly : 0) +
                     ((s.includeCalfGroup && cs.enabled) ? rawCalfSupportMonthly : 0);
 
                 const aylikKuruYem     = (s.includeExtraModule && s.includeDryGroup)    ? rawDryMonthly      : 0;
@@ -3012,19 +3184,23 @@
 
                 const rawCost = aylikHamSut_L > 0 ? aylikToplamMaliyet / aylikHamSut_L : 0;
                 const ecmCost = aylikECM > 0 ? aylikToplamMaliyet / aylikECM : 0;
+                // Süt Operasyonu Bazlı Başabaş (Yan Gelir Hariç — asla hatalı 0 göstermez)
+                const bePrice = aylikHamSut_L > 0 ? aylikToplamMaliyet / aylikHamSut_L : 0;
+                // Yan Gelir Dahil Net Başabaş (ayrı bilgi satırı olarak gösterilir)
                 const netMilkCostNeeded = Math.max(0, aylikToplamMaliyet - aylikYanGelir);
-                const bePrice = aylikHamSut_L > 0 ? netMilkCostNeeded / aylikHamSut_L : 0;
+                const bePriceWithSide = aylikHamSut_L > 0 ? netMilkCostNeeded / aylikHamSut_L : 0;
 
                 const buildScenario = (price) => {
                     const milkRev = aylikHamSut_L * price;
                     const rev = milkRev + aylikYanGelir;
+                    const annRev = rev * 12;
                     const net = rev - aylikToplamMaliyet;
                     const annNet = net * 12;
                     const margin = rev > 0 ? (net / rev) * 100 : 0;
                     const feedRatio = rev > 0 ? (aylikToplamYem / rev) * 100 : 0;
-                    const beYield = (s.cows > 0 && price > 0) ? netMilkCostNeeded / (s.cows * DAYS * price) : 0;
+                    const beYield = (s.cows > 0 && price > 0) ? aylikToplamMaliyet / (s.cows * DAYS * price) : 0;
                     const safetyMargin = price > 0 ? ((price - bePrice) / price) * 100 : 0;
-                    return { price, milkRev, rev, net, annNet, margin, feedRatio, beYield, safetyMargin };
+                    return { price, milkRev, rev, annRev, net, annNet, margin, feedRatio, beYield, safetyMargin };
                 };
 
                 const scBase = buildScenario(basePrice);
@@ -3049,11 +3225,13 @@
                     stockTotalHead += gc.headcount;
                     gc.rows.forEach(row => {
                         if (row.qty <= 0 || gc.headcount <= 0) return;
-                        const mapKey = `${row.name}||${row.group}`;
-                        const existing = stockMap.get(mapKey) || { name: row.name, group: row.group, monthTon: 0, monthCost: 0, yearTon: 0, yearCost: 0 };
+                        const mapKey = `${row.name}||${row.group}||${row.unit}`;
+                        const existing = stockMap.get(mapKey) || { name: row.name, group: row.group, unit: row.unit, monthTon: 0, monthLiters: 0, monthCost: 0, yearTon: 0, yearLiters: 0, yearCost: 0 };
                         existing.monthTon += row.monthTon;
+                        existing.monthLiters += row.monthLiters;
                         existing.monthCost += row.monthCost;
                         existing.yearTon += row.yearTon;
+                        existing.yearLiters += row.yearLiters;
                         existing.yearCost += row.yearCost;
                         stockMap.set(mapKey, existing);
                         stockTotalMonthTon += row.monthTon;
@@ -3087,7 +3265,7 @@
                     gunlukSut_L, gunlukSut_kg, ecmKatsayi, gunlukECM,
                     dizyemFarki, extraTotal, fe, kmtCost,
                     aylikHamSut_L, aylikHamSut_kg, aylikECM, aylikTonKg, aylikTonECM,
-                    aylikToplamMaliyet, rawCost, ecmCost, bePrice,
+                    aylikToplamMaliyet, rawCost, ecmCost, bePrice, bePriceWithSide,
                     scBase, scNorm, scCurr,
                     stock: { rows: stockRows, head: stockTotalHead, monthTon: stockTotalMonthTon, monthCost: stockTotalMonthCost, yearTon: stockTotalYearTon, yearCost: stockTotalYearCost },
                     stress: {
@@ -3192,6 +3370,27 @@
                 return map[normalizeGroup(g)] || 'bg-slate-50 text-slate-700 border-slate-200';
             }
 
+            function populateLibrarySelector() {
+                const lSel = document.getElementById('sel_ingredientLibrary');
+                let html = INGREDIENT_LIBRARY.map((cat, ci) =>
+                    `<optgroup label="${escapeHtml(cat.cat)}">` +
+                    cat.items.map((it, ii) => {
+                        const u = it.unit === 'L' ? 'L' : 'kg';
+                        return `<option value="${ci}:${ii}">${escapeHtml(it.name)} (%${it.dm} KM · ${fmt2.format(it.own)} ₺/${u})</option>`;
+                    }).join('') +
+                    `</optgroup>`
+                ).join('');
+                if (Array.isArray(state.customIngredients) && state.customIngredients.length > 0) {
+                    html += `<optgroup label="Özel Eklenen Ürünler">` +
+                        state.customIngredients.map((it, ii) => {
+                            const u = it.unit === 'L' ? 'L' : 'kg';
+                            return `<option value="custom:${ii}">${escapeHtml(it.name)} (%${it.dm} KM · ${fmt2.format(it.own)} ₺/${u})</option>`;
+                        }).join('') +
+                        `</optgroup>`;
+                }
+                lSel.innerHTML = html;
+            }
+
             function populateStaticSelectors() {
                 // Group selector
                 const gSel = document.getElementById('sel_rationGroup');
@@ -3200,12 +3399,7 @@
                 ).join('');
 
                 // Ingredient library selector
-                const lSel = document.getElementById('sel_ingredientLibrary');
-                lSel.innerHTML = INGREDIENT_LIBRARY.map((cat, ci) =>
-                    `<optgroup label="${escapeHtml(cat.cat)}">` +
-                    cat.items.map((it, ii) => `<option value="${ci}:${ii}">${escapeHtml(it.name)} (%${it.dm} KM · ${fmt2.format(it.own)} ₺)</option>`).join('') +
-                    `</optgroup>`
-                ).join('');
+                populateLibrarySelector();
 
                 // Card 5 Heifer mini headcount grid
                 const hGrid = document.getElementById('side_heiferGrid');
@@ -3265,18 +3459,24 @@
                 saveState();
             }
 
-            // Render Editable Preventive Medicine Protocol Cards
+            // Render Editable Preventive Medicine Protocol Cards (with per-section Aktif/Pasif toggle)
             function renderVetItems() {
                 const wrap = document.getElementById('vetItemsContainer');
+                const enabledMap = state.vetSectionEnabled || {};
                 wrap.innerHTML = VET_SECTIONS.map(sec => {
                     const items = state.vetItems[sec.key] || [];
                     const isExtSec = sec.key === 'extended_vaccines';
+                    const isOn = enabledMap[sec.key] !== false;
+                    const dimmed = !isOn || (isExtSec && state.vetProgram !== 'extended');
                     return `
-                    <div class="rounded-xl border border-slate-200 overflow-hidden flex flex-col ${isExtSec && state.vetProgram !== 'extended' ? 'opacity-65' : ''}">
+                    <div class="rounded-xl border border-slate-200 overflow-hidden flex flex-col transition-opacity ${dimmed ? 'opacity-55' : ''}">
                         <div class="bg-slate-50 px-3.5 py-2.5 border-b border-slate-200 flex items-center justify-between gap-2">
-                            <div>
-                                <div class="text-xs font-extrabold text-slate-900">${escapeHtml(sec.title)}</div>
-                                <div class="text-[10px] text-slate-500">${escapeHtml(sec.scope)}</div>
+                            <div class="flex items-center gap-2 min-w-0">
+                                <input type="checkbox" data-vet-toggle="${sec.key}" ${isOn ? 'checked' : ''} title="Bu protokol bölümünü aktif/pasif yap" class="w-4 h-4 rounded accent-teal-600 shrink-0 cursor-pointer">
+                                <div class="min-w-0">
+                                    <div class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(sec.title)}</div>
+                                    <div class="text-[10px] text-slate-500">${escapeHtml(sec.scope)}</div>
+                                </div>
                             </div>
                             <span data-vet-sectotal="${sec.key}" class="text-xs font-extrabold text-teal-800 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-md whitespace-nowrap">-</span>
                         </div>
@@ -3444,8 +3644,15 @@
                             </select>
                         </td>
                         <td class="py-1.5 px-2 text-right">
-                            <input type="number" min="0" max="60" step="0.05" data-idx="${idx}" data-field="qty" value="${item.qty}"
-                                class="w-20 text-right text-xs font-bold text-slate-900 bg-slate-50/80 border border-slate-200 rounded-lg px-1.5 py-1.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-emerald-500/30">
+                            <div class="inline-flex items-center gap-1 justify-end">
+                                <input type="number" min="0" max="60" step="0.05" data-idx="${idx}" data-field="qty" value="${item.qty}"
+                                    class="w-16 text-right text-xs font-bold text-slate-900 bg-slate-50/80 border border-slate-200 rounded-lg px-1.5 py-1.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-emerald-500/30">
+                                <select data-idx="${idx}" data-field="unit" title="Birim (kg veya L Sıvı)"
+                                    class="text-[11px] font-bold ${item.unit === 'L' ? 'text-sky-800 bg-sky-50 border-sky-300' : 'text-slate-600 bg-slate-50 border-slate-200'} border rounded-lg px-1 py-1.5">
+                                    <option value="kg" ${item.unit !== 'L' ? 'selected' : ''}>kg</option>
+                                    <option value="L" ${item.unit === 'L' ? 'selected' : ''}>L</option>
+                                </select>
+                            </div>
                         </td>
                         <td class="py-1.5 px-2 text-right">
                             <input type="number" min="5" max="100" step="1" data-idx="${idx}" data-field="dm" value="${item.dm}"
@@ -3474,7 +3681,7 @@
                         <td class="py-1.5 px-2 text-right">
                             <input type="number" min="0" max="2000" step="0.05" data-idx="${idx}" data-field="price" value="${up}"
                                 class="w-20 text-right text-xs font-bold text-slate-900 bg-slate-50/80 border border-slate-200 rounded-lg px-1.5 py-1.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-amber-500/30">
-                            <div data-calc="tonPrice" class="text-[9px] text-slate-400 mt-0.5">${fmtInt.format(Math.round(up * 1000))} ₺/t</div>
+                            <div data-calc="tonPrice" class="text-[9px] text-slate-400 mt-0.5">${item.unit === 'L' ? `${fmt2.format(up)} ₺/L` : `${fmtInt.format(Math.round(up * 1000))} ₺/t`}</div>
                         </td>
                         <td data-calc="km" class="py-1.5 px-2.5 text-right font-bold text-indigo-800 bg-indigo-50/20 whitespace-nowrap">-</td>
                         <td data-calc="cost" class="py-1.5 px-2.5 text-right font-extrabold text-amber-900 bg-amber-50/20 whitespace-nowrap">-</td>
@@ -3561,7 +3768,7 @@
                 document.getElementById('rat_pmrDetail').textContent = `${fmt1.format(r.pmrFresh)} kg Yaş · ${fmt2.format(r.pmrKm)} kg KM`;
                 document.getElementById('rat_pmrCost').textContent = `${fmt2.format(r.pmrCost)} ₺/gün`;
                 document.getElementById('rat_robotDetail').textContent = isLact
-                    ? `${fmt1.format(r.robotFresh)} kg Yaş · ${fmt2.format(r.robotKm)} kg KM`
+                    ? `${fmt1.format(r.robotFresh)} kg Pelet${r.robotLiquidL > 0 ? ` + ${fmt2.format(r.robotLiquidL)} L Sıvı` : ''} · ${fmt2.format(r.robotKm)} kg KM`
                     : 'Bu grupta TMR uygulanır';
                 document.getElementById('rat_robotCost').textContent = `${fmt2.format(r.robotCost)} ₺/gün`;
                 document.getElementById('rat_groupBandInfo').textContent = `${meta.band} · ${fmtInt.format(r.headcount)} Baş`;
@@ -3722,7 +3929,9 @@
                     if (kmCell) kmCell.textContent = fmt2.format(row.kmKg) + ' kg';
                     if (costCell) costCell.textContent = fmt2.format(row.dailyCost) + ' ₺';
                     if (shareCell) shareCell.textContent = '%' + fmt1.format(row.costShare);
-                    if (tonPriceEl) tonPriceEl.textContent = fmtInt.format(Math.round(row.unitPrice * 1000)) + ' ₺/t';
+                    if (tonPriceEl) tonPriceEl.textContent = row.unit === 'L'
+                        ? `${fmt2.format(row.unitPrice)} ₺/L`
+                        : `${fmtInt.format(Math.round(row.unitPrice * 1000))} ₺/t`;
                 });
 
                 // Ration Table Footer
@@ -3743,13 +3952,13 @@
                 const stockTbody = document.getElementById('stockTableBody');
                 stockTbody.innerHTML = c.stock.rows.map(row => `
                     <tr class="hover:bg-slate-50/70">
-                        <td class="py-2.5 px-4 font-semibold text-slate-800">${escapeHtml(row.name)}</td>
+                        <td class="py-2.5 px-4 font-semibold text-slate-800">${escapeHtml(row.name)}${row.unit === 'L' ? ' <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-100 text-sky-700 ml-1">Sıvı (L)</span>' : ''}</td>
                         <td class="py-2.5 px-3">
                             <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border ${groupBadgeClass(row.group)}">${groupLabel(row.group)}</span>
                         </td>
-                        <td class="py-2.5 px-4 text-right font-bold text-amber-900 bg-amber-50/20">${fmt1.format(row.monthTon)} Ton</td>
+                        <td class="py-2.5 px-4 text-right font-bold text-amber-900 bg-amber-50/20">${row.unit === 'L' ? `${fmtInt.format(Math.round(row.monthLiters))} L` : `${fmt1.format(row.monthTon)} Ton`}</td>
                         <td class="py-2.5 px-4 text-right font-semibold text-slate-800 bg-amber-50/20">${formatTL(row.monthCost)}</td>
-                        <td class="py-2.5 px-4 text-right font-bold text-emerald-800 bg-emerald-50/20">${fmt1.format(row.yearTon)} Ton</td>
+                        <td class="py-2.5 px-4 text-right font-bold text-emerald-800 bg-emerald-50/20">${row.unit === 'L' ? `${fmtInt.format(Math.round(row.yearLiters))} L` : `${fmt1.format(row.yearTon)} Ton`}</td>
                         <td class="py-2.5 px-4 text-right font-semibold text-slate-900 bg-emerald-50/20">${formatTL(row.yearCost)}</td>
                     </tr>
                 `).join('');
@@ -3893,25 +4102,47 @@
                 document.getElementById('wf_current').textContent = fmt2.format(c.scCurr.price) + ' ₺/L';
                 document.getElementById('lbl_kmtCost').textContent = `1 kg KMT: ${fmt2.format(c.kmtCost)} ₺`;
 
-                // 2. Top KPI Cards
+                // 2. Top KPI Cards (Süt Geliri, Diğer Gelirler ve Toplam Gelir Ayrı Kartlarda)
                 document.getElementById('kpi_monthlyLiters').textContent = fmtInt.format(Math.round(c.aylikHamSut_L)) + ' L';
                 document.getElementById('kpi_monthlyTonKg').textContent = `${fmt1.format(c.aylikTonKg)} Ton (${fmtInt.format(Math.round(c.aylikHamSut_kg))} kg)`;
 
-                document.getElementById('lbl_grossRevTitle').textContent = state.includeExtraModule
-                    ? 'Aylık Toplam Gelir (Süt + Yan)'
-                    : 'Aylık Brüt Gelir (Güncel)';
-                document.getElementById('kpi_grossRev').textContent = formatTL(c.scCurr.rev);
+                // KPI 2A: Sadece Süt Geliri
+                document.getElementById('kpi_milkRev').textContent = formatTL(c.scCurr.milkRev);
+                document.getElementById('kpi_milkRevAnnual').textContent = `12 Ay: ${formatTL(c.scCurr.milkRev * 12)}`;
                 document.getElementById('kpi_currentPrice').textContent = fmt2.format(c.scCurr.price) + ' ₺/L';
                 document.getElementById('kpi_normalPriceSub').textContent = fmt2.format(c.scNorm.price) + ' ₺/L';
                 document.getElementById('badge_extraPrice').textContent = `+${fmt2.format(c.extraTotal)} ₺ Prim`;
 
-                const sideRevSub = document.getElementById('kpi_sideRevSub');
+                // KPI 2B: Diğer (Yan) Gelirler
+                const badgeSide = document.getElementById('badge_sideRevState');
+                document.getElementById('kpi_sideRevCard').textContent = formatTL(c.aylikYanGelir);
+                document.getElementById('kpi_sideRevAnnual').textContent = `12 Ay: ${formatTL(c.aylikYanGelir * 12)}`;
                 if (state.includeExtraModule && c.aylikYanGelir > 0) {
-                    sideRevSub.classList.remove('hidden');
-                    sideRevSub.textContent = `Süt: ${formatTL(c.scCurr.milkRev)} + Yan Gelir: ${formatTL(c.aylikYanGelir)}`;
+                    badgeSide.textContent = 'Aktif';
+                    badgeSide.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700';
+                    const activeLabels = [];
+                    if (c.incPregHeifer > 0) activeLabels.push('Düve');
+                    if (c.incMaleCalf > 0) activeLabels.push('E.Buzağı');
+                    if (c.incCullCow > 0) activeLabels.push('Reforme');
+                    if (c.incCalfSupport > 0) activeLabels.push('ARİ/AB Destek');
+                    document.getElementById('kpi_sideRevBreakdown').textContent = activeLabels.join(' + ');
                 } else {
-                    sideRevSub.classList.add('hidden');
+                    badgeSide.textContent = 'Pasif';
+                    badgeSide.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500';
+                    document.getElementById('kpi_sideRevBreakdown').textContent = state.includeExtraModule
+                        ? 'Tüm yan gelir kalemleri kapalı'
+                        : '5. karttan açıldığında hesaplanır';
                 }
+
+                // KPI 2C: Toplam Gelir (Süt + Yan)
+                document.getElementById('lbl_grossRevTitle').textContent = c.aylikYanGelir > 0
+                    ? 'Toplam Gelir (Süt + Yan)'
+                    : 'Toplam Gelir (Sadece Süt)';
+                document.getElementById('kpi_grossRev').textContent = formatTL(c.scCurr.rev);
+                document.getElementById('kpi_grossRevAnnual').textContent = `12 Ay Kümülatif: ${formatTL(c.scCurr.annRev)}`;
+                const milkShare = c.scCurr.rev > 0 ? (c.scCurr.milkRev / c.scCurr.rev) * 100 : 100;
+                const sideShare = 100 - milkShare;
+                document.getElementById('kpi_sideRevSub').textContent = `Süt %${fmt1.format(milkShare)} · Diğer %${fmt1.format(sideShare)}`;
 
                 document.getElementById('kpi_totalCost').textContent = formatTL(c.aylikToplamMaliyet);
                 document.getElementById('kpi_costPerCow').textContent = formatTL(state.cows > 0 ? c.aylikToplamMaliyet / state.cows : 0);
@@ -4016,10 +4247,25 @@
                 document.getElementById('cmp_price_curr').textContent = fmt2.format(c.scCurr.price) + ' ₺';
                 document.getElementById('cmp_price_diff').textContent = `${formatDecSign(c.extraTotal, ' ₺')} (+%${fmt1.format(priceDiffPct)})`;
 
+                document.getElementById('cmp_milkRev_base').textContent = formatTL(c.scBase.milkRev);
+                document.getElementById('cmp_milkRev_norm').textContent = formatTL(c.scNorm.milkRev);
+                document.getElementById('cmp_milkRev_curr').textContent = formatTL(c.scCurr.milkRev);
+                document.getElementById('cmp_milkRev_diff').textContent = formatTL(c.scCurr.milkRev - c.scNorm.milkRev, true);
+
+                document.getElementById('cmp_sideRev_base').textContent = formatTL(c.aylikYanGelir);
+                document.getElementById('cmp_sideRev_norm').textContent = formatTL(c.aylikYanGelir);
+                document.getElementById('cmp_sideRev_curr').textContent = formatTL(c.aylikYanGelir);
+                document.getElementById('cmp_sideRev_diff').textContent = '0 ₺';
+
                 document.getElementById('cmp_rev_base').textContent = formatTL(c.scBase.rev);
                 document.getElementById('cmp_rev_norm').textContent = formatTL(c.scNorm.rev);
                 document.getElementById('cmp_rev_curr').textContent = formatTL(c.scCurr.rev);
                 document.getElementById('cmp_rev_diff').textContent = formatTL(c.scCurr.rev - c.scNorm.rev, true);
+
+                document.getElementById('cmp_annRev_base').textContent = formatTL(c.scBase.annRev);
+                document.getElementById('cmp_annRev_norm').textContent = formatTL(c.scNorm.annRev);
+                document.getElementById('cmp_annRev_curr').textContent = formatTL(c.scCurr.annRev);
+                document.getElementById('cmp_annRev_diff').textContent = formatTL(c.scCurr.annRev - c.scNorm.annRev, true);
 
                 document.getElementById('cmp_net_base').textContent = formatTL(c.scBase.net, true);
                 document.getElementById('cmp_net_norm').textContent = formatTL(c.scNorm.net, true);
@@ -4082,10 +4328,20 @@
                     donutChart.update('none');
                 }
 
-                // 6. Break-Even
+                // 6. Break-Even (Ana: Süt Bazlı — İkincil: Yan Gelir Dahil)
                 document.getElementById('be_price').textContent = fmt2.format(c.bePrice) + ' ₺/L';
                 document.getElementById('be_marginNorm').textContent = '%' + fmt1.format(c.scNorm.safetyMargin);
                 document.getElementById('be_marginCurr').textContent = '%' + fmt1.format(c.scCurr.safetyMargin);
+                const beSideWrap = document.getElementById('be_netWithSideWrap');
+                const beSideVal = document.getElementById('be_netWithSideVal');
+                if (c.aylikYanGelir > 0) {
+                    beSideWrap.classList.remove('hidden');
+                    beSideVal.textContent = c.bePriceWithSide <= 0
+                        ? '0,00 ₺/L (Yan gelir tüm maliyeti karşılıyor)'
+                        : `${fmt2.format(c.bePriceWithSide)} ₺/L`;
+                } else {
+                    beSideWrap.classList.add('hidden');
+                }
                 const normBePct = c.gunlukSut_L > 0 ? (c.scNorm.beYield / c.gunlukSut_L) * 100 : 0;
                 const currBePct = c.gunlukSut_L > 0 ? (c.scCurr.beYield / c.gunlukSut_L) * 100 : 0;
                 document.getElementById('be_yieldNorm').textContent = fmt1.format(c.scNorm.beYield) + ' L/gün';
@@ -4282,7 +4538,32 @@
                     updateUI();
                 });
 
-                // Sürüye Orantılı & Elle Müdahale Edilebilir 3 Satış Yan Geliri Kontrolleri
+                // Sürüye Orantılı & Elle Müdahale Edilebilir 3 Satış Yan Geliri + Aktif/Pasif Kontrolleri
+                document.getElementById('chk_allSideRev').addEventListener('change', e => {
+                    const on = e.target.checked;
+                    state.sideRev.incPregHeifer = on;
+                    state.sideRev.incMaleCalf = on;
+                    state.sideRev.incCullCow = on;
+                    state.calfSupport.enabled = on;
+                    syncExtraModuleUI();
+                    updateUI();
+                    showToast(on ? 'Tüm yan gelir kalemleri aktif edildi.' : 'Tüm yan gelir kalemleri pasif yapıldı (sadece süt geliri).');
+                });
+                document.getElementById('chk_incPregHeiferRev').addEventListener('change', e => {
+                    state.sideRev.incPregHeifer = e.target.checked;
+                    syncExtraModuleUI();
+                    updateUI();
+                });
+                document.getElementById('chk_incMaleCalfRev').addEventListener('change', e => {
+                    state.sideRev.incMaleCalf = e.target.checked;
+                    syncExtraModuleUI();
+                    updateUI();
+                });
+                document.getElementById('chk_incCullCowRev').addEventListener('change', e => {
+                    state.sideRev.incCullCow = e.target.checked;
+                    syncExtraModuleUI();
+                    updateUI();
+                });
                 document.getElementById('chk_autoPregHeifer').addEventListener('change', e => {
                     state.sideRev.autoPregHeifer = e.target.checked;
                     updateUI();
@@ -4417,6 +4698,14 @@
                     const v = parseFloat(e.target.value);
                     if (Number.isNaN(v)) return;
                     state.vetClinicAnnual = Math.max(0, v);
+                    updateUI();
+                });
+                document.getElementById('vetItemsContainer').addEventListener('change', e => {
+                    const sec = e.target.dataset.vetToggle;
+                    if (!sec) return;
+                    if (!state.vetSectionEnabled) state.vetSectionEnabled = {};
+                    state.vetSectionEnabled[sec] = e.target.checked;
+                    renderVetItems();
                     updateUI();
                 });
                 document.getElementById('vetItemsContainer').addEventListener('input', e => {
@@ -4557,12 +4846,18 @@
                     selectRationGroup(tr.dataset.selectGroup, false);
                 });
 
-                // Add From Library / Custom Row / Toggle Lab Cols
+                // Add From Library / Custom Product Panel / Toggle Lab Cols
                 document.getElementById('btn_addFromLibrary').addEventListener('click', () => {
                     const val = document.getElementById('sel_ingredientLibrary').value;
-                    const parts = val.split(':').map(n => parseInt(n, 10));
-                    const cat = INGREDIENT_LIBRARY[parts[0]];
-                    const item = cat && cat.items[parts[1]];
+                    let item = null;
+                    if (val.startsWith('custom:')) {
+                        const ci = parseInt(val.split(':')[1], 10);
+                        item = state.customIngredients && state.customIngredients[ci];
+                    } else {
+                        const parts = val.split(':').map(n => parseInt(n, 10));
+                        const cat = INGREDIENT_LIBRARY[parts[0]];
+                        item = cat && cat.items[parts[1]];
+                    }
                     if (!item) return;
                     const isLact = GROUP_META[state.selectedGroup].cat === 'lact';
                     state.groupRations[state.selectedGroup].push(cloneRationItems([item], isLact)[0]);
@@ -4570,13 +4865,39 @@
                     updateUI();
                     showToast(`"${item.name}" seçili gruba eklendi.`);
                 });
+                const customPanel = document.getElementById('customItemPanel');
                 document.getElementById('btn_addRationItem').addEventListener('click', () => {
-                    state.groupRations[state.selectedGroup].push({
-                        name: 'Özel Hammadde', route: 0, group: 'enerji', qty: 1.0, dm: 88, cp: 12, ndf: 20, starch: 25, fat: 3, nel: 1.65, own: 12.0, buy: 12.0
-                    });
+                    customPanel.classList.toggle('hidden');
+                    if (!customPanel.classList.contains('hidden')) {
+                        document.getElementById('new_itemName').focus();
+                    }
+                });
+                document.getElementById('btn_closeCustomPanel').addEventListener('click', () => customPanel.classList.add('hidden'));
+                document.getElementById('new_itemRoute').addEventListener('change', e => {
+                    if (e.target.value === '3') document.getElementById('new_itemUnit').value = 'L';
+                });
+                document.getElementById('btn_confirmAddCustom').addEventListener('click', () => {
+                    const name = (document.getElementById('new_itemName').value || '').trim() || 'Özel Ürün';
+                    const route = parseInt(document.getElementById('new_itemRoute').value, 10) || 0;
+                    const group = normalizeGroup(document.getElementById('new_itemGroup').value);
+                    const unit = document.getElementById('new_itemUnit').value === 'L' ? 'L' : 'kg';
+                    const qty = Math.max(0, parseFloat(document.getElementById('new_itemQty').value) || 0);
+                    const dm = Math.min(100, Math.max(1, parseFloat(document.getElementById('new_itemDm').value) || 88));
+                    const price = Math.max(0, parseFloat(document.getElementById('new_itemPrice').value) || 0);
+                    const saveLib = document.getElementById('chk_saveToLibrary').checked;
+                    const newItem = { name, route, group, unit, qty, dm, cp: 0, ndf: 0, starch: 0, fat: 0, nel: 1.5, own: price, buy: price };
+                    const isLact = GROUP_META[state.selectedGroup].cat === 'lact';
+                    state.groupRations[state.selectedGroup].push(cloneRationItems([newItem], isLact)[0]);
+                    if (saveLib) {
+                        if (!Array.isArray(state.customIngredients)) state.customIngredients = [];
+                        state.customIngredients.push(cloneRationItems([newItem], true)[0]);
+                        populateLibrarySelector();
+                    }
+                    document.getElementById('new_itemName').value = '';
+                    customPanel.classList.add('hidden');
                     renderRationTable();
                     updateUI();
-                    showToast('Özel hammadde satırı eklendi.');
+                    showToast(`"${name}" (${unit}) rasyona eklendi${saveLib ? ' ve kütüphaneye kaydedildi' : ''}.`);
                 });
                 document.getElementById('btn_toggleNutrCols').addEventListener('click', () => {
                     state.showNutrCols = !state.showNutrCols;
@@ -4600,10 +4921,18 @@
                         item.name = target.value;
                     } else if (field === 'group') {
                         item.group = normalizeGroup(target.value);
+                    } else if (field === 'unit') {
+                        item.unit = target.value === 'L' ? 'L' : 'kg';
+                        renderRationTable();
                     } else if (field === 'route') {
                         item.route = Math.max(0, parseInt(target.value, 10) || 0);
-                        const tr = target.closest('tr');
-                        if (tr) tr.classList.toggle('bg-indigo-50/20', GROUP_META[state.selectedGroup].cat === 'lact' && item.route > 0);
+                        if (item.route === 3 && item.unit !== 'L') {
+                            item.unit = 'L';
+                            renderRationTable();
+                        } else {
+                            const tr = target.closest('tr');
+                            if (tr) tr.classList.toggle('bg-indigo-50/20', GROUP_META[state.selectedGroup].cat === 'lact' && item.route > 0);
+                        }
                     } else {
                         const val = parseFloat(target.value);
                         if (Number.isNaN(val)) return;
@@ -4741,6 +5070,7 @@
                     try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
                     renderRationTable();
                     renderVetItems();
+                    populateLibrarySelector();
                     syncInputsFromState();
                     setActiveTab('dashboard');
                     updateUI();
